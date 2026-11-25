@@ -2017,6 +2017,97 @@ class DemoEscolarSeeder extends Seeder
         foreach (array_chunk($rows, 500) as $chunk) {
             DB::table('mensalidades')->insert($chunk);
         }
+
+        $this->contasReceber($empresa);
+    }
+
+    /**
+     * Contas a receber (receitas nao-mensalidade): taxas, material,
+     * transporte, cantina, eventos etc. Mistura de recebidas,
+     * previstas e algumas canceladas, vinculadas a alunos e escolas.
+     * Idempotente — sai cedo se a empresa ja tem registros.
+     */
+    private function contasReceber(Empresa $empresa): void
+    {
+        if (\App\Models\ContaReceber::query()->where('empresa_id', $empresa->id)->exists()) {
+            return;
+        }
+
+        $escolas = Escola::query()->where('empresa_id', $empresa->id)->get();
+        $alunos = Aluno::query()->where('empresa_id', $empresa->id)
+            ->inRandomOrder()->limit(500)->pluck('id');
+        $financeiroId = User::query()->where('empresa_id', $empresa->id)
+            ->where('email', 'financeiro@escolademo.test')->value('id');
+
+        if ($escolas->isEmpty() || $alunos->isEmpty()) {
+            return;
+        }
+
+        // categoria => [descricoes, faixa de valor]
+        $catalogo = [
+            'taxas' => [['Taxa de material didático', 'Taxa de laboratório', 'Taxa de avaliação', 'Taxa de reserva de quadra'], [40, 180]],
+            'material' => [['Material didático — kit', 'Uniforme completo', 'Livro paradidático'], [120, 380]],
+            'transporte' => [['Transporte escolar — mensal', 'Transporte — excursão'], [90, 220]],
+            'alimentacao' => [['Cantina — recarga', 'Almoço escolar'], [15, 120]],
+            'eventos' => [['Formatura — taxa', 'Festa junina — barraca', 'Excursão pedagógica'], [30, 250]],
+            'servicos' => [['Estacionamento — mensal', 'Aluguel de quadra'], [80, 400]],
+            'doacoes' => [['Contribuição voluntária', 'Doação APAM'], [20, 200]],
+            'outros' => [['Taxa de segunda via', 'Multa de atraso', 'Taxa de certificado'], [10, 90]],
+        ];
+
+        $formas = ['pix', 'pix', 'pix', 'boleto', 'cartao_credito', 'transferencia', 'dinheiro'];
+        $agora = now();
+        $rows = [];
+
+        // ~40 contas por escola, vencimentos de -2 a +2 meses
+        foreach ($escolas as $escola) {
+            for ($i = 0; $i < 40; $i++) {
+                $categoria = fake()->randomElement(array_keys($catalogo));
+                [$descricoes, [$vmin, $vmax]] = $catalogo[$categoria];
+                $descricao = fake()->randomElement($descricoes);
+
+                // ~55% recebida, ~38% prevista (inclui atrasadas), ~7% cancelada
+                $sorteio = fake()->randomFloat(2, 0, 1);
+                $status = $sorteio < 0.55 ? 'recebida' : ($sorteio < 0.93 ? 'prevista' : 'cancelada');
+
+                // data conforme o status: recebida sempre no passado,
+                // prevista cobre atrasadas e futuras
+                if ($status === 'recebida') {
+                    $dataVenc = fake()->dateTimeBetween('-3 months', '-6 days')->format('Y-m-d');
+                    $recebidaEm = \Illuminate\Support\Carbon::parse($dataVenc)
+                        ->addDays(fake()->numberBetween(0, 5))->toDateString();
+                } else {
+                    $dataVenc = fake()->dateTimeBetween('-10 days', '+2 months')->format('Y-m-d');
+                    $recebidaEm = null;
+                }
+
+                $rows[] = [
+                    'empresa_id' => $empresa->id,
+                    'escola_id' => $escola->id,
+                    'aluno_id' => fake()->boolean(65) ? $alunos->random() : null,
+                    'descricao' => $descricao,
+                    'categoria' => $categoria,
+                    'valor' => fake()->randomFloat(2, $vmin, $vmax),
+                    'data_vencimento' => $dataVenc,
+                    'data_recebimento' => $recebidaEm,
+                    'status' => $status,
+                    'forma_recebimento' => $status === 'recebida' ? fake()->randomElement($formas) : null,
+                    'observacoes' => fake()->boolean(25)
+                        ? fake()->randomElement(['Pago no caixa', 'PIX identificado', 'Aguardando responsável', 'Negociado em 2x', 'Isento parcialmente'])
+                        : null,
+                    'usuinc' => $financeiroId,
+                    'datainc' => $agora,
+                    'usuatu' => $financeiroId,
+                    'datatu' => $agora,
+                    'created_at' => $agora,
+                    'updated_at' => $agora,
+                ];
+            }
+        }
+
+        foreach (array_chunk($rows, 200) as $chunk) {
+            DB::table('contas_receber')->insert($chunk);
+        }
     }
 
     /**
