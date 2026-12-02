@@ -41,9 +41,15 @@ class NfseService
             return $existente;
         }
 
-        $mensalidade->loadMissing(['matricula.aluno.pessoa', 'matricula.responsavelFinanceiro.pessoa']);
+        $mensalidade->loadMissing(['matricula.aluno.pessoa', 'matricula.aluno.responsaveis.pessoa']);
 
-        $responsavel = $mensalidade->matricula?->responsavelFinanceiro?->pessoa;
+        // Tomador da nota: responsavel financeiro do aluno (pivot tipo),
+        // caindo para o principal e por fim para o proprio aluno.
+        $responsaveis = $mensalidade->matricula?->aluno?->responsaveis ?? collect();
+        $financeiro = $responsaveis->first(fn ($r) => $r->pivot?->tipo === 'financeiro')
+            ?? $responsaveis->first(fn ($r) => $r->pivot?->principal)
+            ?? $responsaveis->first();
+        $responsavel = $financeiro?->pessoa;
         $aluno = $mensalidade->matricula?->aluno?->pessoa;
         $tomador = $responsavel ?? $aluno;
 

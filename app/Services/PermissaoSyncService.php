@@ -21,7 +21,11 @@ class PermissaoSyncService
      *
      * @var array<int, string>
      */
-    private const PERMISSOES_EXTRAS = [];
+    // Permissoes agrupadoras que nao correspondem a uma rota homonima:
+    // nfse.store cobre reenviar/registrar-manual/cancelar no controller.
+    private const PERMISSOES_EXTRAS = [
+        'nfse.store',
+    ];
 
     public function sync(): array
     {

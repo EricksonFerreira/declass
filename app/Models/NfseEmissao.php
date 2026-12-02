@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\HasAuditColumns;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -11,8 +10,6 @@ use Illuminate\Database\Eloquent\Model;
  */
 class NfseEmissao extends Model
 {
-    use HasAuditColumns;
-
     protected $table = 'nfse_emissoes';
 
     public const STATUS = [

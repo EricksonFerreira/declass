@@ -110,7 +110,7 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ## Item 4+5 — WhatsApp na régua de cobrança
 
-**O que faz:** além de in-app/e-mail, as regras da régua podem canalizar cobrança por WhatsApp: o comando diário enfileira mensagens com texto personalizado + link `wa.me` na fila `whatsapp_mensagens`; a secretaria abre a central (Financeiro → WhatsApp), clica cada conversa no celular/WhatsApp Web e marca como enviada. (Sem API oficial — envio assistido.)
+**O que faz:** além de in-app/e-mail, as regras da régua podem canalizar cobrança por WhatsApp: o comando diário enfileira mensagens com texto personalizado + link `wa.me` na fila `whatsapp_mensagens`; a secretaria abre a central (Financeiro → WhatsApp), clica cada conversa no celular/WhatsApp Web e marca como enviada. **Dois modos**: assistido (padrão, wa.me manual) ou **automático via Evolution API** — configurado em Integrações (URL + instância + chave), o comando `whatsapp:enviar-pendentes` roda a cada 15 minutos e dispara sozinho, com até 3 tentativas antes de marcar erro.
 
 **Configuração:** tabela `whatsapp_mensagens` (migration `000005`: telefone, mensagem, link_wa, status pendente/enviada/erro, mensalidade/regra); campo `canal_whatsapp` em `regua_cobrancas`; `WhatsappCobrancaController` + `financeiro/whatsapp-cobranca.blade.php`; telefone vem do responsável financeiro (normalizado para formato internacional 55+DDD).
 
@@ -279,6 +279,11 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 **Arquivos:** `app/Models/{Competencia,CompetenciaAvaliacao}.php`, `app/Http/Controllers/CompetenciaController.php`, `resources/views/competencia/`, migrations `2026_12_27_000015`/`000016`, `tests/Feature/Fase36/CompetenciaTest.php`.
 
 ---
+
+## Modo offline da chamada (completude do item 1 — app/PWA)
+**O que faz**: o diário de frequência do professor funciona sem internet depois de aberto: cada alteração vira rascunho em `localStorage` na hora; o envio tenta a rede primeiro e, se falhar, mantém o rascunho com aviso persistente; ao voltar a conexão (ou reabrir a página) o pendente é reenviado automaticamente — o servidor recebe o mesmo payload de sempre, sem mudança de contrato. Complementa o PWA, que já serve as páginas visitadas em leitura offline (service worker network-first).
+**Como configurar**: nada — está ativo nas telas de chamada e frequência do diário.
+**Arquivos-chave**: `public/js/chamada-offline.js`, forms `data-chamada-offline` em `diario/frequencia.blade.php` e `diario/chamada.blade.php`.
 
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
