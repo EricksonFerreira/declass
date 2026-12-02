@@ -17,7 +17,8 @@ use Illuminate\Support\Facades\Storage;
  */
 class LimparOrfaosStorageCommand extends Command
 {
-    protected $signature = 'storage:limpar-orfaos {--force : Remove os arquivos (sem isto, so lista)}';
+    protected $signature = 'storage:limpar-orfaos {--force : Remove os arquivos (sem isto, so lista)}'.
+        ' {--dry-run : Padrao — so lista, sem remover (aceito por clareza)}';
 
     protected $description = 'Lista (ou remove com --force) arquivos orfaos do storage, sem referencia no banco';
 

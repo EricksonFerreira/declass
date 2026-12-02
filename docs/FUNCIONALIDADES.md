@@ -146,6 +146,18 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ---
 
+## Blindagem de armazenamento (storage)
+
+**O que faz:** pipeline completo de proteção do disco de uploads por tenant: (1) toda imagem enviada é comprimida — redimensionada para no máximo 1600px no lado maior (sem upscale), orientação EXIF corrigida e convertida para webp q80 (documentos do aluno q85); PDFs/planilhas/zips passam sem processamento; (2) arquivos são apagados do disco quando o registro dono é excluído (anexos de entrega, materiais, solicitações, devoluções de livro, documentos) — inclusive em cascata quando uma tarefa ou aluno é excluído; (3) todos os uploads vivem sob `empresas/{id}/{modulo}/` — migration moveu os legados (`justificativas/`, `usuarios/foto`, `escolas/logo` etc.); (4) cota de storage por empresa (padrão 10 GB): contador incrementado/decrementado a cada upload/exclusão, aviso na UI aos 80%, bloqueio de novos uploads aos 100% com mensagem amigável (o resto do sistema segue funcionando), widget no dashboard da secretaria com barra de uso; (5) retenção: entregas de tarefa de anos letivos encerrados há 2+ anos são removidas semanalmente (documentos do aluno nunca entram), desligável por empresa.
+
+**Configuração:** limites por contexto centralizados em `config/uploads.php` (tamanho máx., mimes, nº de arquivos) consumidos pelos Form Requests via `App\Support\UploadRules::contexto()`; compressão e cota em `app/Support/UploadStorage.php` (`putImage`/`putMixed`/`putFile`/`deleteFile`); contador em `empresas.storage_bytes_usados`/`storage_cota_bytes` via `StorageQuotaService`; galeria do site limitada a 20 imagens (`uploads.galeria_max`); flag `empresas.retencao_entregas`. Comandos: `storage:limpar-orfaos` (dry-run por padrão, `--force` remove — varre só os diretórios de upload conhecidos comparando com os paths referenciados no banco), `storage:recalcular-cotas` (noturno — corrige drift do contador varrendo o disco), `storage:aplicar-retencao` (semanal). Intervention Image v4 com driver GD.
+
+**Como testar:** upload de foto de 3 MB grava webp com menos de 500 KB e dimensões máx. 1600px; imagem pequena não sofre upscale; PDF passa inalterado; excluir tarefa com entregas remove os arquivos do disco; empresa com cota esgotada tem upload rejeitado com mensagem clara e resto do sistema normal; widget da home exibe X GB de Y GB; `storage:limpar-orfaos --dry-run` lista somente arquivos sem referência no banco.
+
+**Arquivos:** `app/Support/UploadStorage.php`, `app/Support/UploadRules.php`, `app/Services/StorageQuotaService.php`, `config/uploads.php`, `app/Console/Commands/{LimparOrfaos,RecalcularCotas,AplicarRetencao}StorageCommand.php`, `tests/Feature/StorageBlindagemTest.php`, migrations `2026_12_26_000001`/`000002`.
+
+---
+
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
 | Item | Descrição pendente |
@@ -169,6 +181,6 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 ## Operação e deploy
 
 - Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
-- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9) e `2026_12_25_000001`–`000012` (itens concorrentes) — todas idempotentes, nenhuma destrutiva.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) e `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
-- Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway.
+- Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).
