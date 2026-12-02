@@ -36,6 +36,10 @@ class EmpresaIntegracaoController extends Controller
             'regerar_webhook' => 'nullable|boolean',
             'cobranca_multa_percentual' => 'nullable|numeric|min:0|max:2',
             'cobranca_juros_mes_percentual' => 'nullable|numeric|min:0|max:1',
+            'ia_endpoint' => 'nullable|url|max:200',
+            'ia_api_key' => 'nullable|string|max:200',
+            'ia_modelo' => 'nullable|string|max:100',
+            'ia_ativa' => 'nullable|boolean',
         ], [
             'cobranca_multa_percentual.max' => 'A multa não pode passar de 2% (limite legal).',
             'cobranca_juros_mes_percentual.max' => 'Os juros não podem passar de 1% ao mês (limite legal).',
@@ -66,6 +70,12 @@ class EmpresaIntegracaoController extends Controller
                 array_keys(\App\Services\BloqueioInadimplenciaService::SERVICOS)
             )),
             'bloqueio_tolerancia_dias' => max(0, min(90, (int) $request->input('bloqueio_tolerancia_dias', 0))),
+            'ia_endpoint' => $dados['ia_endpoint'] ?? null,
+            'ia_modelo' => $dados['ia_modelo'] ?? null,
+            'ia_ativa' => $request->boolean('ia_ativa'),
+            'ia_api_key' => ($dados['ia_api_key'] ?? null) !== null
+                ? $dados['ia_api_key']
+                : $empresa->ia_api_key,
         ]);
 
         return back()->with('success', 'Integração de pagamento salva. Cadastre a URL do webhook no painel Asaas.');

@@ -118,6 +118,31 @@
                                 <small class="text-muted">0 = bloqueia no dia seguinte ao vencimento.</small>
                             </div>
                         </div>
+                        <hr>
+                        <h6 class="font-weight-bold"><i class="fas fa-robot mr-1"></i> IA assistente (parecer descritivo e futuros recursos)</h6>
+                        <div class="row">
+                            <div class="col-md-5 form-group">
+                                <label>Endpoint OpenAI-compatible</label>
+                                <input type="url" name="ia_endpoint" class="form-control" placeholder="https://api.openai.com/v1"
+                                       value="{{ old('ia_endpoint', $empresa->ia_endpoint) }}">
+                                <small class="text-muted">OpenAI, OpenRouter, Ollama ou qualquer API com <code>/chat/completions</code>. Vazio usa OpenAI.</small>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Chave da API</label>
+                                <input type="password" name="ia_api_key" class="form-control" placeholder="{{ $empresa->ia_api_key ? '••••••••••••' : 'sk-...' }}">
+                                <small class="text-muted">Vazio mantém a chave atual.</small>
+                            </div>
+                            <div class="col-md-3 form-group">
+                                <label>Modelo</label>
+                                <input type="text" name="ia_modelo" class="form-control" placeholder="gpt-4o-mini"
+                                       value="{{ old('ia_modelo', $empresa->ia_modelo) }}">
+                            </div>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" name="ia_ativa" value="1" class="form-check-input" id="iaAtiva"
+                                {{ old('ia_ativa', $empresa->ia_ativa) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="iaAtiva">Ativar recursos de IA (parecer descritivo do aluno no boletim)</label>
+                        </div>
                     </div>
                     <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar integração</button></div>
                 </form>

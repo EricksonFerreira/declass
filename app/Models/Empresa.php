@@ -60,6 +60,10 @@ class Empresa extends Model
         'bloqueio_inadimplencia',
         'bloqueio_tolerancia_dias',
         'rematricula_online',
+        'ia_endpoint',
+        'ia_api_key',
+        'ia_modelo',
+        'ia_ativa',
         'rematricula_ano_letivo_id',
     ];
 
@@ -83,6 +87,7 @@ class Empresa extends Model
         'cobranca_juros_mes_percentual' => 'float',
         'bloqueio_inadimplencia' => 'array',
         'rematricula_online' => 'boolean',
+        'ia_ativa' => 'boolean',
     ];
 
     /**
