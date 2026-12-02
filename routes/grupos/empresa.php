@@ -16,6 +16,10 @@ Route::middleware('can:acessar-superadmin')->prefix('empresa')->name('empresa.')
     Route::get('{empresa}/site/preview', [\App\Http\Controllers\EmpresaSiteController::class, 'preview'])->name('site.preview');
     Route::get('{empresa}/site', [\App\Http\Controllers\EmpresaSiteController::class, 'edit'])->name('site.edit');
     Route::put('{empresa}/site', [\App\Http\Controllers\EmpresaSiteController::class, 'update'])->name('site.update');
+
+    // Integracoes de uma empresa especifica (botao na lista de empresas).
+    Route::get('{empresa}/integracoes', [\App\Http\Controllers\EmpresaIntegracaoController::class, 'editEmpresa'])->name('integracoes.edit');
+    Route::put('{empresa}/integracoes', [\App\Http\Controllers\EmpresaIntegracaoController::class, 'updateEmpresa'])->name('integracoes.update');
 });
 
 // Rotas para administrador ver/editar o proprio tenant — DEVE vir antes do resource

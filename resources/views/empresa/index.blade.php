@@ -66,6 +66,7 @@
                         <a href="{{ route('empresa.show', $empresa->id) }}" class="btn btn-xs btn-info" title="Ver"><i class="fa fa-eye"></i></a>
                                 <a href="{{ route('empresa.edit', $empresa->id) }}" class="btn btn-xs btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
                                 <a href="{{ route('empresa.site.edit', $empresa->id) }}" class="btn btn-xs btn-secondary" title="Site público"><i class="fa fa-globe"></i></a>
+                                <a href="{{ route('empresa.integracoes.edit', $empresa->id) }}" class="btn btn-xs btn-primary" title="Integrações"><i class="fa fa-plug"></i></a>
                                 <x-delete-button :action="route('empresa.destroy', $empresa->id)" titulo="Excluir" mensagem="Excluir a empresa &quot;{{ $empresa->nome }}&quot;? Os dados são preservados (exclusão lógica)." />
                     </div>
                 </article>
@@ -120,6 +121,7 @@
                                 <a href="{{ route('empresa.show', $empresa->id) }}" class="btn btn-xs btn-info" title="Ver"><i class="fa fa-eye"></i></a>
                                 <a href="{{ route('empresa.edit', $empresa->id) }}" class="btn btn-xs btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
                                 <a href="{{ route('empresa.site.edit', $empresa->id) }}" class="btn btn-xs btn-secondary" title="Site público"><i class="fa fa-globe"></i></a>
+                                <a href="{{ route('empresa.integracoes.edit', $empresa->id) }}" class="btn btn-xs btn-primary" title="Integrações"><i class="fa fa-plug"></i></a>
                                 <x-delete-button :action="route('empresa.destroy', $empresa->id)" titulo="Excluir" mensagem="Excluir a empresa &quot;{{ $empresa->nome }}&quot;? Os dados são preservados (exclusão lógica)." />
                             </td>
                         </tr>
