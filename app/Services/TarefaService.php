@@ -68,6 +68,30 @@ class TarefaService extends AbstractBaseService
     }
 
     /**
+     * Ao excluir a tarefa, apaga antes os arquivos de todas as
+     * entregas/anexos — eventos de model nao disparam quando a
+     * exclusao dos filhos acontece em cascata no banco.
+     */
+    public function delete($id)
+    {
+        $tarefa = $this->applyEmpresaScope($this->model->newQuery())
+            ->with('entregas.anexos')
+            ->find($id);
+
+        if (! $tarefa) {
+            return false;
+        }
+
+        foreach ($tarefa->entregas as $entrega) {
+            foreach ($entrega->anexos as $anexo) {
+                \App\Support\UploadStorage::deleteFile($anexo->arquivo_path, 'public');
+            }
+        }
+
+        return parent::delete($id);
+    }
+
+    /**
      * Questoes da atividade/prova respondidas online: objetivas
      * (A-E com gabarito) ou discursivas. Substitui o conjunto
      * atual — alunos ainda nao enviaram respostas na edicao.

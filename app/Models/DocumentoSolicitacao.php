@@ -46,6 +46,18 @@ class DocumentoSolicitacao extends Model
         'devolvido' => 'Devolvido — reenviar',
     ];
 
+    /**
+     * Exclusao do registro apaga o arquivo do storage — o custo de
+     * disco e o driver desta regra, entao vale inclusive para soft
+     * delete (restaurar nao devolve o arquivo).
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function ($solicitacao) {
+            \App\Support\UploadStorage::deleteFile($solicitacao->arquivo_path, 'public');
+        });
+    }
+
     public function aluno(): BelongsTo
     {
         return $this->belongsTo(Aluno::class, 'aluno_id');

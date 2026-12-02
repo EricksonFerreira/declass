@@ -218,7 +218,12 @@ class TurmaConteudoController extends BaseController
     private function criarMaterial(Request $request, Turma $turma, ?int $disciplinaId): void
     {
         $path = $request->hasFile('arquivo')
-            ? $request->file('arquivo')->store("empresas/{$turma->empresa_id}/turmas/{$turma->id}/materiais", 'public')
+            ? \App\Support\UploadStorage::putMixed(
+                $request->file('arquivo'),
+                "empresas/{$turma->empresa_id}/turmas/{$turma->id}/materiais",
+                null,
+                'public'
+            )
             : null;
 
         TurmaMaterial::create([

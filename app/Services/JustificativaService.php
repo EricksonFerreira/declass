@@ -152,7 +152,7 @@ class JustificativaService extends AbstractBaseService
             ]));
 
             if ($arquivo instanceof UploadedFile) {
-                $justificativa->arquivo_path = UploadStorage::putFile($arquivo, "justificativas/{$justificativa->id}", null, 'public');
+                $justificativa->arquivo_path = UploadStorage::putMixed($arquivo, "empresas/{$justificativa->empresa_id}/justificativas/{$justificativa->id}", null, 'public');
                 $justificativa->save();
             }
 
@@ -187,10 +187,10 @@ class JustificativaService extends AbstractBaseService
 
             if ($arquivo instanceof UploadedFile) {
                 $pathAntigo = $justificativa->arquivo_path;
-                $justificativa->arquivo_path = UploadStorage::putFile($arquivo, "justificativas/{$justificativa->id}", null, 'public');
+                $justificativa->arquivo_path = UploadStorage::putMixed($arquivo, "empresas/{$justificativa->empresa_id}/justificativas/{$justificativa->id}", null, 'public');
                 $justificativa->save();
                 if ($pathAntigo && $pathAntigo !== $justificativa->arquivo_path && Storage::disk('public')->exists($pathAntigo)) {
-                    Storage::disk('public')->delete($pathAntigo);
+                    UploadStorage::deleteFile($pathAntigo, 'public');
                 }
             }
 

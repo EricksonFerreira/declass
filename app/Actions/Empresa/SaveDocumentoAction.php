@@ -14,13 +14,15 @@ class SaveDocumentoAction
     {
         if ($arquivo) {
             if ($documento?->arquivo_path) {
-                Storage::delete($documento->arquivo_path);
+                UploadStorage::deleteFile($documento->arquivo_path, null);
             }
             $empresaId = $documento?->empresa_id ?? app(EmpresaContext::class)->empresaId() ?? auth()->user()?->empresa_id;
-            $data['arquivo_path'] = UploadStorage::putFile(
+            $extensao = UploadStorage::ehImagem($arquivo) ? 'webp' : $arquivo->getClientOriginalExtension();
+            $data['arquivo_path'] = UploadStorage::putMixed(
                 $arquivo,
-                "empresa_documentos/{$empresaId}",
-                uniqid('doc-').'.'.$arquivo->getClientOriginalExtension()
+                "empresas/{$empresaId}/documentos-empresa",
+                uniqid('doc-').'.'.$extensao,
+                null
             );
         }
 

@@ -30,6 +30,18 @@ class TurmaMaterial extends Model
         'arquivo_path',
     ];
 
+    /**
+     * Exclusao do registro apaga o arquivo do storage — o custo de
+     * disco e o driver desta regra, entao vale inclusive para soft
+     * delete (restaurar nao devolve o arquivo).
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function ($material) {
+            \App\Support\UploadStorage::deleteFile($material->arquivo_path, 'public');
+        });
+    }
+
     public function turma(): BelongsTo
     {
         return $this->belongsTo(Turma::class, 'turma_id');

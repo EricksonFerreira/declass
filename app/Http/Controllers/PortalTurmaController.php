@@ -810,8 +810,11 @@ class PortalTurmaController extends Controller
                 }
                 $entrega->anexos()->create([
                     'empresa_id' => $tarefa->empresa_id,
-                    'arquivo_path' => $arquivo->store(
-                        "empresas/{$tarefa->empresa_id}/entregas/{$entrega->id}", 'public'
+                    'arquivo_path' => \App\Support\UploadStorage::putMixed(
+                        $arquivo,
+                        "empresas/{$tarefa->empresa_id}/entregas/{$entrega->id}",
+                        null,
+                        'public'
                     ),
                     'nome_original' => $arquivo->getClientOriginalName(),
                 ]);

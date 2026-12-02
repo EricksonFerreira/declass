@@ -63,22 +63,28 @@ class EmpresaSiteController extends Controller
             }
 
             if ($empresa->{$campo}) {
-                Storage::disk('public')->delete($empresa->{$campo});
+                UploadStorage::deleteFile($empresa->{$campo}, 'public');
             }
 
-            $data[$campo] = UploadStorage::putFile($arquivo, "empresas/{$empresa->id}/site", null, 'public');
+            $data[$campo] = UploadStorage::putImage($arquivo, "empresas/{$empresa->id}/site", null, 'public');
         }
 
         $galeria = collect($empresa->site_galeria ?? []);
         $remover = collect($data['galeria_remover'] ?? [])->intersect($galeria->all());
         unset($data['site_galeria'], $data['galeria_remover']);
 
-        $remover->each(fn ($path) => Storage::disk('public')->delete($path));
+        $remover->each(fn ($path) => UploadStorage::deleteFile($path, 'public'));
         $galeria = $galeria->reject(fn ($path) => $remover->contains($path));
 
+        // Galeria limitada — cada imagem nova alem do teto e ignorada.
+        $limiteGaleria = (int) config('uploads.galeria_max', 20);
         foreach ($request->file('site_galeria', []) as $arquivo) {
+            if ($galeria->count() >= $limiteGaleria) {
+                break;
+            }
+
             if ($arquivo instanceof \Illuminate\Http\UploadedFile && $arquivo->isValid()) {
-                $galeria->push(UploadStorage::putFile($arquivo, "empresas/{$empresa->id}/site/galeria", null, 'public'));
+                $galeria->push(UploadStorage::putImage($arquivo, "empresas/{$empresa->id}/site/galeria", null, 'public'));
             }
         }
 

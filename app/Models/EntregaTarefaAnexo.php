@@ -24,6 +24,18 @@ class EntregaTarefaAnexo extends Model
         'nome_original',
     ];
 
+    /**
+     * Exclusao do registro apaga o arquivo do storage — o custo de
+     * disco e o driver desta regra, entao vale inclusive para soft
+     * delete (restaurar nao devolve o arquivo).
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function ($anexo) {
+            \App\Support\UploadStorage::deleteFile($anexo->arquivo_path, 'public');
+        });
+    }
+
     public function entrega(): BelongsTo
     {
         return $this->belongsTo(EntregaTarefa::class, 'entrega_id');

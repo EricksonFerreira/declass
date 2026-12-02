@@ -131,8 +131,12 @@ class DocumentoSolicitacaoController extends BaseController implements FiltroInt
 
         if ($dados['status'] === 'enviado' && $request->hasFile('arquivo')) {
             // Entrega registrada pela propria escola (arquivo entregue em maos ou por fora do portal)
-            $dados['arquivo_path'] = $request->file('arquivo')->store(
-                "empresas/{$solicitacao->empresa_id}/documentos-solicitados/{$solicitacao->id}", 'public');
+            $dados['arquivo_path'] = \App\Support\UploadStorage::putMixed(
+                $request->file('arquivo'),
+                "empresas/{$solicitacao->empresa_id}/documentos-solicitados/{$solicitacao->id}",
+                null,
+                'public'
+            );
             $dados['enviado_em'] = now();
         }
         unset($dados['arquivo']);

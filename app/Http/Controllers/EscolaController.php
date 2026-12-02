@@ -81,7 +81,12 @@ class EscolaController extends BaseController implements FiltroInterface, Resour
         unset($data['logo']);
 
         if ($logo) {
-            $data['logo_path'] = UploadStorage::putFile($logo, 'escolas/logo', null, 'public');
+            $data['logo_path'] = UploadStorage::putImage(
+                $logo,
+                'empresas/'.($data['empresa_id'] ?? tenant_id()).'/escolas/logo',
+                null,
+                'public'
+            );
         }
 
         $this->escolaService->create($data);
@@ -122,9 +127,14 @@ class EscolaController extends BaseController implements FiltroInterface, Resour
 
         if ($logo) {
             if ($escola->logo_path) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($escola->logo_path);
+                UploadStorage::deleteFile($escola->logo_path, 'public');
             }
-            $data['logo_path'] = UploadStorage::putFile($logo, 'escolas/logo', null, 'public');
+            $data['logo_path'] = UploadStorage::putImage(
+                $logo,
+                'empresas/'.$escola->empresa_id.'/escolas/logo',
+                null,
+                'public'
+            );
         }
 
         $escola = $this->escolaService->update($id, $data);

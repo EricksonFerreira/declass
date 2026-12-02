@@ -32,6 +32,28 @@ class AlunoService extends AbstractBaseService
     }
 
     /**
+     * Ao excluir o aluno, apaga antes os arquivos dos documentos —
+     * eventos de model nao disparam em exclusao em cascata no banco.
+     * Documentos ficam no disco local (privado), nao no public.
+     */
+    public function delete($id)
+    {
+        $aluno = $this->applyEmpresaScope($this->model->newQuery())
+            ->with('documentos')
+            ->find($id);
+
+        if (! $aluno) {
+            return false;
+        }
+
+        foreach ($aluno->documentos as $documento) {
+            \App\Support\UploadStorage::deleteFile($documento->arquivo_path, null);
+        }
+
+        return parent::delete($id);
+    }
+
+    /**
      * Paginacao com filtros da sessao. Diferente do metodo generico,
      * 'nome'/'email' buscam na pessoa relacionada (nao sao colunas
      * da tabela alunos).

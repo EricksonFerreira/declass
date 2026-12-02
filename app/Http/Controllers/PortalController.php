@@ -732,8 +732,12 @@ class PortalController extends Controller
                     if (! $arquivo) {
                         return null;
                     }
-                    $path = $arquivo->store(
-                        "empresas/{$solicitacao->empresa_id}/solicitacoes/{$solicitacao->id}", 'public');
+                    $path = \App\Support\UploadStorage::putMixed(
+                        $arquivo,
+                        "empresas/{$solicitacao->empresa_id}/solicitacoes/{$solicitacao->id}",
+                        null,
+                        'public'
+                    );
                     $solicitacao->anexos()->create([
                         'empresa_id' => $solicitacao->empresa_id,
                         'arquivo_path' => $path,
@@ -754,8 +758,10 @@ class PortalController extends Controller
         }
 
         foreach ((array) $request->file('anexos', []) as $arquivo) {
-            $path = $arquivo->store(
+            $path = \App\Support\UploadStorage::putMixed(
+                $arquivo,
                 "empresas/{$solicitacao->empresa_id}/solicitacoes/{$solicitacao->id}",
+                null,
                 'public'
             );
 
@@ -795,8 +801,10 @@ class PortalController extends Controller
         ]);
 
         foreach ((array) $request->file('anexos', []) as $arquivo) {
-            $path = $arquivo->store(
+            $path = \App\Support\UploadStorage::putMixed(
+                $arquivo,
                 "empresas/{$solicitacao->empresa_id}/solicitacoes/{$solicitacao->id}",
+                null,
                 'public'
             );
 
@@ -910,8 +918,10 @@ class PortalController extends Controller
             'arquivo' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:8192'],
         ]);
 
-        $path = $request->file('arquivo')->store(
+        $path = \App\Support\UploadStorage::putMixed(
+            $request->file('arquivo'),
             "empresas/{$solicitacao->empresa_id}/documentos/{$solicitacao->aluno_id}",
+            null,
             'public'
         );
 

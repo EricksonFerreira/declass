@@ -92,7 +92,12 @@ class EmprestimoLivroService extends AbstractBaseService
                 continue;
             }
 
-            $path = $foto->store('emprestimos/'.$item->id, 'public');
+            $path = \App\Support\UploadStorage::putImage(
+                $foto,
+                "empresas/{$item->empresa_id}/emprestimos/{$item->id}",
+                null,
+                'public'
+            );
             $item->anexos()->create([
                 'empresa_id' => $item->empresa_id,
                 'arquivo_path' => $path,

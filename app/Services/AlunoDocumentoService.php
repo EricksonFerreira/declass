@@ -63,7 +63,7 @@ class AlunoDocumentoService extends AbstractBaseService
     public function deleteDocumento(AlunoDocumento $documento): bool
     {
         if ($documento->arquivo_path) {
-            Storage::delete($documento->arquivo_path);
+            UploadStorage::deleteFile($documento->arquivo_path, null);
         }
 
         return (bool) $documento->delete();
@@ -71,10 +71,17 @@ class AlunoDocumentoService extends AbstractBaseService
 
     private function guardarArquivo(Aluno $aluno, UploadedFile $arquivo): ?string
     {
-        return UploadStorage::putFile(
+        // Documentos do aluno ficam no disco local (privado — download
+        // apenas via controller autorizado) e comprimem com qualidade
+        // um pouco maior por serem documentos oficiais.
+        $extensao = \App\Support\UploadStorage::ehImagem($arquivo) ? 'webp' : $arquivo->getClientOriginalExtension();
+
+        return UploadStorage::putMixed(
             $arquivo,
-            "aluno_documentos/{$aluno->empresa_id}/{$aluno->id}",
-            uniqid('doc-').'.'.$arquivo->getClientOriginalExtension()
+            "empresas/{$aluno->empresa_id}/alunos/{$aluno->id}/documentos",
+            uniqid('doc-').'.'.$extensao,
+            null,
+            (int) config('uploads.imagem.qualidade_documento', 85)
         );
     }
 }

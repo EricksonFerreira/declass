@@ -60,7 +60,11 @@ class ProfileController extends Controller
             ]);
         }
 
-        $path = UploadStorage::putFile($foto, 'usuarios/foto', null, 'public');
+        $diretorioFoto = $user->empresa_id
+            ? "empresas/{$user->empresa_id}/usuarios/foto"
+            : 'plataforma/usuarios/foto';
+
+        $path = UploadStorage::putImage($foto, $diretorioFoto, null, 'public');
         if (! $path) {
             throw ValidationException::withMessages([
                 'foto' => 'O arquivo de foto nao foi enviado corretamente. Tente novamente.',
@@ -68,7 +72,7 @@ class ProfileController extends Controller
         }
 
         if ($user->foto_perfil) {
-            Storage::disk('public')->delete($user->foto_perfil);
+            UploadStorage::deleteFile($user->foto_perfil, 'public');
         }
 
         $user->foto_perfil = $path;

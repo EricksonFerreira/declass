@@ -89,9 +89,18 @@ class EmpresaController extends BaseController implements FiltroInterface, Resou
         }
 
         $data = $request->validated();
-        $data = $this->handleLogoUpload($request, $data);
 
-        $this->empresaService->create($data);
+        // O logo vai para o diretorio do tenant — so existe depois
+        // do create, entao o upload acontece em seguida e atualiza.
+        unset($data['logo']);
+        $empresa = $this->empresaService->create($data);
+
+        if ($request->hasFile('logo') && $empresa instanceof \App\Models\Empresa) {
+            $dataLogo = $this->handleLogoUpload($request, [], $empresa);
+            if ($dataLogo) {
+                $this->empresaService->update($empresa->id, $dataLogo);
+            }
+        }
 
         return $this->redirecionaRotaRedirect($this->nomeFiltro)
             ->with('success', 'Tenant criado com os perfis escolares padrao.');
@@ -307,7 +316,7 @@ class EmpresaController extends BaseController implements FiltroInterface, Resou
             ]);
         }
 
-        $path = UploadStorage::putFile($logo, 'empresas/logo', null, 'public');
+        $path = UploadStorage::putImage($logo, "empresas/{$empresa->id}/logo", null, 'public');
         if (! $path) {
             throw ValidationException::withMessages([
                 'logo' => 'O arquivo de logo nao foi enviado corretamente. Tente novamente.',
@@ -315,7 +324,7 @@ class EmpresaController extends BaseController implements FiltroInterface, Resou
         }
 
         if ($empresa?->logo_path) {
-            Storage::disk('public')->delete($empresa->logo_path);
+            UploadStorage::deleteFile($empresa->logo_path, 'public');
         }
 
         $data['logo_path'] = $path;
