@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Aluno;
-use App\Models\AnoLetivo;
 use App\Models\Escola;
 use App\Models\Turma;
 use Illuminate\Support\Collection;
@@ -165,12 +164,4 @@ class EducacensoService
         ][$valor] ?? '';
     }
 
-    /** Anos letivos disponíveis para o seletor da tela. */
-    public function anosLetivos(int $empresaId): Collection
-    {
-        return AnoLetivo::withoutGlobalScopes()
-            ->where('empresa_id', $empresaId)
-            ->orderByDesc('ano')
-            ->get();
-    }
 }
