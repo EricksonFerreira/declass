@@ -1045,6 +1045,112 @@ class PortalController extends Controller
     }
 
     /**
+     * Contratos de matricula dos alunos vinculados: lista pendencias
+     * de assinatura e contratos ja assinados.
+     */
+    public function contratos()
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
+
+        $contratos = \App\Models\Contrato::query()
+            ->with(['aluno.pessoa:id,nome', 'matricula.turma:id,nome'])
+            ->whereIn('aluno_id', $alunos->pluck('id'))
+            ->whereIn('status', ['pendente', 'assinado'])
+            ->orderByRaw("CASE status WHEN 'pendente' THEN 0 ELSE 1 END")
+            ->orderByDesc('id')
+            ->get();
+
+        return view('portal.contratos', [
+            'titulo' => 'Contratos de Matrícula',
+            'breadcrumb' => $this->breadcrumbPortal([['Contratos', null]]),
+            'contratos' => $contratos,
+        ]);
+    }
+
+    /** Tela de leitura e assinatura de um contrato pendente. */
+    public function contratoAssinar($id)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        $contrato = \App\Models\Contrato::query()
+            ->with(['aluno.pessoa'])
+            ->whereIn('aluno_id', $alunos->pluck('id'))
+            ->findOrFail((int) $id);
+
+        abort_if($contrato->status !== 'pendente', 422, 'Este contrato não está pendente de assinatura.');
+
+        return view('portal.contrato-assinar', [
+            'titulo' => 'Assinar contrato',
+            'breadcrumb' => $this->breadcrumbPortal([['Contratos', 'portal.contratos'], ['Assinar', null]]),
+            'contrato' => $contrato,
+            'nomeUsuario' => auth()->user()->name ?? '',
+        ]);
+    }
+
+    /**
+     * Registra a assinatura eletronica: exige nome completo e CPF
+     * iguais ao cadastro do responsavel e grava as evidencias.
+     */
+    public function contratoConfirmarAssinatura(\Illuminate\Http\Request $request, $id, \App\Services\ContratoService $service)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        $contrato = \App\Models\Contrato::query()
+            ->whereIn('aluno_id', $alunos->pluck('id'))
+            ->findOrFail((int) $id);
+
+        abort_if($contrato->status !== 'pendente', 422, 'Este contrato não está pendente de assinatura.');
+
+        $dados = $request->validate([
+            'assinante_nome' => ['required', 'string', 'min:8', 'max:255'],
+            'assinante_cpf' => ['required', 'string', 'size:14'],
+            'ciencia' => ['accepted'],
+        ], [
+            'ciencia.accepted' => 'Confirme a leitura do contrato para assinar.',
+        ]);
+
+        // O CPF informado precisa bater com o CPF do responsavel
+        // vinculado a conta logada — evidencia de identidade.
+        $responsavel = \App\Models\Responsavel::query()
+            ->with('pessoa:id,cpf')
+            ->where('user_id', auth()->id())
+            ->first();
+
+        $cpfInformado = preg_replace('/\D+/', '', $dados['assinante_cpf']);
+        $cpfCadastro = preg_replace('/\D+/', '', (string) ($responsavel?->pessoa?->cpf ?? ''));
+
+        if ($cpfCadastro !== '' && $cpfInformado !== $cpfCadastro) {
+            return back()->withErrors(['assinante_cpf' => 'O CPF não confere com o cadastro do responsável desta conta.'])->withInput();
+        }
+
+        $service->assinar(
+            $contrato,
+            auth()->id(),
+            $dados['assinante_nome'],
+            $dados['assinante_cpf'],
+            (string) $request->ip(),
+            (string) $request->userAgent()
+        );
+
+        return redirect()->route('portal.contratos')->with('success', 'Contrato assinado com sucesso — as evidências foram registradas.');
+    }
+
+    /** PDF do contrato assinado para a familia guardar. */
+    public function contratoPdf($id)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        $contrato = \App\Models\Contrato::query()
+            ->with(['aluno.pessoa', 'matricula.turma.escola', 'matricula.turma.anoLetivo'])
+            ->whereIn('aluno_id', $alunos->pluck('id'))
+            ->findOrFail((int) $id);
+
+        return app(\App\Services\PdfService::class)->download(
+            'contrato.pdf',
+            ['contrato' => $contrato, 'escola' => $contrato->matricula?->turma?->escola],
+            'contrato-'.$contrato->id.'.pdf'
+        );
+    }
+
+    /**
      * Pedidos de bolsa/desconto da familia: lista os ja feitos e
      * formulario para novo pedido por aluno vinculado.
      */

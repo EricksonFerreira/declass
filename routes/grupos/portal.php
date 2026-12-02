@@ -49,7 +49,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/portal/financeiro', [PortalController::class, 'financeiro'])->name('portal.financeiro');
     Route::get('/portal/mensalidades/{id}/recibo', [PortalController::class, 'reciboMensalidade'])->name('portal.mensalidade.recibo');
     Route::get('/portal/mensalidades/{id}/boleto', [PortalController::class, 'boletoMensalidade'])->name('portal.mensalidade.boleto');
-        Route::get('/portal/bolsas', [PortalController::class, 'bolsas'])->name('portal.bolsas');
+            Route::get('/portal/contratos', [PortalController::class, 'contratos'])->name('portal.contratos');
+    Route::get('/portal/contratos/{id}/assinar', [PortalController::class, 'contratoAssinar'])->name('portal.contratos.assinar');
+    Route::post('/portal/contratos/{id}/assinar', [PortalController::class, 'contratoConfirmarAssinatura'])->name('portal.contratos.confirmar');
+    Route::get('/portal/contratos/{id}/pdf', [PortalController::class, 'contratoPdf'])->name('portal.contratos.pdf');
+Route::get('/portal/bolsas', [PortalController::class, 'bolsas'])->name('portal.bolsas');
     Route::post('/portal/bolsas', [PortalController::class, 'solicitarBolsa'])->name('portal.bolsas.store');
 Route::get('/portal/declaracao-ir/{alunoId}', [PortalController::class, 'declaracaoIr'])->name('portal.declaracao_ir');
     Route::get('/portal/avisos', [PortalController::class, 'avisos'])->name('portal.avisos');
