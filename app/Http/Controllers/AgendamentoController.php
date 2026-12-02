@@ -253,6 +253,13 @@ class AgendamentoController extends BaseController implements FiltroInterface
 
     public function store(Request $request)
     {
+        // Sem tenant no contexto (superadmin em visao consolidada) o
+        // insert nao tem empresa_id — bloqueia com orientacao em vez
+        // de estourar erro de banco.
+        if (app(\App\Support\EmpresaContext::class)->empresaId() === null) {
+            return back()->with('error', 'Selecione uma empresa no seletor do topo antes de abrir horários de atendimento.');
+        }
+
         $dados = $request->validate([
             'data' => 'required|date|after_or_equal:today',
             'hora_inicio' => 'required|date_format:H:i',
