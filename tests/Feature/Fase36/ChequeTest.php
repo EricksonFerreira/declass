@@ -88,3 +88,56 @@ test('index exibe totais por status', function () {
         ->assertOk()
         ->assertSee('250,00');
 });
+
+test('index de cheque filtra por pagador, status e banco', function () {
+    $empresa = tenant();
+    $user = usuarioFinanceiro($empresa);
+
+    Cheque::create([
+        'empresa_id' => $empresa->id, 'pagador' => 'Ana Beatriz Pagadora', 'banco' => '001',
+        'numero_cheque' => '111', 'valor' => 450, 'data_vencimento' => now()->toDateString(),
+        'status' => 'em_custodia',
+    ]);
+    Cheque::create([
+        'empresa_id' => $empresa->id, 'pagador' => 'Carlos Outro Pagador', 'banco' => '237',
+        'numero_cheque' => '222', 'valor' => 300, 'data_vencimento' => now()->toDateString(),
+        'status' => 'liquidado', 'data_liquidacao' => now()->toDateString(),
+    ]);
+
+    // sem filtro: ambos aparecem
+    $this->actingAs($user)->get(route('cheque.index'))
+        ->assertOk()
+        ->assertSee('Ana Beatriz')
+        ->assertSee('Carlos Outro');
+
+    // pagador inexistente: nenhum aparece
+    $this->actingAs($user)->get(route('cheque.filtro', ['pagador_like' => 'zzzinexistente']));
+    $this->actingAs($user)->get(route('cheque.index'))
+        ->assertOk()
+        ->assertDontSee('Ana Beatriz')
+        ->assertDontSee('Carlos Outro');
+
+    // pagador parcial: so a Ana aparece
+    $this->actingAs($user)->get(route('cheque.removerFiltro'));
+    $this->actingAs($user)->get(route('cheque.filtro', ['pagador_like' => 'Ana Beatriz']));
+    $this->actingAs($user)->get(route('cheque.index'))
+        ->assertOk()
+        ->assertSee('Ana Beatriz')
+        ->assertDontSee('Carlos Outro');
+
+    // status liquidado: so o Carlos aparece
+    $this->actingAs($user)->get(route('cheque.removerFiltro'));
+    $this->actingAs($user)->get(route('cheque.filtro', ['status_where' => 'liquidado']));
+    $this->actingAs($user)->get(route('cheque.index'))
+        ->assertOk()
+        ->assertDontSee('Ana Beatriz')
+        ->assertSee('Carlos Outro');
+
+    // banco 237: so o Carlos aparece
+    $this->actingAs($user)->get(route('cheque.removerFiltro'));
+    $this->actingAs($user)->get(route('cheque.filtro', ['banco_like' => '237']));
+    $this->actingAs($user)->get(route('cheque.index'))
+        ->assertOk()
+        ->assertDontSee('Ana Beatriz')
+        ->assertSee('Carlos Outro');
+});

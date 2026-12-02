@@ -3,41 +3,114 @@
 @section('title', $titulo)
 
 @section('content_header')
-    <div class="d-flex justify-content-between align-items-center">
-        <h1>{{ $titulo }}</h1>
-        <a href="{{ route('cheque.create') }}" class="btn btn-primary"><i class="fas fa-plus mr-1"></i> Novo cheque</a>
-    </div>
+    <x-breadcrumb :breadcrumbs="$breadcrumb" />
+    <x-page-title :title="$titulo" subtitle="Custódia, depósito e liquidação de cheques recebidos" :create-url="auth()->user()->hasPermissao('cheque.create') ? route('cheque.create') : null" :create-can="'cheque.create'" />
 @stop
 
 @section('content')
-    <div class="row mb-3">
-        @foreach($statusLista as $chave => $rotulo)
-            <div class="col-6 col-md-3 mb-2">
-                <div class="small-box bg-{{ $chave === 'em_custodia' ? 'info' : ($chave === 'depositado' ? 'warning' : ($chave === 'liquidado' ? 'success' : 'danger')) }}">
-                    <div class="inner">
-                        <h5 class="mb-0">R$ {{ number_format((float) ($totais[$chave] ?? 0), 2, ',', '.') }}</h5>
-                        <p class="mb-0">{{ $rotulo }}</p>
-                    </div>
-                </div>
-            </div>
-        @endforeach
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
+
+@push('css')
+    @include('partials.ux-index-styles')
+@endpush
+
+@php $corStat = ['em_custodia' => 'info', 'depositado' => 'warning', 'liquidado' => 'success', 'devolvido' => 'danger']; @endphp
+<div class="row">
+    @foreach($statusLista as $chave => $rotulo)
+        <div class="col-md-3 col-6 mb-2">
+            <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
+                <div class="h4 mb-0 text-{{ $corStat[$chave] ?? 'secondary' }}">R$ {{ number_format((float) ($totais[$chave] ?? 0), 2, ',', '.') }}</div>
+                <small class="text-muted">{{ $rotulo }} ({{ $quantidades[$chave] ?? 0 }})</small>
+            </div></div>
+        </div>
+    @endforeach
+</div>
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem;">
+        <div class="flex-grow-1">
+            <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
+        </div>
+        @include('partials.ux-view-toggle', ['viewKey' => 'cheque_index_view'])
     </div>
 
-    <div class="card">
-        <div class="card-header">
-            <form method="GET" class="form-inline">
-                <select name="status" class="form-control form-control-sm mr-2">
-                    <option value="">Todos os status</option>
-                    @foreach($statusLista as $chave => $rotulo)
-                        <option value="{{ $chave }}" {{ $statusFiltro === $chave ? 'selected' : '' }}>{{ $rotulo }}</option>
-                    @endforeach
-                </select>
-                <button class="btn btn-sm btn-outline-primary"><i class="fas fa-filter mr-1"></i> Filtrar</button>
-            </form>
+    <div class="card-body p-0 ux-index-body" data-view="cards">
+        <div class="ux-cards">
+            @forelse($cheques as $cheque)
+                @php $corUx = ['em_custodia' => 'blue', 'depositado' => 'amber', 'liquidado' => 'green', 'devolvido' => 'red'][$cheque->status] ?? 'gray'; @endphp
+                <article class="ux-card">
+                    <div class="ux-card__accent"></div>
+                    <div class="ux-card__head">
+                        <div class="ux-card__avatar"><i class="fas fa-money-check"></i></div>
+                        <div class="ux-card__head-info">
+                            <div class="ux-card__id">{{ $cheque->numero_cheque ? 'Nº '.$cheque->numero_cheque : '#'.$cheque->id }}</div>
+                            <div class="ux-card__title">{{ $cheque->pagador }}</div>
+                            <div class="ux-card__sub">{{ $cheque->banco ?? 'Banco não informado' }}</div>
+                        </div>
+                        <div class="ux-card__badges">
+                            <span class="ux-card__badge ux-card__badge--{{ $corUx }}">{{ $cheque->status_label }}</span>
+                        </div>
+                    </div>
+                    <div class="ux-card__meta">
+                        <div class="ux-card__meta-row">
+                            <span class="ux-card__meta-label">Valor</span>
+                            <span class="ux-card__meta-value">{{ $cheque->valor_formatado }}</span>
+                        </div>
+                        <div class="ux-card__meta-row">
+                            <span class="ux-card__meta-label">Vencimento</span>
+                            <span class="ux-card__meta-value">{{ $cheque->data_vencimento->format('d/m/Y') }}</span>
+                        </div>
+                        <div class="ux-card__meta-row">
+                            <span class="ux-card__meta-label">Emissão</span>
+                            <span class="ux-card__meta-value">{{ $cheque->data_emissao?->format('d/m/Y') ?? '—' }}</span>
+                        </div>
+                        <div class="ux-card__meta-row">
+                            <span class="ux-card__meta-label">Conta vinculada</span>
+                            <span class="ux-card__meta-value">{{ $cheque->contaReceber->descricao ?? '—' }}</span>
+                        </div>
+                    </div>
+                    <div class="ux-card__foot">
+                        @if($cheque->proximo_status)
+                            @can('cheque.transicionar')
+                                <form method="POST" action="{{ route('cheque.transicionar', $cheque) }}" class="d-inline">
+                                    @csrf
+                                    <input type="hidden" name="acao" value="{{ $cheque->proximo_status }}">
+                                    <button class="btn btn-xs btn-success" title="Avançar para {{ $statusLista[$cheque->proximo_status] }}">
+                                        <i class="fas fa-arrow-right"></i> {{ $statusLista[$cheque->proximo_status] }}
+                                    </button>
+                                </form>
+                            @endcan
+                        @endif
+                        @if($cheque->status !== 'liquidado' && $cheque->status !== 'devolvido')
+                            @can('cheque.transicionar')
+                                <form method="POST" action="{{ route('cheque.transicionar', $cheque) }}" class="d-inline" onsubmit="return confirm('Confirmar devolução do cheque?')">
+                                    @csrf
+                                    <input type="hidden" name="acao" value="devolvido">
+                                    <button class="btn btn-xs btn-outline-danger" title="Devolvido pelo banco"><i class="fas fa-undo"></i></button>
+                                </form>
+                            @endcan
+                            @can('cheque.destroy')
+                                <x-delete-button :action="route('cheque.destroy', $cheque)" titulo="Excluir" mensagem="Excluir o cheque de &quot;{{ $cheque->pagador }}&quot;?" />
+                            @endcan
+                        @endif
+                    </div>
+                </article>
+            @empty
+                <div class="text-center text-muted py-4" style="grid-column:1/-1;">
+                    <i class="fas fa-money-check fa-2x mb-2 d-block"></i>
+                    Nenhum cheque encontrado.
+                </div>
+            @endforelse
         </div>
-        <div class="card-body table-responsive p-0">
-            <table class="table table-hover table-striped mb-0">
-                <thead>
+
+        <div class="ux-table table-responsive">
+            <table class="table table-hover table-sm mb-0">
+                <thead class="thead-light">
                     <tr>
                         <th>Pagador</th>
                         <th>Banco / Nº</th>
@@ -50,42 +123,46 @@
                 <tbody>
                     @forelse($cheques as $cheque)
                         <tr>
-                            <td>{{ $cheque->pagador }}</td>
+                            <td class="font-weight-bold">{{ $cheque->pagador }}</td>
                             <td>{{ $cheque->banco ?? '—' }} {{ $cheque->numero_cheque ? '/ '.$cheque->numero_cheque : '' }}</td>
                             <td class="text-right">{{ $cheque->valor_formatado }}</td>
                             <td>{{ $cheque->data_vencimento->format('d/m/Y') }}</td>
                             <td><span class="badge badge-{{ $cheque->status_cor }}">{{ $cheque->status_label }}</span></td>
                             <td class="text-right">
                                 @if($cheque->proximo_status)
-                                    <form method="POST" action="{{ route('cheque.transicionar', $cheque) }}" class="d-inline">
-                                        @csrf
-                                        <input type="hidden" name="acao" value="{{ $cheque->proximo_status }}">
-                                        <button class="btn btn-sm btn-outline-primary" title="Avançar para {{ $statusLista[$cheque->proximo_status] }}">
-                                            <i class="fas fa-arrow-right mr-1"></i> {{ $statusLista[$cheque->proximo_status] }}
-                                        </button>
-                                    </form>
+                                    @can('cheque.transicionar')
+                                        <form method="POST" action="{{ route('cheque.transicionar', $cheque) }}" class="d-inline">
+                                            @csrf
+                                            <input type="hidden" name="acao" value="{{ $cheque->proximo_status }}">
+                                            <button class="btn btn-sm btn-outline-primary" title="Avançar para {{ $statusLista[$cheque->proximo_status] }}">
+                                                <i class="fas fa-arrow-right mr-1"></i> {{ $statusLista[$cheque->proximo_status] }}
+                                            </button>
+                                        </form>
+                                    @endcan
                                 @endif
                                 @if($cheque->status !== 'liquidado' && $cheque->status !== 'devolvido')
-                                    <form method="POST" action="{{ route('cheque.transicionar', $cheque) }}" class="d-inline" onsubmit="return confirm('Confirmar devolução do cheque?')">
-                                        @csrf
-                                        <input type="hidden" name="acao" value="devolvido">
-                                        <button class="btn btn-sm btn-outline-danger" title="Devolvido pelo banco"><i class="fas fa-undo"></i></button>
-                                    </form>
-                                    <form method="POST" action="{{ route('cheque.destroy', $cheque) }}" class="d-inline" onsubmit="return confirm('Excluir este cheque?')">
-                                        @csrf @method('DELETE')
-                                        <button class="btn btn-sm btn-outline-secondary" title="Excluir"><i class="fas fa-trash"></i></button>
-                                    </form>
+                                    @can('cheque.transicionar')
+                                        <form method="POST" action="{{ route('cheque.transicionar', $cheque) }}" class="d-inline" onsubmit="return confirm('Confirmar devolução do cheque?')">
+                                            @csrf
+                                            <input type="hidden" name="acao" value="devolvido">
+                                            <button class="btn btn-sm btn-outline-danger" title="Devolvido pelo banco"><i class="fas fa-undo"></i></button>
+                                        </form>
+                                    @endcan
+                                    @can('cheque.destroy')
+                                        <x-delete-button :action="route('cheque.destroy', $cheque)" titulo="Excluir" mensagem="Excluir o cheque de &quot;{{ $cheque->pagador }}&quot;?" />
+                                    @endcan
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="text-center text-muted py-4">Nenhum cheque registrado.</td></tr>
+                        <tr><td colspan="6" class="text-center text-muted py-4">Nenhum cheque encontrado.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-        @if($cheques->hasPages())
-            <div class="card-footer">{{ $cheques->links() }}</div>
-        @endif
     </div>
+    @if($cheques->hasPages())
+        <div class="card-footer">{{ $cheques->links() }}</div>
+    @endif
+</div>
 @stop

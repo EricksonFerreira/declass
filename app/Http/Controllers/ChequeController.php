@@ -2,39 +2,141 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Interfaces\FiltroInterface;
 use App\Models\Cheque;
 use App\Models\ContaReceber;
+use App\Services\BreadcrumbService;
+use App\Traits\AtualizaFiltrosTrait;
+use App\Traits\FiltroTrait;
 use Illuminate\Http\Request;
 
 /**
  * Controle de cheques recebidos: custodia, deposito, liquidacao
- * e devolucao, com filtro por status e vencimento. A exclusao so
+ * e devolucao, com filtro padrao de sessao. A exclusao so
  * e permitida enquanto o cheque nao foi liquidado.
  */
-class ChequeController extends Controller
+class ChequeController extends BaseController implements FiltroInterface
 {
-    public function index(Request $request)
+    use AtualizaFiltrosTrait;
+    use FiltroTrait;
+
+    public function __construct(
+        protected BreadcrumbService $breadcrumbService,
+    ) {
+        $this->titulo = 'Cheques';
+        $this->nomeFiltro = 'cheque';
+
+        $this->middleware('can:cheque.index')->only('index');
+        $this->middleware('can:cheque.create')->only('create');
+        $this->middleware('can:cheque.store')->only('store');
+        $this->middleware('can:cheque.transicionar')->only('transicionar');
+        $this->middleware('can:cheque.destroy')->only('destroy');
+        $this->middleware('can:cheque.filtro')->only('filtro');
+        $this->middleware('can:cheque.removerFiltro')->only('removerFiltro');
+    }
+
+    public function index()
     {
-        $status = $request->input('status');
+        $this->configurarSessao();
+
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+
         $query = Cheque::query()
             ->with('contaReceber')
-            ->when($status, fn ($q) => $q->where('status', $status))
             ->orderBy('data_vencimento');
 
-        $cheques = $query->paginate(20)->withQueryString();
+        $cheques = $this->aplicarFiltros($query, $itensFiltered)
+            ->paginate(20)
+            ->withQueryString();
 
         $totais = Cheque::query()
             ->selectRaw('status, COUNT(*) as quantidade, SUM(valor) as total')
             ->groupBy('status')
             ->pluck('total', 'status');
 
+        $quantidades = Cheque::query()
+            ->selectRaw('status, COUNT(*) as quantidade')
+            ->groupBy('status')
+            ->pluck('quantidade', 'status');
+
+        $filters = $this->obterFiltrosPrincipais();
+        $additionalFilters = $this->obterFiltrosSecundarios();
+
+        $this->atualizarFiltros($itensFiltered, $filters);
+        $this->atualizarFiltros($itensFiltered, $additionalFilters);
+
         return view('cheque.index', [
-            'titulo' => 'Cheques',
+            'titulo' => $this->titulo,
+            'breadcrumb' => $this->breadcrumbService->prepararBreadcrumbIndex('Cheques', 'Financeiro'),
             'cheques' => $cheques,
             'totais' => $totais,
-            'statusFiltro' => $status,
+            'quantidades' => $quantidades,
             'statusLista' => Cheque::STATUS,
+            'filters' => $filters,
+            'itensFiltered' => $itensFiltered,
+            'additionalFilters' => $additionalFilters,
+            'nomeFiltro' => $this->nomeFiltro,
         ]);
+    }
+
+    public function filtro(Request $request)
+    {
+        $this->criarFiltros($request, $this->nomeFiltro);
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function removerFiltro(Request $request)
+    {
+        $this->removeSessao($this->nomeFiltro, $request->input('atributo'));
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function configurarSessao()
+    {
+        session()->put("$this->nomeFiltro.urlPadrao", 'cheque');
+        session()->put("$this->nomeFiltro.rotaRedirect", 'cheque.index');
+    }
+
+    public function obterFiltrosPrincipais(): array
+    {
+        return [
+            ['name' => 'pagador', 'label' => 'Pagador', 'type' => 'text', 'typeWhere' => 'like'],
+        ];
+    }
+
+    public function obterFiltrosSecundarios(): array
+    {
+        return [
+            [
+                'name' => 'status', 'label' => 'Situação', 'type' => 'select',
+                'typeWhere' => 'where', 'options' => Cheque::STATUS,
+            ],
+            ['name' => 'banco', 'label' => 'Banco', 'type' => 'text', 'typeWhere' => 'like'],
+            ['name' => 'numero_cheque', 'label' => 'Nº do cheque', 'type' => 'text', 'typeWhere' => 'like'],
+        ];
+    }
+
+    /** Aplica os filtros de sessao — todos em colunas diretas do cheque. */
+    private function aplicarFiltros($query, array $filters)
+    {
+        foreach ($filters as $field => $value) {
+            if (! is_array($value) || ! array_key_exists('valor', $value)) {
+                continue;
+            }
+
+            $typeWhere = $value['typeWhere'] ?? 'where';
+            $val = $value['valor'];
+
+            if ($typeWhere === 'like') {
+                $query->where($field, 'like', '%'.$val.'%');
+            } else {
+                $query->where($field, $val);
+            }
+        }
+
+        return $query;
     }
 
     public function create()
