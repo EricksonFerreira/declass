@@ -42,7 +42,7 @@ class ChequeController extends Controller
         return view('cheque.create', [
             'titulo' => 'Novo cheque',
             'contasPendentes' => ContaReceber::query()
-                ->whereIn('status', ['pendente', 'vencido'])
+                ->where('status', 'prevista')
                 ->orderBy('data_vencimento')
                 ->limit(200)
                 ->get(['id', 'descricao', 'valor', 'data_vencimento']),
