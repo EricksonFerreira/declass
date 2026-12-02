@@ -69,6 +69,7 @@ class WhatsappMensagem extends Model
         return match ($this->status) {
             'enviada' => 'success',
             'cancelada' => 'secondary',
+            'erro' => 'danger',
             default => 'warning',
         };
     }
