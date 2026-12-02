@@ -282,17 +282,13 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
-| Item | Descrição pendente |
-|---|---|
-| 8 | Gerador automático de grade horária (solver de alocação aula×professor×turma) |
-| 9 | Export Educacenso/INEP (layout oficial de registros) |
-| 12 | EAD/AVA com trilhas de curso, vídeo e progresso |
+Todos os itens do backlog comparativo foram implementados. Nenhuma pendência registrada.
 
 ---
 
 ## Operação e deploy
 
 - Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
-- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000016` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000018` (B13, B12, IA, cheques, agendamento, EAD), `2026_12_28_000001`–`000003` (Educacenso, solver de grade) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
 - Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).

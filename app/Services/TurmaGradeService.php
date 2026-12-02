@@ -360,7 +360,7 @@ class TurmaGradeService
      * Query dos slots da turma: horario vinculado quando definido,
      * senao a matriz legada por escola+turno.
      */
-    private function slotsDaTurma(Turma $turma): \Illuminate\Database\Eloquent\Builder
+    public function slotsDaTurma(Turma $turma): \Illuminate\Database\Eloquent\Builder
     {
         $q = HorarioSlot::query();
         if ($turma->horario_id) {

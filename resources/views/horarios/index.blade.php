@@ -8,6 +8,15 @@
 @stop
 
 @section('content')
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if(session('warning'))
+    <div class="alert alert-warning">{{ session('warning') }}</div>
+@endif
+@if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 <div class="row">
     <div class="col-md-8">
         <div class="card">
@@ -104,6 +113,12 @@
                                                             @endif
                                                         </td>
                                                         <td class="text-right" style="width:90px;">
+                                                            @can('horarios.gerar')
+                                                                <form method="POST" action="{{ route('horarios.gerar', $turma->id) }}" class="d-inline" onsubmit="return confirm('Gerar a grade automática desta turma? Aulas já posicionadas são preservadas.')">
+                                                                    @csrf
+                                                                    <button class="btn btn-xs btn-success" title="Gerar grade automática"><i class="fa fa-magic"></i></button>
+                                                                </form>
+                                                            @endcan
                                                             @can('turma.grade')
                                                                 <a href="{{ route('turma.grade', $turma->id) }}" class="btn btn-xs btn-info" title="Abrir grade"><i class="fa fa-calendar-week"></i></a>
                                                             @endcan
@@ -128,6 +143,21 @@
     </div>
 
     <div class="col-md-4">
+        <div class="card">
+            <div class="card card-outline card-success">
+            <div class="card-header font-weight-bold">Gerar grades automaticamente</div>
+            <div class="card-body">
+                <p class="small text-muted">Distribui a carga horária de cada turma nos slots vagos da matriz, espalhando as disciplinas pelos dias e evitando conflito de professor entre turmas. Aulas já posicionadas manualmente são preservadas.</p>
+                <form method="POST" action="{{ route('horarios.gerar_todas') }}" onsubmit="return confirm('Gerar as grades de todas as turmas com matriz vinculada?')">
+                    @csrf
+                    <input type="hidden" name="ano_letivo_id" value="{{ $anoLetivoId }}">
+                    <input type="hidden" name="escola_id" value="{{ $filtros['escola_id'] ?? '' }}">
+                    @can('horarios.gerar')
+                        <button class="btn btn-success btn-sm"><i class="fa fa-magic mr-1"></i> Gerar todas as turmas listadas</button>
+                    @endcan
+                </form>
+            </div>
+        </div>
         <div class="card">
             <div class="card-header font-weight-bold">Exportar todas as grades</div>
             <div class="card-body">

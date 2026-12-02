@@ -29,6 +29,7 @@ class HorarioController extends BaseController
         $this->middleware('can:horarios.index')->only(['index']);
         $this->middleware('can:horarios.exportar')->only(['exportar']);
         $this->middleware('can:horarios.vincular')->only(['vincular']);
+        $this->middleware('can:horarios.gerar')->only(['gerar', 'gerarTodas']);
     }
 
     public function index(Request $request)
@@ -159,6 +160,64 @@ class HorarioController extends BaseController
 
         return redirect()->route('horarios.index', $request->only(['ano_letivo_id', 'escola_id', 'turno', 'horario_id']))
             ->with('success', "Matriz \"{$matriz->nome}\" vinculada à turma {$turma->nome}.");
+    }
+
+    /**
+     * Gera a grade automaticamente para uma turma: distribui a carga
+     * semanal das disciplinas nos slots vagos da matriz, espalhando
+     * pelos dias e evitando conflito de professor entre turmas.
+     */
+    public function gerar(Request $request, $turmaId, \App\Services\GeradorGradeService $gerador)
+    {
+        $turma = \App\Models\Turma::query()
+            ->where('empresa_id', auth()->user()->empresa_id)
+            ->findOrFail($turmaId);
+
+        $resumo = $gerador->gerar($turma);
+
+        if ($resumo['sem_slots']) {
+            return back()->with('error', "A turma {$turma->nome} não tem matriz de horários com slots — vincule uma matriz antes de gerar.");
+        }
+
+        $msg = "Grade da turma {$turma->nome}: {$resumo['colocadas']} aula(s) posicionadas.";
+        if ($resumo['pendentes']) {
+            $detalhe = collect($resumo['pendentes'])->map(fn ($n, $d) => "{$d} ({$n})")->implode(', ');
+            $msg .= " Não couberam: {$detalhe} — amplie a matriz ou ajuste a carga horária.";
+        }
+
+        return redirect()->route('horarios.index', $request->only(['ano_letivo_id', 'escola_id', 'turno', 'horario_id']))
+            ->with($resumo['pendentes'] ? 'warning' : 'success', $msg);
+    }
+
+    /** Gera a grade de todas as turmas com matriz e carga pendentes. */
+    public function gerarTodas(Request $request, \App\Services\GeradorGradeService $gerador)
+    {
+        $turmas = \App\Models\Turma::query()
+            ->where('empresa_id', auth()->user()->empresa_id)
+            ->where('ativo', 'S')
+            ->whereNotNull('horario_id')
+            ->when($request->integer('ano_letivo_id'), fn ($q, $ano) => $q->where('ano_letivo_id', $ano))
+            ->when($request->integer('escola_id'), fn ($q, $escola) => $q->where('escola_id', $escola))
+            ->orderBy('nome')
+            ->get();
+
+        $totalColocadas = 0;
+        $turmasComPendencia = [];
+        foreach ($turmas as $turma) {
+            $resumo = $gerador->gerar($turma);
+            $totalColocadas += $resumo['colocadas'];
+            if ($resumo['pendentes']) {
+                $turmasComPendencia[] = $turma->nome;
+            }
+        }
+
+        $msg = "Geração em lote: {$totalColocadas} aula(s) posicionadas em {$turmas->count()} turma(s).";
+        if ($turmasComPendencia) {
+            $msg .= ' Ficaram pendências em: '.implode(', ', $turmasComPendencia).'.';
+        }
+
+        return redirect()->route('horarios.index', $request->only(['ano_letivo_id', 'escola_id', 'turno', 'horario_id']))
+            ->with($turmasComPendencia ? 'warning' : 'success', $msg);
     }
 
     public function exportar(Request $request)
