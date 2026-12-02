@@ -780,7 +780,7 @@ class PortalTurmaController extends Controller
             'foto' => [
                 'texto' => ['nullable', 'string', 'max:4000'],
                 'anexos' => ['nullable', 'array', 'max:5'],
-                'anexos.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:8192'],
+                'anexos.*' => \App\Support\UploadRules::contexto('entrega_tarefa'),
             ],
             default => [],
         };

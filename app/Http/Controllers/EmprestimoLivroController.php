@@ -84,7 +84,7 @@ class EmprestimoLivroController extends BaseController implements FiltroInterfac
         $dados = $request->validate([
             'observacoes' => ['nullable', 'string', 'max:1000'],
             'fotos' => ['nullable', 'array', 'max:5'],
-            'fotos.*' => ['file', 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'fotos.*' => \App\Support\UploadRules::contexto('emprestimo_foto', ['image']),
         ]);
 
         $emprestimo = $this->emprestimoService->devolver($id, $dados, $request->file('fotos', []));

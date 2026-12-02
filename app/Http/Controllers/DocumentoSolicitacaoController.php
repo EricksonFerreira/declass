@@ -126,7 +126,7 @@ class DocumentoSolicitacaoController extends BaseController implements FiltroInt
         $dados = $request->validate([
             'status' => ['required', Rule::in(['aceito', 'devolvido', 'enviado'])],
             'observacao' => ['nullable', 'string', 'max:1000', 'required_if:status,devolvido'],
-            'arquivo' => ['required_if:status,enviado', 'file', 'mimes:jpg,jpeg,png,pdf,doc,docx', 'max:8192'],
+            'arquivo' => \App\Support\UploadRules::contexto('documento_solicitado', ['required_if:status,enviado']),
         ]);
 
         if ($dados['status'] === 'enviado' && $request->hasFile('arquivo')) {

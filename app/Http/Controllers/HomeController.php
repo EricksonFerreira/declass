@@ -119,7 +119,18 @@ class HomeController extends Controller
             ->where('empresa_id', $eid)->selectRaw('status, count(*) as qtd')
             ->groupBy('status')->pluck('qtd', 'status');
 
+        // Widget de armazenamento: uso atual contra a cota do tenant,
+        // com aviso a partir de 80%.
+        $quotaService = app(\App\Services\StorageQuotaService::class);
+        $empresaStorage = \App\Models\Empresa::withoutGlobalScopes()->find($eid);
+        $storagePercentual = $empresaStorage ? $quotaService->percentualUso($empresaStorage) : 0.0;
+
         return view('home_secretaria', [
+            'storageUsado' => $empresaStorage ? $quotaService->formatarBytes((float) $empresaStorage->storage_bytes_usados) : '0 KB',
+            'storageCota' => $empresaStorage ? $quotaService->formatarBytes((float) $empresaStorage->storage_cota_bytes) : '—',
+            'storagePercentual' => $storagePercentual,
+            'storageCor' => $storagePercentual >= 100 ? 'danger' : ($storagePercentual >= \App\Services\StorageQuotaService::LIMITE_AVISO ? 'warning' : 'info'),
+            'storageAviso' => $storagePercentual >= \App\Services\StorageQuotaService::LIMITE_AVISO,
             'titulo' => 'Início',
             'breadcrumb' => [['name' => 'Home', 'active' => true]],
             'solicitacoesAbertas' => \App\Models\Solicitacao::where('empresa_id', $eid)

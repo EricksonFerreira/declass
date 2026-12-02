@@ -31,7 +31,7 @@ class StoreJustificativaRequest extends FormRequest
             'tipo' => ['required', Rule::in(array_keys(Justificativa::TIPOS))],
             'efeito' => ['required', Rule::in(array_keys(Justificativa::EFEITOS))],
             'motivo' => ['nullable', 'string', 'max:1000'],
-            'arquivo' => ['nullable', 'file', 'max:5120', 'mimes:pdf,jpg,jpeg,png'],
+            'arquivo' => \App\Support\UploadRules::contexto('justificativa', ['nullable']),
         ];
     }
 

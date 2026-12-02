@@ -13,3 +13,9 @@ Schedule::command('financeiro:lembrar-vencimentos')->dailyAt('07:00');
 
 // Sincronizacao horaria das cobrancas no gateway (baixa/venecidas).
 Schedule::command('cobrancas:sincronizar')->hourly();
+
+// Recalculo noturno do uso real de storage por tenant (corrige drift).
+Schedule::command('storage:recalcular-cotas')->dailyAt('03:10');
+
+// Retencao: remove entregas de anos letivos encerrados ha mais de 2 anos.
+Schedule::command('storage:aplicar-retencao')->weeklyOn(0, '03:40');

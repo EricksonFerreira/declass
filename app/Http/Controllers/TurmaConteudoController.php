@@ -204,8 +204,7 @@ class TurmaConteudoController extends BaseController
             'titulo' => ['required', 'string', 'max:200'],
             'descricao' => ['nullable', 'string', 'max:2000'],
             'url' => ['nullable', 'url', 'max:500', 'required_without:arquivo'],
-            'arquivo' => ['nullable', 'file', 'max:15360', 'required_without:url',
-                'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip,txt'],
+            'arquivo' => \App\Support\UploadRules::contexto('material_turma', ['nullable', 'required_without:url']),
         ];
 
         if (! $semDisciplina) {

@@ -791,7 +791,7 @@ class PortalController extends Controller
         $dados = $request->validate([
             'mensagem' => ['required', 'string', 'max:3000'],
             'anexos' => ['nullable', 'array', 'max:5'],
-            'anexos.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:8192'],
+            'anexos.*' => \App\Support\UploadRules::contexto('solicitacao_anexo'),
         ]);
 
         $mensagem = $solicitacao->mensagens()->create([
@@ -832,13 +832,13 @@ class PortalController extends Controller
     {
         $regras = [
             'anexos' => [$tipo?->exige_anexo ? 'required' : 'nullable', 'array', 'max:5'],
-            'anexos.*' => ['file', 'mimes:jpg,jpeg,png,pdf', 'max:8192'],
+            'anexos.*' => \App\Support\UploadRules::contexto('solicitacao_anexo'),
             'campos' => ['nullable', 'array'],
         ];
 
         foreach ($tipo->campos ?? [] as $i => $campo) {
             if (($campo['tipo'] ?? '') === 'anexo') {
-                $regras["campos.$i"] = [($campo['obrigatoria'] ?? false) ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf,doc,docx', 'max:8192'];
+                $regras["campos.$i"] = \App\Support\UploadRules::contexto('documento_solicitado', [($campo['obrigatoria'] ?? false) ? 'required' : 'nullable']);
                 continue;
             }
 
@@ -915,7 +915,7 @@ class PortalController extends Controller
         abort_if($solicitacao->status === 'aceito', 403, 'Este documento já foi aceito.');
 
         $request->validate([
-            'arquivo' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:8192'],
+            'arquivo' => \App\Support\UploadRules::contexto('documento_solicitado', ['required']),
         ]);
 
         $path = \App\Support\UploadStorage::putMixed(

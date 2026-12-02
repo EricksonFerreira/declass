@@ -29,8 +29,15 @@ class EmpresaDocumentoController extends Controller
         'valor' => 'nullable|numeric|min:0',
         'data_emissao' => 'nullable|date',
         'data_validade' => 'nullable|date|after_or_equal:data_emissao',
-        'arquivo' => 'nullable|file|mimes:pdf,jpg,jpeg,png,docx|max:10240',
     ];
+
+    /** Regras com o upload resolvido em runtime — config() nao vai em constante de classe. */
+    private function regras(): array
+    {
+        return array_merge(self::REGRAS, [
+            'arquivo' => \App\Support\UploadRules::contexto('documento_empresa', ['nullable']),
+        ]);
+    }
 
     public function __construct()
     {
@@ -128,7 +135,7 @@ class EmpresaDocumentoController extends Controller
     public function store(Request $request, SaveDocumentoAction $action): RedirectResponse
     {
         $action->handle(
-            $request->validate(self::REGRAS),
+            $request->validate($this->regras()),
             arquivo: $request->file('arquivo')
         );
 
@@ -138,7 +145,7 @@ class EmpresaDocumentoController extends Controller
     public function update(Request $request, EmpresaDocumento $documento, SaveDocumentoAction $action): RedirectResponse
     {
         $action->handle(
-            $request->validate(self::REGRAS),
+            $request->validate($this->regras()),
             $documento,
             $request->file('arquivo')
         );

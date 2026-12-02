@@ -19,7 +19,7 @@ class StoreAlunoDocumentoRequest extends FormRequest
             'tipo' => ['required', Rule::in(array_keys(AlunoDocumento::TIPOS))],
             'titulo' => ['required', 'string', 'max:150'],
             'descricao' => ['nullable', 'string', 'max:2000'],
-            'arquivo' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'],
+            'arquivo' => \App\Support\UploadRules::contexto('documento_aluno', ['required']),
         ];
     }
 }

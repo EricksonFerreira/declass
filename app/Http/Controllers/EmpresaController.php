@@ -231,7 +231,7 @@ class EmpresaController extends BaseController implements FiltroInterface, Resou
             'cor_primaria' => 'nullable|string|max:20',
             'cor_secundaria' => 'nullable|string|max:20',
             'endereco' => 'nullable|string|max:500',
-            'logo' => 'nullable|image|mimes:png,jpeg,jpg,webp|max:2048',
+            'logo' => ['nullable', 'image', 'mimes:'.config('uploads.contextos.logo.mimes'), 'max:'.config('uploads.contextos.logo.max')],
         ]);
 
         $data = $this->handleLogoUpload($request, $data, $empresa);

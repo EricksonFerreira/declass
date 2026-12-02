@@ -48,7 +48,7 @@ class ProfileController extends Controller
     public function updateFoto(Request $request): RedirectResponse
     {
         $request->validate([
-            'foto' => ['required', 'image', 'mimes:png,jpeg,jpg,webp', 'max:2048'],
+            'foto' => \App\Support\UploadRules::contexto('foto_usuario', ['required', 'image']),
         ]);
 
         $user = $request->user();

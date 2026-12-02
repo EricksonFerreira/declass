@@ -45,7 +45,7 @@ class StoreEmpresaRequest extends FormRequest
             'telefone' => ['nullable', 'digits_between:10,11'],
             'endereco' => ['nullable', 'string', 'max:500'],
             'dominio' => $dominioRules,
-            'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'logo' => \App\Support\UploadRules::contexto('logo', ['nullable', 'image']),
             'cor_primaria' => ['nullable', 'regex:/^#[A-F0-9]{6}$/'],
             'cor_secundaria' => ['nullable', 'regex:/^#[A-F0-9]{6}$/'],
             'cor_terciaria' => ['nullable', 'regex:/^#[A-F0-9]{6}$/'],

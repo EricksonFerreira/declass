@@ -9,7 +9,7 @@ class UpdateAlunoDocumentoRequest extends StoreAlunoDocumentoRequest
         $rules = parent::rules();
 
         // arquivo opcional na edicao (so substitui se enviado)
-        $rules['arquivo'] = ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'];
+        $rules['arquivo'] = \App\Support\UploadRules::contexto('documento_aluno', ['nullable']);
 
         return $rules;
     }

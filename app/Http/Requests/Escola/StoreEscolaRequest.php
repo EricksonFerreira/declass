@@ -28,7 +28,7 @@ class StoreEscolaRequest extends FormRequest
             'turno_padrao' => ['nullable', Rule::in(array_keys(\App\Models\Escola::TURNOS))],
             'cor_primaria' => ['nullable', 'string', 'max:7'],
             'cor_secundaria' => ['nullable', 'string', 'max:7'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+            'logo' => \App\Support\UploadRules::contexto('logo', ['nullable', 'image']),
             'ativa' => ['nullable', Rule::in(['S', 'N'])],
         ];
     }
