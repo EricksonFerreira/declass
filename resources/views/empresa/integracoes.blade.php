@@ -143,6 +143,16 @@
                                 {{ old('ia_ativa', $empresa->ia_ativa) ? 'checked' : '' }}>
                             <label class="form-check-label" for="iaAtiva">Ativar recursos de IA (parecer descritivo do aluno no boletim)</label>
                         </div>
+                        <hr>
+                        <h6 class="font-weight-bold"><i class="fas fa-shopping-cart mr-1"></i> Checkout da matrícula — taxa paga na hora</h6>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label>Valor da taxa de matrícula (R$)</label>
+                                <input type="number" step="0.01" min="0" name="taxa_matricula_valor" class="form-control"
+                                       value="{{ old('taxa_matricula_valor', $empresa->taxa_matricula_valor) }}" placeholder="Vazio = sem cobrança">
+                                <small class="text-muted">Toda matrícula nova gera a cobrança automaticamente — a família paga no portal com PIX, boleto ou cartão.</small>
+                            </div>
+                        </div>
                     </div>
                     <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar integração</button></div>
                 </form>

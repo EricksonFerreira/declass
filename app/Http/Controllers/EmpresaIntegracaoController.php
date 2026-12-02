@@ -40,6 +40,7 @@ class EmpresaIntegracaoController extends Controller
             'ia_api_key' => 'nullable|string|max:200',
             'ia_modelo' => 'nullable|string|max:100',
             'ia_ativa' => 'nullable|boolean',
+            'taxa_matricula_valor' => 'nullable|numeric|min:0|max:99999',
         ], [
             'cobranca_multa_percentual.max' => 'A multa não pode passar de 2% (limite legal).',
             'cobranca_juros_mes_percentual.max' => 'Os juros não podem passar de 1% ao mês (limite legal).',
@@ -73,6 +74,7 @@ class EmpresaIntegracaoController extends Controller
             'ia_endpoint' => $dados['ia_endpoint'] ?? null,
             'ia_modelo' => $dados['ia_modelo'] ?? null,
             'ia_ativa' => $request->boolean('ia_ativa'),
+            'taxa_matricula_valor' => ($dados['taxa_matricula_valor'] ?? null) !== null ? (float) $dados['taxa_matricula_valor'] : null,
             'ia_api_key' => ($dados['ia_api_key'] ?? null) !== null
                 ? $dados['ia_api_key']
                 : $empresa->ia_api_key,

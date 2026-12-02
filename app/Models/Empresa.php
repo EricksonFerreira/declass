@@ -64,6 +64,7 @@ class Empresa extends Model
         'ia_api_key',
         'ia_modelo',
         'ia_ativa',
+        'taxa_matricula_valor',
         'rematricula_ano_letivo_id',
     ];
 

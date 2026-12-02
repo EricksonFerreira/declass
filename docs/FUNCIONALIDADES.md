@@ -230,13 +230,24 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ---
 
+## Item 10 — Checkout da matrícula (taxa paga na hora)
+
+**O que é:** quando a empresa configura o valor da taxa de matrícula, toda matrícula nova — manual, por rematrícula ou por aprovação de solicitação — gera automaticamente a cobrança da taxa com vencimento em 7 dias. Como a cobrança é uma mensalidade do sistema, todo o fluxo de pagamento já existente funciona sem código extra: a família paga no portal com PIX, boleto ou cartão, o webhook baixa sozinho e a régua de cobrança lembra. Idempotente — nunca duplica a taxa.
+
+**Configuração:** Integrações da empresa → "Checkout da matrícula": informe o valor. Vazio = sem cobrança (padrão).
+
+**Como testar:** configurado o valor, criar matrícula gera mensalidade "Taxa de matrícula" pendente; sem configurar, nada é gerado; reprocessar não duplica; a cobrança aparece no portal financeiro da família pagável como qualquer mensalidade.
+
+**Arquivos:** `app/Services/TaxaMatriculaService.php`, hook `created` no `app/Models/Matricula.php`, migration `2026_12_27_000011`, `tests/Feature/Fase36/TaxaMatriculaTest.php`.
+
+---
+
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
 | Item | Descrição pendente |
 |---|---|
 | 8 | Gerador automático de grade horária (solver de alocação aula×professor×turma) |
 | 9 | Export Educacenso/INEP (layout oficial de registros) |
-| 10 | Checkout de pagamento no fluxo de matrícula online (taxa/1ª mensalidade na hora) |
 | 12 | EAD/AVA com trilhas de curso, vídeo e progresso |
 | B11 | Importação de dados em massa (CSV/Excel: alunos, responsáveis) |
 | B14 | Avaliação por competências/habilidades (BNCC) e relatório descritivo individual |
@@ -247,6 +258,6 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 ## Operação e deploy
 
 - Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
-- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000010` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000011` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
 - Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).

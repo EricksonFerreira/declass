@@ -137,4 +137,18 @@ class Matricula extends Model
 
         return null;
     }
+
+    protected static function booted(): void
+    {
+        // Checkout da matricula: taxa configurada na empresa gera a
+        // cobranca automaticamente para qualquer matricula nova
+        // (manual, rematricula ou aprovacao de solicitacao).
+        static::created(function (Matricula $matricula): void {
+            try {
+                app(\App\Services\TaxaMatriculaService::class)->gerarSeConfigurada($matricula);
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Taxa de matricula nao gerada', ['erro' => $e->getMessage()]);
+            }
+        });
+    }
 }
