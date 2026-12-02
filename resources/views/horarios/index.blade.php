@@ -22,33 +22,11 @@
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center flex-wrap" style="gap:.5rem;">
                 <span class="font-weight-bold">Turmas ({{ $turmas->count() }})</span>
-                <form method="GET" action="{{ route('horarios.index') }}" class="form-inline flex-wrap" style="gap:.35rem;">
-                    <select name="escola_id" class="form-control form-control-sm" onchange="this.form.submit()">
-                        <option value="">Todas as escolas</option>
-                        @foreach($escolas as $id => $nome)
-                            <option value="{{ $id }}" {{ (string) ($filtros['escola_id'] ?? '') === (string) $id ? 'selected' : '' }}>{{ $nome }}</option>
-                        @endforeach
-                    </select>
-                    <select name="ano_letivo_id" class="form-control form-control-sm" onchange="this.form.submit()">
-                        <option value="">Todos os anos letivos</option>
-                        @foreach($anosLetivos as $ano)
-                            <option value="{{ $ano->id }}" {{ $anoLetivoId == $ano->id ? 'selected' : '' }}>{{ $ano->ano }}</option>
-                        @endforeach
-                    </select>
-                    <select name="turno" class="form-control form-control-sm" onchange="this.form.submit()">
-                        <option value="">Todos os turnos</option>
-                        @foreach($turnos as $tk => $tl)
-                            <option value="{{ $tk }}" {{ ($filtros['turno'] ?? '') === $tk ? 'selected' : '' }}>{{ $tl }}</option>
-                        @endforeach
-                    </select>
-                    <select name="horario_id" class="form-control form-control-sm" onchange="this.form.submit()">
-                        <option value="">Todas as matrizes</option>
-                        <option value="sem" {{ ($filtros['horario_id'] ?? '') === 'sem' ? 'selected' : '' }}>Sem matriz vinculada</option>
-                        @foreach($matrizes as $m)
-                            <option value="{{ $m->id }}" {{ (string) ($filtros['horario_id'] ?? '') === (string) $m->id ? 'selected' : '' }}>{{ $m->nome }}</option>
-                        @endforeach
-                    </select>
-                </form>
+            </div>
+            <div class="card-header d-flex flex-wrap align-items-center border-top" style="gap:.5rem;">
+                <div class="flex-grow-1">
+                    <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
+                </div>
             </div>
             <div class="card-body p-0" id="arvore-horarios">
                 @forelse($grupos as $grupo)

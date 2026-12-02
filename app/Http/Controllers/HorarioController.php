@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Interfaces\FiltroInterface;
 use App\Models\AnoLetivo;
 use App\Services\BreadcrumbService;
+use App\Traits\AtualizaFiltrosTrait;
+use App\Traits\FiltroTrait;
 use App\Services\HorarioExportService;
 use App\Services\PdfService;
 use App\Services\TurmaGradeService;
@@ -16,8 +19,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * atual e exporta todas as grades em XLSX (uma aba por turma)
  * ou PDF consolidado.
  */
-class HorarioController extends BaseController
+class HorarioController extends BaseController implements FiltroInterface
 {
+    use AtualizaFiltrosTrait;
+    use FiltroTrait;
+
     public function __construct(
         protected TurmaGradeService $gradeService,
         protected HorarioExportService $exportService,
@@ -25,25 +31,41 @@ class HorarioController extends BaseController
         protected BreadcrumbService $breadcrumbService,
     ) {
         $this->titulo = 'Grades de Horário';
+        $this->nomeFiltro = 'horarios';
 
         $this->middleware('can:horarios.index')->only(['index']);
         $this->middleware('can:horarios.exportar')->only(['exportar']);
         $this->middleware('can:horarios.vincular')->only(['vincular']);
         $this->middleware('can:horarios.gerar')->only(['gerar', 'gerarTodas']);
+        $this->middleware('can:horarios.filtro')->only('filtro');
+        $this->middleware('can:horarios.removerFiltro')->only('removerFiltro');
     }
 
-    public function index(Request $request)
+    public function index()
     {
-        $anoLetivoId = $request->integer('ano_letivo_id') ?: null;
-        $escolaId = $request->integer('escola_id') ?: null;
-        $turno = $request->input('turno') ?: null;
-        $horarioId = $request->input('horario_id');
+        $this->configurarSessao();
+
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+        $valorFiltro = function (string $campo) use ($itensFiltered) {
+            $v = $itensFiltered[$campo]['valor'] ?? null;
+
+            return ($v === null || $v === '') ? null : $v;
+        };
+
+        $anoLetivoId = ($v = $valorFiltro('ano_letivo_id')) !== null ? (int) $v : null;
+        $escolaId = ($v = $valorFiltro('escola_id')) !== null ? (int) $v : null;
+        $turno = $valorFiltro('turno');
+        $horarioId = $valorFiltro('horario_id');
+        $turmaNome = $valorFiltro('turma_nome');
 
         $query = \App\Models\Turma::query()
             ->where('ativo', 'S')
             ->with(['escola', 'anoLetivo:id,ano', 'etapa:id,nome', 'horario:id,nome'])
             ->orderBy('nome');
 
+        if ($turmaNome) {
+            $query->where('nome', 'like', '%'.$turmaNome.'%');
+        }
         if ($anoLetivoId) {
             $query->where('ano_letivo_id', $anoLetivoId);
         }
@@ -60,6 +82,7 @@ class HorarioController extends BaseController
         }
 
         $turmas = $query->get()->map(function ($t) {
+            $t->ano_ativo = $t->anoLetivo?->esta_ativo ?? false;
             $t->aulas_count = \App\Models\HorarioTurma::query()->where('turma_id', $t->id)->count();
             $t->tem_matriz = \App\Models\HorarioSlot::query()
                 ->when($t->horario_id, fn ($q) => $q->where('horario_id', $t->horario_id))
@@ -112,7 +135,17 @@ class HorarioController extends BaseController
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Grades de Horário', 'Estrutura Acadêmica');
 
+        $filters = $this->obterFiltrosPrincipais();
+        $additionalFilters = $this->obterFiltrosSecundarios();
+
+        $this->atualizarFiltros($itensFiltered, $filters);
+        $this->atualizarFiltros($itensFiltered, $additionalFilters);
+
         return view('horarios.index', [
+            'filters' => $filters,
+            'itensFiltered' => $itensFiltered,
+            'additionalFilters' => $additionalFilters,
+            'nomeFiltro' => $this->nomeFiltro,
             'turmas' => $turmas,
             'grupos' => $grupos,
             'anosLetivos' => $anosLetivos,
@@ -138,11 +171,76 @@ class HorarioController extends BaseController
      * uma turma que esta sem grade. A partir dai a turma usa os
      * slots dessa matriz especifica.
      */
+    public function filtro(Request $request)
+    {
+        $this->criarFiltros($request, $this->nomeFiltro);
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function removerFiltro(Request $request)
+    {
+        $this->removeSessao($this->nomeFiltro, $request->input('atributo'));
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function configurarSessao()
+    {
+        session()->put("$this->nomeFiltro.urlPadrao", 'horarios');
+        session()->put("$this->nomeFiltro.rotaRedirect", 'horarios.index');
+    }
+
+    public function obterFiltrosPrincipais(): array
+    {
+        return [
+            ['name' => 'turma_nome', 'label' => 'Turma', 'type' => 'text', 'typeWhere' => 'like'],
+        ];
+    }
+
+    public function obterFiltrosSecundarios(): array
+    {
+        return [
+            [
+                'name' => 'escola_id', 'label' => 'Escola', 'type' => 'select',
+                'typeWhere' => 'where', 'options' => \App\Models\Escola::query()->orderBy('nome')->pluck('nome', 'id')->all(),
+            ],
+            [
+                'name' => 'ano_letivo_id', 'label' => 'Ano letivo', 'type' => 'select',
+                'typeWhere' => 'where', 'options' => AnoLetivo::query()->orderByDesc('ano')->pluck('ano', 'id')->all(),
+            ],
+            [
+                'name' => 'turno', 'label' => 'Turno', 'type' => 'select',
+                'typeWhere' => 'where', 'options' => \App\Models\Turma::TURNOS,
+            ],
+            [
+                'name' => 'horario_id', 'label' => 'Matriz', 'type' => 'select',
+                'typeWhere' => 'where',
+                'options' => ['sem' => 'Sem matriz vinculada'] + \App\Models\Horario::query()->orderBy('nome')->pluck('nome', 'id')->all(),
+            ],
+        ];
+    }
+
+    /** Anos letivos inativos sao imutaveis: nada de gerar/vincular grades neles. */
+    private function anoLetivoEditavelOuErro(\App\Models\Turma $turma)
+    {
+        if (! ($turma->anoLetivo?->esta_ativo ?? false)) {
+            return redirect()->route('horarios.index')
+                ->with('error', "O ano letivo da turma {$turma->nome} não está ativo — grades de anos encerrados não podem ser alteradas.");
+        }
+
+        return null;
+    }
+
     public function vincular(Request $request, $turmaId)
     {
         $turma = \App\Models\Turma::query()
             ->where('empresa_id', auth()->user()->empresa_id)
             ->findOrFail($turmaId);
+
+        if ($bloqueio = $this->anoLetivoEditavelOuErro($turma)) {
+            return $bloqueio;
+        }
 
         $data = $request->validate([
             'horario_id' => [
@@ -173,6 +271,10 @@ class HorarioController extends BaseController
             ->where('empresa_id', auth()->user()->empresa_id)
             ->findOrFail($turmaId);
 
+        if ($bloqueio = $this->anoLetivoEditavelOuErro($turma)) {
+            return $bloqueio;
+        }
+
         $resumo = $gerador->gerar($turma);
 
         if ($resumo['sem_slots']) {
@@ -196,6 +298,7 @@ class HorarioController extends BaseController
             ->where('empresa_id', auth()->user()->empresa_id)
             ->where('ativo', 'S')
             ->whereNotNull('horario_id')
+            ->whereHas('anoLetivo', fn ($q) => $q->where('ativo', 'S'))
             ->when($request->integer('ano_letivo_id'), fn ($q, $ano) => $q->where('ano_letivo_id', $ano))
             ->when($request->integer('escola_id'), fn ($q, $escola) => $q->where('escola_id', $escola))
             ->orderBy('nome')
