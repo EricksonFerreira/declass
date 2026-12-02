@@ -974,6 +974,18 @@ return [
                     'icon' => 'fas fa-exchange-alt',
                 ],
                 [
+                    'text' => 'Plano de Contas',
+                    'route' => 'plano_contas.index',
+                    'can' => 'plano_contas.index',
+                    'icon' => 'fas fa-sitemap',
+                ],
+                [
+                    'text' => 'Caixa',
+                    'route' => 'caixa.index',
+                    'can' => 'caixa.index',
+                    'icon' => 'fas fa-cash-register',
+                ],
+                [
                     'text' => 'Análises',
                     'icon' => 'fas fa-chart-pie',
                     'submenu' => [
