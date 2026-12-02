@@ -866,6 +866,16 @@ return [
             ],
         ],
 
+        // CAPTAÇÃO DE ALUNOS (CRM)
+        [
+            'key' => 'captacao',
+            'text' => 'Captação (CRM)',
+            'route' => 'crm.index',
+            'can' => 'crm.index',
+            'icon' => 'fas fa-filter',
+            'ocultar_professor' => true,
+        ],
+
         // FINANCEIRO
         [
             'key' => 'financeiro',
