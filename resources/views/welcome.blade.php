@@ -37,7 +37,7 @@
         section{padding:5rem 0}
         .eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-dark);background:#fef3c7;padding:.4rem .9rem;border-radius:999px;margin-bottom:1rem}
         h2{font-size:clamp(1.7rem,3.5vw,2.6rem);font-weight:800;line-height:1.15;letter-spacing:-.02em}
-        h2 .hl{color:var(--blue)}
+        h2 .hl{color:var(--accent)}
         .lead{color:var(--muted);font-size:1.08rem;max-width:640px;margin-top:1rem}
         .center{text-align:center}
         .center .lead{margin-left:auto;margin-right:auto}
