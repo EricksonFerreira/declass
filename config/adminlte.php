@@ -950,6 +950,12 @@ return [
                     'icon' => 'fas fa-hand-holding-usd',
                 ],
                 [
+                    'text' => 'Cheques',
+                    'route' => 'cheque.index',
+                    'can' => 'cheque.index',
+                    'icon' => 'fas fa-money-check',
+                ],
+                [
                     'text' => 'Análises',
                     'icon' => 'fas fa-chart-pie',
                     'submenu' => [

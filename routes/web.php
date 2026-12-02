@@ -196,6 +196,7 @@ Route::prefix(trim((string) config('app.admin_prefix', 'admin'), '/'))->group(fu
         'documentos',
         'despesa',
         'conta_receber',
+        'cheque',
         'fluxo_caixa',
         'dre',
         'financeiro_visao_geral',
