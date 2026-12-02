@@ -23,6 +23,8 @@ test('menu lateral do aluno mostra apenas inicio e os itens do portal', function
         'Solicitações',
         'Biblioteca',
         'Pagamentos',
+        'Bolsas e Descontos',
+        'Contratos',
         'Documentos',
     ]);
 });
@@ -48,6 +50,8 @@ test('menu lateral do responsavel mostra apenas inicio e os itens do portal', fu
         'Solicitações',
         'Biblioteca',
         'Pagamentos',
+        'Bolsas e Descontos',
+        'Contratos',
         'Documentos',
     ]);
 });

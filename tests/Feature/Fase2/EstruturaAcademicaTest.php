@@ -221,7 +221,7 @@ test('professor pode ser atribuido a turma', function () {
     $response = $this->actingAs($admin)->post(route('turma.atribuicao.store', $turma->id), [
         'user_id' => $prof->id, 'disciplina_id' => $disc->id, 'papel' => 'titular',
     ]);
-    $response->assertRedirect(route('turma.show', $turma->id));
+    $response->assertRedirect(route('turma.show', $turma->id).'#tab-equipe');
 
     expect(Atribuicao::count())->toBe(1)
         ->and(Atribuicao::first()->user_id)->toBe($prof->id);

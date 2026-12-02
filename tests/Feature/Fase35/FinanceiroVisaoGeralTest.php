@@ -17,6 +17,14 @@ function setupVisaoGeral($empresa): array
     app(EmpresaContext::class)->setEmpresaId($empresa->id);
     $ano = (int) date('Y');
 
+    // Congela em meados de junho do ano corrente: os vencimentos
+    // relativos (+-30 dias) do setup precisam ficar dentro do ano
+    // para os KPIs serem deterministicos — no fim de dezembro o
+    // vencimento +30d cairia no ano seguinte.
+    \Illuminate\Support\Carbon::setTestNow(
+        \Illuminate\Support\Carbon::create($ano, 6, 15, 12, 0, 0)
+    );
+
     $escola = Escola::create(['nome' => 'Escola Visão', 'empresa_id' => $empresa->id]);
     $anoLetivo = AnoLetivo::create([
         'escola_id' => $escola->id, 'ano' => $ano, 'empresa_id' => $empresa->id,

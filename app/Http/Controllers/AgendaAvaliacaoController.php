@@ -27,7 +27,7 @@ class AgendaAvaliacaoController extends BaseController implements FiltroInterfac
         protected BreadcrumbService $breadcrumbService,
     ) {
         $this->titulo = 'Agenda de Avaliações';
-        $this->nomeFiltro = 'avaliacao_agenda';
+        $this->nomeFiltro = 'avaliacao.agenda';
 
         $this->middleware('can:avaliacao.agenda')->only(['index', 'filtro', 'removerFiltro', 'pdf']);
     }

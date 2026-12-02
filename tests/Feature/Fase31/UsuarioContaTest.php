@@ -174,14 +174,15 @@ test('index lista tipos e filtra por tipo de conta', function () {
     $contaAluno = usuarioTenant($empresa, 'aluno', ['nome' => 'Conta Aluno', 'email' => 'aluno.idx@test.com']);
     $aluno->update(['user_id' => $contaAluno->id]);
 
-    $this->actingAs($admin)->get(route('usuario.index'))
+    // A listagem abre por padrao na aba "funcionarios"; a aba de
+    // alunos mostra a conta de portal com o badge de aluno.
+    $this->actingAs($admin)->get(route('usuario.index', ['grupo' => 'alunos']))
         ->assertOk()
         ->assertSee('Conta Aluno')
         ->assertSee('badge-primary');
 
-    // Filtro por tipo aluno: nao deve listar o admin (colaborador)
-    $this->actingAs($admin)->get(route('usuario.filtro', ['tipo_conta' => 'aluno']));
-    $this->actingAs($admin)->get(route('usuario.index'))
+    // Na aba de alunos o admin (colaborador) nao aparece
+    $this->actingAs($admin)->get(route('usuario.index', ['grupo' => 'alunos']))
         ->assertOk()
         ->assertSee('Conta Aluno')
         ->assertDontSee($admin->email);

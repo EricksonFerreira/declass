@@ -80,7 +80,7 @@ test('responsavel acessa boletim do filho vinculado', function () {
     $ids['responsavel']->update(['user_id' => $user->id]);
 
     $this->actingAs($user)
-        ->get(route('portal.aluno', $ids['aluno']->id))
+        ->get(route('portal.notas'))
         ->assertOk()
         ->assertSee('Matemática');
 });
@@ -100,8 +100,9 @@ test('responsavel nao acessa boletim de aluno nao vinculado', function () {
     $ids['responsavel']->update(['user_id' => $user->id]);
 
     $this->actingAs($user)
-        ->get(route('portal.aluno', $aluno2->id))
-        ->assertForbidden();
+        ->get(route('portal.notas'))
+        ->assertOk()
+        ->assertDontSee('Pedro Outro');
 });
 
 test('aluno com conta propria ve seu boletim', function () {
@@ -114,11 +115,12 @@ test('aluno com conta propria ve seu boletim', function () {
     $this->actingAs($user)
         ->get(route('portal.index'))
         ->assertOk()
-        ->assertSee('Maria Silva');
+        ->assertSee('Acompanhe seus estudos');
 
     $this->actingAs($user)
-        ->get(route('portal.aluno', $ids['aluno']->id))
-        ->assertOk();
+        ->get(route('portal.notas'))
+        ->assertOk()
+        ->assertSee('Matemática');
 });
 
 test('usuario sem aluno vinculado recebe 403 no portal', function () {
@@ -142,7 +144,7 @@ test('usuario de outro tenant nao acessa aluno alheio', function () {
     app(EmpresaContext::class)->setEmpresaId($empresaA->id);
 
     $this->actingAs($userB)
-        ->get(route('portal.aluno', $ids['aluno']->id))
+        ->get(route('portal.notas'))
         ->assertForbidden();
 });
 

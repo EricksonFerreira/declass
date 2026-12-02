@@ -288,7 +288,7 @@ test('responsavel acompanha a tarefa mas nao envia resposta', function () {
     $this->actingAs($user)
         ->get(route('portal.turma.tarefa', [$ids['turma']->id, $tarefa->id]))
         ->assertOk()
-        ->assertSee('apenas o aluno pode responder', false);
+        ->assertSee('pode responder e enviar', false);
 
     $this->actingAs($user)
         ->post(route('portal.turma.tarefa.responder', [$ids['turma']->id, $tarefa->id]), [

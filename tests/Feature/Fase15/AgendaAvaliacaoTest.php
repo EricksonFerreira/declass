@@ -59,10 +59,13 @@ test('agenda filtra por tipo de avaliacao', function () {
     setupAgendaAvaliacao($empresa);
     $diretor = usuarioTenant($empresa, 'diretor');
 
+    // O filtro da agenda segue o padrao do sistema: o endpoint de
+    // filtro grava na sessao e a listagem le de la.
     $this->actingAs($diretor)
-        ->get(route('avaliacao.agenda', [
-            'mes' => now()->format('Y-m'), 'tipo' => 'prova',
-        ]))
+        ->get(route('avaliacao.agenda.filtro', ['tipo' => 'prova']));
+
+    $this->actingAs($diretor)
+        ->get(route('avaliacao.agenda', ['mes' => now()->format('Y-m')]))
         ->assertOk()
         ->assertSee('Prova Bimestral')
         ->assertDontSee('Trabalho de Casa');

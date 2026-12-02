@@ -9,7 +9,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('agenda-avaliacoes/pdf', [AgendaAvaliacaoController::class, 'pdf'])
         ->name('avaliacao.agenda.pdf');
     Route::get('agenda-avaliacoes/filtro', [AgendaAvaliacaoController::class, 'filtro'])
-        ->name('avaliacao_agenda.filtro');
+        ->name('avaliacao.agenda.filtro');
     Route::match(['get', 'post'], 'agenda-avaliacoes/filtro/remover', [AgendaAvaliacaoController::class, 'removerFiltro'])
-        ->name('avaliacao_agenda.removerFiltro');
+        ->name('avaliacao.agenda.removerFiltro');
 });

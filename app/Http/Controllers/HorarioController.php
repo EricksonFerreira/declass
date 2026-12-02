@@ -198,10 +198,13 @@ class HorarioController extends BaseController
             ]);
         }
 
+        $itensPdf = $this->exportService->dadosPdf($turmas, $comProfessor);
+
         return $this->pdfService->download(
             'pdf.horarios-todas',
             [
-                'turmas' => $this->exportService->dadosPdf($turmas, $comProfessor),
+                'turmas' => $itensPdf,
+                'empresaPdf' => ($itensPdf[0]['turma'] ?? null)?->escola?->empresa,
                 'dias' => \App\Models\HorarioSlot::DIAS,
                 'comProfessor' => $comProfessor,
             ],
