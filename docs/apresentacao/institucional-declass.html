@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DeClass — Apresentação Institucional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root{
+    --navy:#000040;
+    --ink:#141432;
+    --ink-2:#3c3c60;
+    --mut:#6d6d8c;
+    --gold:#b45309;
+    --gold-2:#92400e;
+    --amber:#d97706;
+    --paper:#ffffff;
+    --paper-2:#faf8f1;
+    --paper-3:#f5ecd2;
+    --line:#e7dfc9;
+    --line-2:#d6c8a4;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  @page{size:1280px 720px;margin:0}
+  html,body{background:var(--paper-2)}
+  body{font-family:'Inter',sans-serif;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  /* ── base do slide ─────────────────────────────── */
+  .slide{
+    width:1280px;height:720px;position:relative;overflow:hidden;
+    page-break-after:always;break-after:page;
+    background:var(--paper);
+    padding:56px 68px;
+  }
+  .slide:last-child{page-break-after:auto}
+
+  /* variações com propósito:
+     .dark  → abertura e fechamento (moldura do deck)
+     .tint  → diferenciais exclusivos (site da escola) */
+  .slide.dark{
+    background:
+      radial-gradient(900px 520px at 112% -12%, rgba(251,191,36,.20), transparent 60%),
+      radial-gradient(680px 480px at -8% 112%, rgba(217,119,6,.15), transparent 55%),
+      var(--navy);
+    color:#f4f2ea;
+  }
+  .slide.tint{
+    background:linear-gradient(160deg,#fbf0d2 0%,#fdf8ec 55%,#ffffff 100%);
+  }
+
+  h1,h2,h3{font-family:'Raleway',sans-serif;color:var(--ink)}
+  .dark h1,.dark h2,.dark h3{color:#f4f2ea}
+  .kicker{font-family:'Raleway',sans-serif;font-weight:800;letter-spacing:.22em;text-transform:uppercase;font-size:13px;color:var(--gold);margin-bottom:14px}
+  .kicker::before{content:"";display:inline-block;width:34px;height:3px;background:var(--gold);border-radius:2px;margin-right:12px;vertical-align:middle}
+  .dark .kicker{color:#fbbf24}
+  .dark .kicker::before{background:#fbbf24}
+  .tint .kicker{color:var(--gold-2)}
+  .tint .kicker::before{background:var(--gold-2)}
+  h2{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin-bottom:10px}
+  .sub{color:var(--mut);font-size:16px;max-width:840px;line-height:1.5}
+  .accent{color:var(--gold)}
+  .tint .accent{color:var(--gold-2)}
+  .dark .accent{color:#fbbf24}
+
+  .slide-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:28px}
+  .mini-brand{display:flex;align-items:center;gap:10px;font-family:'Raleway',sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;color:var(--ink-2)}
+  .mini-brand img{height:34px;width:auto;border-radius:8px}
+  .dark .mini-brand{color:#cfcbe0}
+  .dark .mini-brand img{background:#fff;padding:2px}
+
+  .pageno{position:absolute;bottom:24px;right:36px;font-size:11px;color:var(--mut);letter-spacing:.1em}
+  .dark .pageno{color:#6d6d8c}
+
+  /* ── cards / grids ─────────────────────────────── */
+  .grid{display:grid;gap:16px}
+  .cols-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cols-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:20px 22px;
+    box-shadow:0 1px 3px rgba(20,20,50,.05);
+  }
+  .card .ic{
+    width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-size:17px;margin-bottom:13px;
+    background:var(--paper-3);color:var(--gold);border:1px solid var(--line-2);
+  }
+  .card h3{font-size:16px;font-weight:700;margin-bottom:5px}
+  .card p{font-size:12.5px;color:var(--mut);line-height:1.5}
+
+  /* ── slide de módulo denso (sem print) ─────────── */
+  .mod-slide{display:grid;grid-template-columns:.72fr 1.5fr;gap:46px;align-items:center;height:566px}
+  .mod-slide .mod-title .num{
+    font-family:'Raleway',sans-serif;font-weight:900;font-size:14px;color:var(--gold);
+    letter-spacing:.18em;margin-bottom:14px;
+  }
+  .tint .mod-slide .mod-title .num{color:var(--gold-2)}
+  .mod-slide .mod-sub{color:var(--mut);font-size:15px;line-height:1.55;max-width:380px}
+  .mod-slide .mod-icon{
+    width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:24px;margin-bottom:20px;
+    background:var(--paper-3);color:var(--gold);border:1px solid var(--line-2);
+  }
+  .tint .mod-slide .mod-icon{background:#fff;color:var(--gold-2);border-color:#e3d3a8}
+
+  .feat-cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 30px}
+  ul.feat2{list-style:none}
+  ul.feat2 li{
+    display:flex;gap:10px;align-items:flex-start;
+    font-size:13px;color:var(--ink-2);line-height:1.42;
+    padding:7px 0;border-bottom:1px dashed var(--line);
+  }
+  ul.feat2 li:last-child{border-bottom:none}
+  ul.feat2 li i{color:var(--gold);margin-top:4px;font-size:9px;flex:none}
+  .tint ul.feat2 li i{color:var(--gold-2)}
+
+  /* ── slide com print ───────────────────────────── */
+  .splitshot{display:grid;grid-template-columns:.92fr 1.15fr;gap:42px;align-items:center;height:566px}
+  .splitshot.rev{grid-template-columns:1.15fr .92fr}
+  .splitshot .num{
+    font-family:'Raleway',sans-serif;font-weight:900;font-size:14px;color:var(--gold);
+    letter-spacing:.18em;margin-bottom:14px;
+  }
+  .tint .splitshot .num{color:var(--gold-2)}
+  .splitshot .mod-sub{color:var(--mut);font-size:15px;line-height:1.55;margin-bottom:16px}
+  .splitshot .mod-icon{
+    width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+    font-size:24px;margin-bottom:18px;
+    background:var(--paper-3);color:var(--gold);border:1px solid var(--line-2);
+  }
+  .shot{
+    border-radius:12px;overflow:hidden;border:1px solid var(--line-2);
+    box-shadow:0 20px 50px rgba(20,20,50,.14);
+    background:#fff;
+  }
+  .shot .bar{height:28px;background:var(--paper-2);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 12px}
+  .shot .bar i{width:9px;height:9px;border-radius:50%;display:block}
+  .shot img{display:block;width:100%}
+
+  .tag{
+    display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--gold);
+    background:var(--paper-3);border:1px solid var(--line-2);
+    padding:6px 14px;border-radius:99px;margin-bottom:14px;letter-spacing:.06em;
+  }
+  .tint .tag{color:var(--gold-2);background:#fff;border-color:#e3d3a8}
+
+  .pill-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .pill{
+    font-size:12.5px;font-weight:600;color:var(--ink-2);background:var(--paper);
+    border:1px solid var(--line);border-radius:99px;padding:8px 15px;
+  }
+  .pill i{color:var(--gold);margin-right:8px}
+  .tint .pill{background:#fff}
+
+  /* ── faixa de plataforma (multitenant) ─────────── */
+  .platform-band{
+    margin-top:22px;background:var(--navy);border-radius:14px;
+    padding:16px 22px;display:flex;gap:0;
+  }
+  .pb-item{flex:1;display:flex;gap:11px;align-items:flex-start;padding:0 14px;border-left:1px solid rgba(255,255,255,.12)}
+  .pb-item:first-child{border-left:none;padding-left:4px}
+  .pb-item i{color:#fbbf24;font-size:15px;margin-top:2px;flex:none}
+  .pb-item b{display:block;font-family:'Raleway',sans-serif;font-size:13px;font-weight:800;color:#f4f2ea;letter-spacing:.02em}
+  .pb-item span{display:block;font-size:10.5px;color:#a8a4bc;margin-top:2px;line-height:1.3}
+
+  /* ── capa ──────────────────────────────────────── */
+  .cover{display:flex;flex-direction:column;justify-content:center;height:100%}
+  .cover .logo-chip{display:flex;align-items:center;gap:18px;margin-bottom:54px}
+  .cover .logo-chip img{height:78px;border-radius:16px;background:#fff;padding:6px}
+  .cover .logo-chip .name{font-family:'Raleway',sans-serif;font-weight:900;font-size:30px;letter-spacing:.22em;color:#f4f2ea}
+  .cover .logo-chip .by{font-size:12px;color:#a8a4bc;letter-spacing:.08em;margin-top:6px}
+  .cover h1{font-size:74px;font-weight:900;line-height:1.02;letter-spacing:-.025em;color:#f4f2ea}
+  .cover h1 em{font-style:normal;color:#fbbf24}
+  .cover .words{display:flex;gap:14px;margin-top:36px}
+  .cover .word{
+    font-family:'Raleway',sans-serif;font-weight:800;font-size:19px;
+    padding:12px 26px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.05);
+  }
+  .cover .word:nth-child(1){color:#fbbf24}
+  .cover .word:nth-child(2){color:#6ee7b7}
+  .cover .word:nth-child(3){color:#7dd3fc}
+  .cover .foot{margin-top:60px;color:#8d89a3;font-size:14px;letter-spacing:.1em;text-transform:uppercase}
+
+  /* ── grid de módulos ───────────────────────────── */
+  .mod-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin-top:24px}
+  .mod{
+    background:var(--paper);border:1px solid var(--line);border-radius:12px;
+    padding:16px 15px;text-align:left;
+  }
+  .mod i{font-size:16px;color:var(--gold);margin-bottom:9px;display:block}
+  .mod span{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3;display:block}
+  .mod small{font-size:10.5px;color:var(--mut);display:block;margin-top:3px;line-height:1.35}
+
+  /* ── stats ─────────────────────────────────────── */
+  .stat-row{display:flex;gap:16px;margin-top:30px}
+  .stat{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px 24px;border-top:3px solid var(--gold)}
+  .stat b{font-family:'Raleway',sans-serif;font-size:36px;font-weight:800;color:var(--ink);display:block}
+  .stat b em{font-style:normal;color:var(--gold)}
+  .stat span{font-size:12.5px;color:var(--mut);display:block;margin-top:4px}
+
+  /* ── planos ────────────────────────────────────── */
+  .plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:4px}
+  .plan{border:1px solid var(--line);border-radius:16px;padding:18px 24px;background:var(--paper);position:relative}
+  .plan.hot{border:2px solid var(--gold);box-shadow:0 14px 40px rgba(180,83,9,.14)}
+  .plan .tag-hot{
+    position:absolute;top:-13px;left:24px;background:var(--gold);color:#fff;
+    font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    padding:5px 14px;border-radius:99px;
+  }
+  .plan h3{font-size:20px;font-weight:800}
+  .plan .price{margin:6px 0 2px}
+  .plan .price b{font-family:'Raleway',sans-serif;font-size:30px;font-weight:900;color:var(--ink)}
+  .plan .price span{font-size:12px;color:var(--mut)}
+  .plan .pt{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:11.5px}
+  .plan .pt td{padding:3.5px 0;border-bottom:1px dashed var(--line);color:var(--ink-2)}
+  .plan .pt td:last-child{text-align:right;font-weight:700;color:var(--ink);white-space:nowrap}
+  .plan .pt tr:first-child td{color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line-2)}
+  .plan ul{list-style:none;margin-top:8px;columns:2;column-gap:22px}
+  .plan li{font-size:11.5px;color:var(--ink-2);padding:3px 0;display:flex;gap:8px;align-items:baseline;break-inside:avoid}
+  .plan li i{color:var(--gold);font-size:9px}
+  .plan .cta{
+    display:block;text-align:center;margin-top:12px;padding:9px;border-radius:10px;
+    font-weight:700;font-size:13px;text-decoration:none;
+  }
+  .plan .cta.solid{background:var(--navy);color:#f4f2ea}
+  .plan .cta.outline{border:1.5px solid var(--gold);color:var(--gold)}
+
+  /* slide de planos mais compacto */
+  .tight .slide-head{margin-bottom:16px}
+  .tight .plans{margin-top:0}
+  .tight .plan{padding:14px 22px}
+  .tight .plan .price{margin:4px 0 0}
+  .tight .plan .pt{margin:6px 0 2px}
+  .tight .plan .pt td{padding:2.5px 0}
+  .tight .plan ul{margin-top:6px}
+  .tight .plan li{padding:2px 0}
+  .tight .plan .cta{margin-top:9px;padding:8px}
+  .tight .pill-row{margin-top:12px;gap:8px}
+  .tight .pill{padding:6px 12px;font-size:11.5px}
+
+  /* ── contato ───────────────────────────────────── */
+  .contact{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;text-align:center}
+  .contact img{height:120px;border-radius:22px;background:#fff;padding:10px;margin-bottom:32px}
+  .contact h2{font-size:50px}
+  .contact .site{
+    margin-top:26px;font-family:'Raleway',sans-serif;font-weight:800;font-size:22px;color:#fbbf24;
+    border:1px solid rgba(251,191,36,.4);padding:14px 34px;border-radius:14px;background:rgba(251,191,36,.08);
+  }
+  .contact .whats{margin-top:14px;font-size:17px;font-weight:600;color:#d6d2e6;display:flex;align-items:center;gap:10px}
+  .contact .whats i{color:#6ee7b7;font-size:20px}
+  .contact .mail i{color:#fbbf24}
+  .contact .credit{margin-top:42px;color:#8d89a3;font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+
+  .list-plain{list-style:none}
+  .list-plain li{font-size:13.5px;color:var(--ink-2);padding:6.5px 0;border-bottom:1px dashed var(--line);display:flex;gap:10px;align-items:baseline}
+  .list-plain li:last-child{border-bottom:none}
+  .list-plain li i{color:var(--gold);font-size:10px}
+</style>
+</head>
+<body>
+
+<!-- 1 CAPA · escura (abertura) -->
+<section class="slide dark">
+  <div class="cover">
+    <div class="logo-chip">
+      <img src="../../public/assets/imgs/logo-sem-texto.png" alt="DeClass">
+      <div>
+        <div class="name">DECLASS</div>
+        <div class="by">gestão escolar completa em um só lugar</div>
+      </div>
+    </div>
+    <h1>Torne sua escola<br>mais <em>digital</em></h1>
+    <div class="words">
+      <div class="word">Conectada</div>
+      <div class="word">Eficiente</div>
+      <div class="word">Humana</div>
+    </div>
+    <div class="foot">Apresentação institucional · Gestão escolar SaaS multi-tenant · 2026</div>
+  </div>
+</section>
+
+<!-- 2 COMO AJUDAREMOS -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker">Como lhe ajudaremos</div>
+      <h2>Da matrícula ao boletim,<br>tudo em um só lugar</h2>
+    </div>
+    <div class="mini-brand"><img src="../../public/assets/imgs/logo-sem-texto.png">DECLASS</div>
+  </div>
+  <div class="cols-4">
+    <div class="card"><div class="ic"><i class="fa-solid fa-id-card"></i></div><h3>Matrículas</h3><p>Formulário público, fila de análise, aprovação automática e rematrícula em lote.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-clipboard-list"></i></div><h3>Diário e Frequência</h3><p>Chamada digital por aula, plano de aula e frequência consolidada.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-star"></i></div><h3>Avaliações e Boletim</h3><p>Notas por período letivo, agenda centralizada e boletim em PDF.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-vault"></i></div><h3>Financeiro</h3><p>Mensalidades, contas, fluxo de caixa, DRE e recibos.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-house-user"></i></div><h3>Portal da Família</h3><p>Notas, faltas, mensalidades, saúde e avisos em um só login.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-globe"></i></div><h3>Site da Escola</h3><p>Página pública com a sua marca, no seu domínio, vendendo matrícula 24h.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-chart-line"></i></div><h3>Relatórios</h3><p>Aproveitamento, frequência e inadimplência para a gestão.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-comments"></i></div><h3>Comunicação</h3><p>Avisos, pesquisas de satisfação e solicitações digitais das famílias.</p></div>
+  </div>
+  <div class="pageno">02</div>
+</section>
+
+<!-- 3 NÚMEROS -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker">A plataforma em números</div>
+      <h2>Da secretaria à sala de aula,<br><span class="accent">sem sistema terceiro</span></h2>
+      <p class="sub">Um único SaaS cobre toda a operação escolar — do formulário de matrícula ao certificado de conclusão.</p>
+    </div>
+    <div class="mini-brand"><img src="../../public/assets/imgs/logo-sem-texto.png">DECLASS</div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><b>18+</b><span>módulos integrados de operação</span></div>
+    <div class="stat"><b><em>19</em></b><span>perfis de acesso prontos</span></div>
+    <div class="stat"><b><em>1</em></b><span>login para toda a escola e a família</span></div>
+    <div class="stat"><b><em>100%</em></b><span>web: funciona em qualquer dispositivo</span></div>
+  </div>
+  <div class="stat-row">
+    <div class="stat"><b><em>0</em></b><span>papel: do formulário à declaração, tudo digital</span></div>
+    <div class="stat"><b><em>24/7</em></b><span>site da escola recebendo matrículas por você</span></div>
+    <div class="stat"><b><em>3</em></b><span>canais de acesso: equipe, família e público</span></div>
+    <div class="stat"><b><em>∞</em></b><span>unidades por empresa, dados isolados por tenant</span></div>
+  </div>
+  <div class="pageno">03</div>
+</section>
+
+<!-- 4 PLATAFORMA / MÓDULOS -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker">Gestão Escolar · Multi-tenant</div>
+      <h2>Sistema completo de gestão<br>para escolas e redes de ensino</h2>
+      <p class="sub">Solução SaaS multiempresa, acessível de qualquer navegador. Cada escola no seu domínio, cada pessoa vendo só o que precisa.</p>
+    </div>
+    <div class="mini-brand"><img src="../../public/assets/imgs/logo-sem-texto.png">DECLASS</div>
+  </div>
+  <div class="mod-grid">
+    <div class="mod"><i class="fa-solid fa-id-card"></i><span>Matrículas</span><small>fila, aprovação e rematrícula em lote</small></div>
+    <div class="mod"><i class="fa-solid fa-user-graduate"></i><span>Alunos &amp; Responsáveis</span><small>ficha completa e histórico</small></div>
+    <div class="mod"><i class="fa-solid fa-users"></i><span>Turmas &amp; Horários</span><small>etapas, grade e matriz</small></div>
+    <div class="mod"><i class="fa-solid fa-clipboard-check"></i><span>Diário &amp; Frequência</span><small>chamada digital e justificativas</small></div>
+    <div class="mod"><i class="fa-solid fa-star"></i><span>Avaliações</span><small>notas por período letivo</small></div>
+    <div class="mod"><i class="fa-solid fa-scroll"></i><span>Boletim &amp; Certificados</span><small>PDF por aluno e turma</small></div>
+    <div class="mod"><i class="fa-solid fa-vault"></i><span>Financeiro</span><small>fluxo de caixa e DRE</small></div>
+    <div class="mod"><i class="fa-solid fa-hand-holding-dollar"></i><span>Mensalidades</span><small>planos, bolsa e recibos</small></div>
+    <div class="mod"><i class="fa-solid fa-house-user"></i><span>Portal da Família</span><small>acesso 24h para responsáveis</small></div>
+    <div class="mod"><i class="fa-solid fa-globe"></i><span>Site da Escola</span><small>white-label no seu domínio</small></div>
+    <div class="mod"><i class="fa-solid fa-utensils"></i><span>Alimentação</span><small>cardápio e refeitório</small></div>
+    <div class="mod"><i class="fa-solid fa-notes-medical"></i><span>Saúde &amp; Inclusão</span><small>PEI, PDI e planos de atendimento</small></div>
+    <div class="mod"><i class="fa-solid fa-book"></i><span>Biblioteca</span><small>acervo e empréstimos</small></div>
+    <div class="mod"><i class="fa-solid fa-chart-line"></i><span>Relatórios</span><small>gerenciais exportáveis</small></div>
+    <div class="mod"><i class="fa-solid fa-comments"></i><span>Comunicação</span><small>avisos, pesquisas e solicitações</small></div>
+  </div>
+  <div class="platform-band">
+    <div class="pb-item"><i class="fa-solid fa-cubes"></i><div><b>Multi-tenant</b><span>dados isolados por empresa, em nuvem</span></div></div>
+    <div class="pb-item"><i class="fa-solid fa-building"></i><div><b>Multi-unidade</b><span>rede de escolas com seletor de contexto</span></div></div>
+    <div class="pb-item"><i class="fa-solid fa-globe"></i><div><b>Domínio próprio</b><span>subdomínio ou domínio da escola</span></div></div>
+    <div class="pb-item"><i class="fa-solid fa-shield-halved"></i><div><b>19 perfis</b><span>permissões granulares e auditoria</span></div></div>
+    <div class="pb-item"><i class="fa-solid fa-scale-balanced"></i><div><b>LGPD</b><span>consentimento e proteção de dados</span></div></div>
+    <div class="pb-item"><i class="fa-solid fa-file-pdf"></i><div><b>PDFs oficiais</b><span>boletim, recibo e declarações</span></div></div>
+  </div>
+  <div class="pageno">04</div>
+</section>
+
+<!-- 5 MATRÍCULAS · com print -->
+<section class="slide">
+  <div class="splitshot">
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-id-card"></i></div>
+      <div class="num">MÓDULO 01</div>
+      <h2>Matrículas<br>sem papelada</h2>
+      <p class="mod-sub">Da solicitação pública à rematrícula em lote: o ciclo inteiro da matrícula digital.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Formulário público de matrícula no site da escola, caindo direto na fila de análise</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Aprovação gera aluno, matrícula, responsável e mensalidade automaticamente</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Rematrícula anual em lote, com escolha de turma pelo responsável</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Número de chamada, plano de mensalidade, bolsa de estudo e desconto por irmão</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Documentos do aluno com checklist e solicitação digital à família</li>
+      </ul>
+    </div>
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/solicitacao.png" alt="Fila de solicitações de matrícula">
+    </div>
+  </div>
+  <div class="pageno">05</div>
+</section>
+
+<!-- 6 ALUNOS, TURMAS E HORÁRIOS · com print -->
+<section class="slide">
+  <div class="splitshot rev">
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/turma.png" alt="Gestão de turma">
+    </div>
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-users"></i></div>
+      <div class="num">MÓDULO 02</div>
+      <h2>Alunos, turmas<br>e horários</h2>
+      <p class="mod-sub">A base acadêmica organizada: cada aluno, turma e grade no lugar certo.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Ficha completa do aluno: dados, responsáveis, saúde, documentos e histórico escolar</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Turmas por etapa, turno, período letivo e unidade</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Grade de horários e matriz curricular por turma</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Atribuição de disciplinas e professores às turmas</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Calendário letivo, períodos, etapas e feriados por unidade</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pageno">06</div>
+</section>
+
+<!-- 7 DIÁRIO E FREQUÊNCIA · com print -->
+<section class="slide">
+  <div class="splitshot">
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-clipboard-check"></i></div>
+      <div class="num">MÓDULO 03</div>
+      <h2>Diário e<br>frequência</h2>
+      <p class="mod-sub">A chamada acontece na aula, não na secretaria — e a família acompanha.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Chamada digital por aula: presente, falta e justificativa em segundos</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Plano de aula e conteúdo programado por disciplina</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Frequência consolidada por aluno, turma e período letivo</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Atestados médicos e justificativas com fluxo de aprovação</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Portal mostra faltas e justificativas para o responsável</li>
+      </ul>
+    </div>
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/chamada.png" alt="Chamada digital">
+    </div>
+  </div>
+  <div class="pageno">07</div>
+</section>
+
+<!-- 8 AVALIAÇÕES E BOLETIM · com print -->
+<section class="slide">
+  <div class="splitshot rev">
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/lancamento.png" alt="Lançamento de notas">
+    </div>
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-star"></i></div>
+      <div class="num">MÓDULO 04</div>
+      <h2>Avaliações e<br>boletim</h2>
+      <p class="mod-sub">Do lançamento de notas ao boletim impresso — sem planilha no meio.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Avaliações por período letivo, com peso e tipo de instrumento</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Lançamento de notas pelo professor, direto na turma</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Agenda centralizada de avaliações e simulados</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Boletim em PDF por aluno e por turma, com histórico</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Declaração de matrícula e certificado de conclusão</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pageno">08</div>
+</section>
+
+<!-- 9 FINANCEIRO · com print -->
+<section class="slide">
+  <div class="splitshot">
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-vault"></i></div>
+      <div class="num">MÓDULO 05</div>
+      <h2>Financeiro</h2>
+      <p class="mod-sub">Mensalidades, contas e resultado — a escola sabe quanto entra e quanto sai.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Mensalidades por competência, com plano de pagamento e desconto de bolsa</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Contas a receber (taxas, material, serviços) e contas a pagar</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Fluxo de caixa previsto × realizado por mês</li>
+        <li><i class="fa-solid fa-chevron-right"></i>DRE gerencial, recibos em PDF e lembretes automáticos</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Relatório de inadimplência por turma e por responsável</li>
+      </ul>
+    </div>
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/dre.png" alt="DRE — demonstrativo de resultados">
+    </div>
+  </div>
+  <div class="pageno">09</div>
+</section>
+
+<!-- 10 PORTAL DA FAMÍLIA · com print -->
+<section class="slide">
+  <div class="splitshot rev">
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/portal.png" alt="Portal da família">
+    </div>
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-house-user"></i></div>
+      <div class="num">MÓDULO 06</div>
+      <h2>Portal da<br>família</h2>
+      <p class="mod-sub">A família resolve tudo pelo celular — sem ligar para a secretaria.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Notas, frequência e boletim em PDF no próprio login</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Mensalidades com status e recibo de pagamento</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Saúde, biblioteca e tarefas do aluno</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Avisos, comunicados e agenda da escola</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Pesquisas de satisfação e solicitações digitais</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pageno">10</div>
+</section>
+
+<!-- 11 SITE DA ESCOLA · azul claro (diferencial exclusivo) + print -->
+<section class="slide tint">
+  <div class="splitshot">
+    <div>
+      <div class="tag"><i class="fa-solid fa-bolt"></i> DIFERENCIAL EXCLUSIVO</div>
+      <div class="num">MÓDULO 07</div>
+      <h2>Site da escola<br>com a <span class="accent">sua marca</span></h2>
+      <p class="mod-sub">Sua escola com página própria vendendo matrícula 24h por dia, no seu domínio.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>White-label: logo, cores e identidade da escola, em domínio próprio</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Subdomínio incluído: suaescola.declass.com.br</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Matrícula online que alimenta a fila da secretaria automaticamente</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Seções de unidades, segmentos, galeria, notícias e depoimentos</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Contato, mapa e convite de matrícula integrados</li>
+      </ul>
+    </div>
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/site-escola.png" alt="Site de apresentação da escola">
+    </div>
+  </div>
+  <div class="pageno">11</div>
+</section>
+
+<!-- 12 SAÚDE E INCLUSÃO · com print -->
+<section class="slide">
+  <div class="splitshot">
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-notes-medical"></i></div>
+      <div class="num">MÓDULO 08</div>
+      <h2>Saúde e<br>inclusão</h2>
+      <p class="mod-sub">A alergia que a escola não sabia deixa de ser surpresa — vira ficha.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Ficha de saúde do aluno: alergias, restrições e medicação</li>
+        <li><i class="fa-solid fa-chevron-right"></i>PEI, PDI e planos de atendimento especializado</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Consulta rápida pela turma e pelo portal da família</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Informação de saúde visível para quem convive com o aluno</li>
+      </ul>
+    </div>
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/saude-aluno.png" alt="Ficha de saúde do aluno">
+    </div>
+  </div>
+  <div class="pageno">12</div>
+</section>
+
+<!-- 14 BIBLIOTECA · com print -->
+<section class="slide">
+  <div class="splitshot rev">
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/livro.png" alt="Acervo da biblioteca">
+    </div>
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-book"></i></div>
+      <div class="num">MÓDULO 09</div>
+      <h2>Biblioteca</h2>
+      <p class="mod-sub">O acervo da escola organizado, e o empréstimo sem papel.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Cadastro do acervo: obras, autores, exemplares e categorias</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Empréstimos e devoluções com controle de prazo</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Empréstimos ativos e atrasados em um só painel</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Portal do aluno e do responsável consultam empréstimos</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Histórico de leituras por aluno</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pageno">13</div>
+</section>
+
+<!-- 15 RELATÓRIOS · com print -->
+<section class="slide">
+  <div class="splitshot">
+    <div>
+      <div class="mod-icon"><i class="fa-solid fa-chart-line"></i></div>
+      <div class="num">MÓDULO 10</div>
+      <h2>Relatórios<br>e BI</h2>
+      <p class="mod-sub">Informação para decisão, em tempo real e exportável.</p>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Aproveitamento acadêmico por turma, disciplina e aluno</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Frequência consolidada e relatório de justificativas</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Inadimplência e financeiro por categoria</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Alimentação e controle do refeitório</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Visão geral financeira e DRE para a gestão</li>
+      </ul>
+    </div>
+    <div class="shot">
+      <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+      <img src="shots/rel-aproveitamento.png" alt="Relatório de aproveitamento">
+    </div>
+  </div>
+  <div class="pageno">14</div>
+</section>
+
+<!-- 16 PLATAFORMA & SEGURANÇA -->
+<section class="slide">
+  <div class="mod-slide">
+    <div class="mod-title">
+      <div class="mod-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <div class="num">PLATAFORMA</div>
+      <h2>Segurança e<br>governança</h2>
+      <p class="mod-sub">Multiempresa com isolamento real e controle total de acesso.</p>
+    </div>
+    <div class="feat-cols">
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Multiempresa e multi-unidade com dados isolados por tenant</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Login por domínio: cada escola acessa no seu endereço</li>
+        <li><i class="fa-solid fa-chevron-right"></i>19 perfis e permissões por papel, com concessão e negação por usuário</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Auditoria de ações sensíveis e trilha de logs</li>
+      </ul>
+      <ul class="feat2">
+        <li><i class="fa-solid fa-chevron-right"></i>Aderência à LGPD com consentimento e proteção de dados do aluno</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Documentos e PDFs com controle de acesso por usuário</li>
+        <li><i class="fa-solid fa-chevron-right"></i>SaaS na nuvem: sem instalação, acessível de qualquer navegador</li>
+        <li><i class="fa-solid fa-chevron-right"></i>Upload de documentos e fotos com autorização de acesso</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pageno">15</div>
+</section>
+
+<!-- 21 SUPORTE & IMPLANTAÇÃO -->
+<section class="slide">
+  <div class="slide-head">
+    <div>
+      <div class="kicker">Implantação e suporte</div>
+      <h2>Comece rápido,<br>cresça com suporte</h2>
+    </div>
+    <div class="mini-brand"><img src="../../public/assets/imgs/logo-sem-texto.png">DECLASS</div>
+  </div>
+  <div class="cols-3">
+    <div class="card"><div class="ic"><i class="fa-solid fa-rocket"></i></div><h3>Trial com dados demo</h3><p>Teste a plataforma já populada: escola, turmas, alunos e financeiro de exemplo.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-route"></i></div><h3>Onboarding guiado</h3><p>Cadastro em minutos e implantação assistida para redes e escolas maiores.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-list-check"></i></div><h3>Configuração assistida</h3><p>Checklist de implantação guia a escola nova passo a passo, unidade por unidade.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-headset"></i></div><h3>Suporte incluso</h3><p>Atendimento em todos os planos, desde o primeiro dia de uso.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-circle-question"></i></div><h3>FAQ e documentação</h3><p>Perguntas frequentes e material de ajuda sempre disponíveis no site.</p></div>
+    <div class="card"><div class="ic"><i class="fa-solid fa-scale-balanced"></i></div><h3>Cresça no seu ritmo</h3><p>Comece com uma unidade e adicione escolas à rede quando quiser — sem burocracia.</p></div>
+  </div>
+  <div class="pageno">16</div>
+</section>
+
+<!-- 22 CONTATO · escura (fechamento) -->
+<section class="slide dark">
+  <div class="contact">
+    <img src="../../public/assets/imgs/logo-sem-texto.png" alt="DeClass">
+    <div class="kicker" style="margin-bottom:18px">Fale com a gente</div>
+    <h2>Pronto para transformar<br>a gestão da sua escola?</h2>
+    <div class="site"><i class="fa-solid fa-globe" style="margin-right:10px"></i>declass.com.br</div>
+    <div class="whats"><i class="fa-solid fa-arrow-right"></i>Crie sua escola em minutos, direto pelo site</div>
+    <div class="credit">DeClass · Gestão escolar SaaS · Apresentação institucional 2026</div>
+  </div>
+</section>
+
+</body>
+</html>
