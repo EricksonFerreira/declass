@@ -49,7 +49,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/portal/financeiro', [PortalController::class, 'financeiro'])->name('portal.financeiro');
     Route::get('/portal/mensalidades/{id}/recibo', [PortalController::class, 'reciboMensalidade'])->name('portal.mensalidade.recibo');
     Route::get('/portal/mensalidades/{id}/boleto', [PortalController::class, 'boletoMensalidade'])->name('portal.mensalidade.boleto');
-    Route::get('/portal/declaracao-ir/{alunoId}', [PortalController::class, 'declaracaoIr'])->name('portal.declaracao_ir');
+        Route::get('/portal/bolsas', [PortalController::class, 'bolsas'])->name('portal.bolsas');
+    Route::post('/portal/bolsas', [PortalController::class, 'solicitarBolsa'])->name('portal.bolsas.store');
+Route::get('/portal/declaracao-ir/{alunoId}', [PortalController::class, 'declaracaoIr'])->name('portal.declaracao_ir');
     Route::get('/portal/avisos', [PortalController::class, 'avisos'])->name('portal.avisos');
     Route::get('/portal/transporte', [PortalController::class, 'transporte'])->name('portal.transporte');
     Route::get('/portal/cardapio', [PortalController::class, 'cardapio'])->name('portal.cardapio');

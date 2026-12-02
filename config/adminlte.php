@@ -443,6 +443,13 @@ return [
             'somente_portal' => true,
         ],
         [
+            'text' => 'Bolsas e Descontos',
+            'route' => 'portal.bolsas',
+            'can' => 'portal.bolsas',
+            'icon' => 'fas fa-percent',
+            'somente_portal' => true,
+        ],
+        [
             'text' => 'Documentos',
             'route' => 'portal.documentos',
             'can' => 'portal.documentos',
@@ -882,6 +889,12 @@ return [
                     'route' => 'regua_cobranca.index',
                     'can' => 'regua_cobranca.index',
                     'icon' => 'fas fa-bell',
+                ],
+                [
+                    'text' => 'Solicitações de Bolsa',
+                    'route' => 'bolsa_solicitacao.index',
+                    'can' => 'bolsa_solicitacao.index',
+                    'icon' => 'fas fa-percent',
                 ],
                 [
                     'text' => 'Renegociações',

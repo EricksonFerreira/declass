@@ -1025,6 +1025,79 @@ class PortalController extends Controller
     }
 
     /**
+     * Pedidos de bolsa/desconto da familia: lista os ja feitos e
+     * formulario para novo pedido por aluno vinculado.
+     */
+    public function bolsas()
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
+
+        $responsavel = \App\Models\Responsavel::query()->where('user_id', auth()->id())->first();
+
+        $solicitacoes = \App\Models\SolicitacaoBolsa::query()
+            ->with('aluno.pessoa:id,nome')
+            ->whereIn('aluno_id', $alunos->pluck('id'))
+            ->orderByDesc('id')
+            ->limit(50)
+            ->get();
+
+        $alunosOpcoes = $alunos->map(fn ($a) => [
+            'id' => $a->id,
+            'nome' => $a->pessoa->nome ?? ('Aluno #'.$a->id),
+        ])->values();
+
+        return view('portal.bolsas', [
+            'titulo' => 'Solicitações de Bolsa',
+            'breadcrumb' => $this->breadcrumbPortal([['Solicitações de Bolsa', null]]),
+            'solicitacoes' => $solicitacoes,
+            'alunosOpcoes' => $alunosOpcoes,
+            'tipos' => \App\Models\SolicitacaoBolsa::TIPOS,
+        ]);
+    }
+
+    /** Registra um novo pedido de bolsa para aluno vinculado. */
+    public function solicitarBolsa(\Illuminate\Http\Request $request)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        abort_if($alunos->isEmpty(), 403);
+
+        $dados = $request->validate([
+            'aluno_id' => ['required', 'integer'],
+            'tipo' => ['required', 'in:percentual,valor,integral'],
+            'valor_pedido' => ['nullable', 'numeric', 'min:0'],
+            'motivo' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        abort_unless($alunos->pluck('id')->contains((int) $dados['aluno_id']), 403, 'Aluno não vinculado a esta conta.');
+
+        if ($dados['tipo'] !== 'integral' && empty($dados['valor_pedido'])) {
+            return back()->withErrors(['valor_pedido' => 'Informe o percentual ou valor pretendido.'])->withInput();
+        }
+
+        $responsavel = \App\Models\Responsavel::query()->where('user_id', auth()->id())->first();
+
+        $pendente = \App\Models\SolicitacaoBolsa::query()
+            ->where('aluno_id', (int) $dados['aluno_id'])
+            ->where('status', 'pendente')
+            ->exists();
+        if ($pendente) {
+            return back()->withErrors(['aluno_id' => 'Já existe um pedido pendente para este aluno — aguarde a análise da escola.'])->withInput();
+        }
+
+        \App\Models\SolicitacaoBolsa::create([
+            'aluno_id' => (int) $dados['aluno_id'],
+            'responsavel_id' => $responsavel?->id,
+            'tipo' => $dados['tipo'],
+            'valor_pedido' => $dados['valor_pedido'] ?? null,
+            'motivo' => $dados['motivo'],
+            'status' => 'pendente',
+        ]);
+
+        return redirect()->route('portal.bolsas')->with('success', 'Pedido enviado! A escola analisará e responderá por aqui.');
+    }
+
+    /**
      * Informe anual de pagamentos para imposto de renda: PDF do ano
      * escolhido, apenas de aluno vinculado a conta logada.
      */
