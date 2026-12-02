@@ -297,3 +297,16 @@ Todos os itens do backlog comparativo foram implementados. Nenhuma pendência re
 - Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000018` (B13, B12, IA, cheques, agendamento, EAD), `2026_12_28_000001`–`000003` (Educacenso, solver de grade) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
 - Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).
+
+
+## WhatsApp automatico via Evolution API (complemento do item 5)
+
+Envio real sem clique: alem do modo assistido (wa.me), a empresa pode configurar uma instancia Evolution API (integracoes da empresa) com URL, instancia e token. Com `whatsapp_auto` ligado, o comando agendado `whatsapp:enviar-pendentes` (a cada 5 min) dispara os lembretes/regua pendentes pela API e marca falhas para revisao. Sem configuracao, o sistema segue no modo assistido. Testes: `WhatsappAutomaticoTest`.
+
+## Modo offline da chamada do professor (complemento do item 1)
+
+O diario de frequencia salva rascunho no localStorage a cada alteracao quando a submissao falha (sem rede). Ao reconectar (evento online), reenvia automaticamente com banner de status. O service worker do PWA ja cobria leitura offline; isto cobre a escrita. Testes: `ChamadaOfflineTest`.
+
+## NFS-e — correcoes estruturais (item 6)
+
+Tres bugs impediam a feature de funcionar em qualquer cenario: resolucao do responsavel financeiro corrigida para o vinculo via pivot `tipo` do aluno; trait de auditoria removida do model (tabela usa created_by/updated_by); permissoes nfse.* incluidas no seeder e no mapa de rotas extras (tenants novos nao tinham acesso). Testes: `NfseEmissaoTest` (13 cenarios).
