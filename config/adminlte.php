@@ -932,6 +932,12 @@ return [
                     'icon' => 'fas fa-handshake',
                 ],
                 [
+                    'text' => 'NFS-e — Notas fiscais',
+                    'route' => 'nfse.index',
+                    'can' => 'nfse.index',
+                    'icon' => 'fas fa-file-invoice',
+                ],
+                [
                     'text' => 'Contas a Pagar',
                     'route' => 'despesa.index',
                     'can' => 'despesa.index',

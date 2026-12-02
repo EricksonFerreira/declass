@@ -61,6 +61,40 @@
                         @error('cobranca_multa_percentual')<div class="text-danger small">{{ $message }}</div>@enderror
                         @error('cobranca_juros_mes_percentual')<div class="text-danger small">{{ $message }}</div>@enderror
                         <small class="text-muted d-block">Valem para as cobranças geradas daqui em diante — cobranças já emitidas mantêm as condições originais. Em branco = sem encargos.</small>
+                    <hr>
+                        <h6 class="font-weight-bold"><i class="fas fa-file-invoice mr-1"></i> NFS-e — nota fiscal de serviço</h6>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label>Provedor de emissão</label>
+                                <select name="nfse_provedor" class="form-control">
+                                    @foreach(['nenhum' => 'Não emitir', 'manual' => 'Manual — secretaria emite na prefeitura e registra aqui', 'agregador' => 'Agregador — envio automático via API (Focus NFe, eNotas…)'] as $val => $lab)
+                                        <option value="{{ $val }}" {{ ($empresa->nfse_provedor ?? 'nenhum') === $val ? 'selected' : '' }}>{{ $lab }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Inscrição municipal</label>
+                                <input type="text" name="nfse_inscricao_municipal" class="form-control" maxlength="30" value="{{ $empresa->nfse_inscricao_municipal }}">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Código de serviço (LC 116)</label>
+                                <input type="text" name="nfse_codigo_servico" class="form-control" maxlength="20" value="{{ $empresa->nfse_codigo_servico }}" placeholder="Ex.: 8.02 / 0802">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>URL da API do agregador</label>
+                                <input type="url" name="nfse_api_url" class="form-control" maxlength="200" value="{{ $empresa->nfse_api_url }}" placeholder="https://api.exemplo.com/v2">
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Token do agregador</label>
+                                <input type="password" name="nfse_api_token" class="form-control" maxlength="200" placeholder="{{ $empresa->nfse_api_token ? '•••••• (preencha para trocar)' : '' }}">
+                            </div>
+                            <div class="col-md-4 form-group d-flex align-items-end">
+                                <div class="form-check">
+                                    <input type="checkbox" name="nfse_emitir_automatico" value="1" class="form-check-input" id="nfseAuto" {{ $empresa->nfse_emitir_automatico ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="nfseAuto">Emitir automaticamente na baixa da mensalidade</label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar integração</button></div>
                 </form>

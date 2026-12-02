@@ -318,6 +318,17 @@ class MensalidadeService extends AbstractBaseService
             'data_pagamento' => $dataPagamento ?? now()->toDateString(),
             'forma_pagamento' => $formaPagamento,
         ]);
+
+        // NFS-e: enfileira a emissao da nota quando a empresa emite
+        // automaticamente na baixa (provedor manual ou agregador).
+        try {
+            $empresaBaixa = \App\Models\Empresa::withoutGlobalScopes()->find($mensalidade->empresa_id);
+            if ($empresaBaixa?->nfse_emitir_automatico) {
+                app(\App\Services\NfseService::class)->enfileirarParaMensalidade($mensalidade->fresh());
+            }
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::warning('NFS-e: falha ao enfileirar na baixa', ['mensalidade' => $mensalidade->id, 'erro' => $e->getMessage()]);
+        }
     }
 
     /** Alunos com mensalidades em aberto/vencidas (inadimplencia). */

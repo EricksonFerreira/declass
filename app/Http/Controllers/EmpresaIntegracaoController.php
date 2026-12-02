@@ -26,6 +26,12 @@ class EmpresaIntegracaoController extends Controller
             'gateway_pagamento' => 'nullable|in:asaas',
             'gateway_api_key' => 'nullable|string|max:2000',
             'gateway_ambiente' => 'required|in:sandbox,producao',
+            'nfse_provedor' => 'nullable|in:nenhum,manual,agregador',
+            'nfse_api_url' => 'nullable|url|max:200',
+            'nfse_api_token' => 'nullable|string|max:200',
+            'nfse_inscricao_municipal' => 'nullable|string|max:30',
+            'nfse_codigo_servico' => 'nullable|string|max:20',
+            'nfse_emitir_automatico' => 'nullable|boolean',
             'regerar_webhook' => 'nullable|boolean',
             'cobranca_multa_percentual' => 'nullable|numeric|min:0|max:2',
             'cobranca_juros_mes_percentual' => 'nullable|numeric|min:0|max:1',
@@ -36,6 +42,14 @@ class EmpresaIntegracaoController extends Controller
 
         $empresa = Empresa::withoutGlobalScopes()->findOrFail(tenant_id());
         $empresa->update([
+            'nfse_provedor' => $dados['nfse_provedor'] ?? 'nenhum',
+            'nfse_api_url' => $dados['nfse_api_url'] ?? null,
+            'nfse_inscricao_municipal' => $dados['nfse_inscricao_municipal'] ?? null,
+            'nfse_codigo_servico' => $dados['nfse_codigo_servico'] ?? null,
+            'nfse_emitir_automatico' => $request->boolean('nfse_emitir_automatico'),
+            'nfse_api_token' => ($dados['nfse_api_token'] ?? null) !== null
+                ? $dados['nfse_api_token']
+                : $empresa->nfse_api_token,
             'gateway_pagamento' => $dados['gateway_pagamento'],
             'gateway_ambiente' => $dados['gateway_ambiente'],
             'gateway_api_key' => $dados['gateway_api_key'] !== null

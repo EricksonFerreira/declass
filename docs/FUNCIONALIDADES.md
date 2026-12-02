@@ -1,0 +1,174 @@
+# DeClass — Funcionalidades implementadas (documentação para geração de testes)
+
+Documento de referência de todas as funcionalidades competitivas implementadas no sistema, com o que cada uma faz, como foi configurada e onde testar. Cada seção indica arquivos-chave, rotas, permissões, tabelas e comportamento esperado — use para gerar testes de feature/unit.
+
+> Convenções do sistema relevantes para testes: multi-tenant com escopo global automático por `empresa_id` (resolvido via `EmpresaContext`); permissões por perfil (roles por tenant) checadas por middleware `can:` nas rotas; colunas de auditoria `created_by`/`updated_by` via trait `HasAuditColumns`; views seguem AdminLTE/Bootstrap e recebem só variáveis preparadas no controller.
+
+---
+
+## B1 — Pagamento online no portal da família (boleto/PIX/cartão)
+
+**O que faz:** o responsável vê no portal as mensalidades com os dados de pagamento gerados no gateway (Asaas): link do boleto (`boleto_url`), linha digitável, PIX copia-e-cola e QR code. Modal de pagamento na tela de mensalidades do portal.
+
+**Configuração:** empresa configura gateway em `admin/integracoes` (`EmpresaIntegracaoController`): `gateway_pagamento=asaas`, `gateway_api_key`, `gateway_ambiente` (sandbox/producao), `gateway_webhook_token`. Colunas em `mensalidades`: `boleto_url`, `linha_digitavel`, `pix_copia_cola`, `pix_qr_code` (base64/URL), `metodo_pagamento`, `gateway_payment_id`.
+
+**Como testar:** gerar cobrança para uma mensalidade (secretaria, tela de mensalidades — dropdown de métodos: boleto, PIX, cartão, todos) → verificar colunas preenchidas → abrir portal do responsável → modal exibe os dados. Webhook Asaas (`webhook.asaas`) baixa a mensalidade automaticamente.
+
+**Arquivos:** `app/Services/Gateways/AsaasGateway.php`, `app/Services/MensalidadeCobrancaService.php`, `resources/views/portal/mensalidades.blade.php`, `resources/views/admin/mensalidade/index.blade.php`.
+
+## B2 — Cobrança por cartão de crédito
+
+**O que faz:** secretaria pode gerar a cobrança da mensalidade com método `CREDIT_CARD` ou `UNDEFINED` (todos os meios — cliente escolhe no link Asaas).
+
+**Como testar:** dropdown "Gerar cobrança" na listagem de mensalidades oferece as opções; escolher cartão → Asaas cria payment com billingType correspondente; `metodo_pagamento` gravado na mensalidade.
+
+## B3 — Juros e multa automáticos por atraso
+
+**O que faz:** cobranças geradas no gateway levam multa (%) e juros ao mês (%) configuráveis por empresa, com limites legais (multa ≤ 2%, juros ≤ 1% a.m.).
+
+**Configuração:** campos `cobranca_multa_percentual`, `cobranca_juros_mes_percentual` em `empresas`, editados na tela de integrações. Enviados no payload da cobrança (`fine`, `interest` no Asaas).
+
+**Como testar:** configurar multa 2% e juros 1% → gerar cobrança → payload ao gateway contém os encargos; validação rejeita valores acima dos limites legais.
+
+## B4 — Régua de cobrança configurável multicanal
+
+**O que faz:** regras escalonadas de lembrete de cobrança por empresa: quantos dias antes/depois do vencimento, canal (in-app, e-mail, WhatsApp) e texto personalizado. O comando agendado `LembrarVencimentosCommand` roda diariamente, avalia as regras e dispara os toques — sem duplicar envio já registrado (`regua_cobranca_envios`).
+
+**Configuração:** tabela `regua_cobrancas` (empresa_id, nome, dias_offset — negativo antes/positivo depois do vencimento, canal_inapp/canal_email/canal_whatsapp, mensagem, ativo); CRUD em `ReguaCobrancaController` (`financeiro/regua-cobranca`). Regras padrão criadas para novos tenants.
+
+**Como testar:** criar regra -3 dias com e-mail → mensalidade vencendo em 3 dias → rodar `php artisan lembretes:vencimentos` (verificar nome do comando) → e-mail enfileirado + envio registrado; rodar de novo → não duplica. Teste existente atualizado: ver `tests/Feature` (lembretes).
+
+**Arquivos:** `app/Models/ReguaCobranca.php`, `app/Models/ReguaCobrancaEnvio.php`, `app/Console/Commands/LembrarVencimentosCommand.php`, `app/Mail/LembreteMensalidadeMail.php`, `resources/views/financeiro/regua-cobranca*.blade.php`.
+
+## B5 — Renegociação de dívidas
+
+**O que faz:** secretaria seleciona mensalidades vencidas/em aberto de um aluno e gera novo parcelamento: as originais são canceladas (estorno/vínculo) e novas mensalidades criadas com rateio centavo-perfeito do total (com juros/desconto opcionais). Modelo preserva vínculo `renegociacao_itens`.
+
+**Configuração:** tabelas `renegociacoes` + `renegociacao_itens`; rotas `renegociacao.index/create/store`; botão no extrato do aluno quando há dívidas.
+
+**Como testar:** aluno com 3 mensalidades vencidas (total R$ 2.450) → renegociar em 3x com entrada → soma das parcelas == total ao centavo; originais com status cancelado/renegociado; extrato mostra novas. Teste existente cobre o rateio (816,67 + 816,67 + 816,66).
+
+**Arquivos:** `app/Models/Renegociacao.php`, `app/Models/RenegociacaoItem.php`, `app/Services/RenegociacaoService.php`, `app/Http/Controllers/RenegociacaoController.php`, `resources/views/financeiro/renegociacao/`.
+
+## B6 — Informe anual de imposto de renda
+
+**O que faz:** declaração PDF anual de valores pagos (mensalidades + taxas) por aluno/responsável, para o responsável usar na declaração de IR — self-service no portal e emissão pela secretaria.
+
+**Configuração:** `DeclaracaoIrService` consolida pagamentos do ano; rotas `portal` (responsável) e admin (`mensalidade.declaracao-ir`); view `mensalidade/declaracao-ir-pdf.blade.php`; permissões via migration `2026_12_24_000006`.
+
+**Como testar:** pagar mensalidades em 2025 → portal do responsável lista anos disponíveis → baixar PDF 2025 → total pago confere com as mensalidades baixadas; apenas mensalidades pagas entram no cálculo.
+
+## B7 — Ata final de resultados e ficha individual
+
+**O que faz:** PDF oficial da turma com médias finais e resultado (aprovado/reprovado) de todos os alunos, com linha de assinatura (ata final); PDF individual com dados de identificação do aluno + histórico de notas/frequência (ficha individual).
+
+**Configuração:** métodos `ataFinal`/`fichaIndividual` em `BoletimController`; rotas `boletim.turma.ata`/`boletim.aluno.ficha`; views em `resources/views/boletim/`; permissões migration `2026_12_24_000007`.
+
+**Como testar:** turma com notas lançadas → ata final lista alunos em ordem com médias e resultado conforme média mínima da escola; ficha individual traz dados pessoais + disciplinas.
+
+## B8 — Exportação Excel/PDF dos relatórios gerenciais
+
+**O que faz:** os 4 relatórios gerenciais (inadimplência, frequência, aproveitamento, transporte) exportam em Excel (PhpSpreadsheet) e PDF respeitando os filtros aplicados na tela (sessão).
+
+**Configuração:** `app/Services/RelatorioExportService.php` compartilhado; view `pdf/relatorio-generico.blade.php`; rotas `*.exportar` nos 4 controllers; permissões migration `2026_12_24_000008`.
+
+**Como testar:** aplicar filtro de turma no relatório de frequência → exportar Excel → arquivo contém apenas linhas filtradas, cabeçalhos corretos; exportar PDF abre documento formatado.
+
+## B9 — Workflow de solicitação de bolsa
+
+**O que faz:** família solicita bolsa pelo portal (tipo percentual/valor, justificativa, documento opcional); secretaria analisa fila, aprova ou nega; ao aprovar, aplica `bolsa_tipo`/`bolsa_percentual`/`bolsa_valor` na matrícula automaticamente (afetando próximas mensalidades).
+
+**Configuração:** tabela `solicitacoes_bolsa` (status pendente/aprovada/negada); `BolsaSolicitacaoController` + `portal/bolsas.blade.php` + `bolsa_solicitacao/index.blade.php`.
+
+**Como testar:** responsável solicita 50% → aparece pendente na fila da secretaria → aprovar → matrícula fica com bolsa 50% e solicitação aprovada; próxima mensalidade gerada com desconto; negar exige/registra motivo.
+
+---
+
+## Item 1 — PWA (app mobile)
+
+**O que faz:** portal/sistema instalável como app na tela inicial do celular (Android/iOS): manifest com nome/ícones, service worker com cache de assets estáticos, página offline de fallback e prompt de instalação.
+
+**Configuração:** `public/manifest.webmanifest`, `public/sw.js`, `public/offline.html`, ícones em `public/pwa/`; registro do SW e meta tags em `resources/views/vendor/adminlte/page.blade.php`.
+
+**Como testar:** abrir o sistema no Chrome mobile → menu "Adicionar à tela inicial" → ícone DeClass correto; desligar rede → navegação cai na página offline; assets carregam do cache.
+
+## Item 2 — CRM / funil de captação
+
+**O que faz:** funil de vendas de matrículas com kanban drag-and-drop: etapas personalizáveis, leads com dados do aluno interessado/responsável, timeline de interações (follow-up com data), origem do lead, temperatura/valor potencial, conversão em matrícula.
+
+**Configuração:** tabelas `crm_funil_etapas`, `crm_leads`, `crm_lead_interacoes` (migration `000003`); `CrmCaptacaoController`; rotas em `routes/grupos/crm.php`; views `crm/index.blade.php` (kanban) e `crm/show.blade.php` (timeline); menu "Captação (CRM)"; permissões migration `000004`. Etapas padrão criadas por tenant.
+
+**Como testar:** criar lead → aparece na primeira etapa do kanban → arrastar para outra etapa persiste (Ajax) → registrar interação com follow-up → lead aparece com data de retorno; converter gera vínculo; excluir etapa com leads é bloqueado ou move leads.
+
+## Item 3 — Contrato de matrícula com assinatura eletrônica
+
+**O que faz:** gera contrato de prestação de serviços educacionais a partir da matrícula (dados do aluno, responsável, plano, valores, bolsa, ano letivo); responsável assina eletronicamente no portal digitando o nome completo (com IP/data/user-agent registrados); PDF do contrato com quadro de assinatura.
+
+**Configuração:** tabela `contratos` (migration `000007`); `ContratoService` monta o texto; `ContratoController` admin; portal `portal/contratos` + `portal/contrato-assinar.blade.php`; menu em Matrículas; campos: `assinado_em`, `assinante_nome`, `assinante_ip`, `status` (pendente/assinado/cancelado).
+
+**Como testar:** gerar contrato para matrícula → responsável vê pendente no portal → assinar com nome divergente do responsável deve falhar (validação) → assinar corretamente → status assinado + PDF mostra assinatura e hash; contrato já assinado não aceita nova assinatura.
+
+## Item 4+5 — WhatsApp na régua de cobrança
+
+**O que faz:** além de in-app/e-mail, as regras da régua podem canalizar cobrança por WhatsApp: o comando diário enfileira mensagens com texto personalizado + link `wa.me` na fila `whatsapp_mensagens`; a secretaria abre a central (Financeiro → WhatsApp), clica cada conversa no celular/WhatsApp Web e marca como enviada. (Sem API oficial — envio assistido.)
+
+**Configuração:** tabela `whatsapp_mensagens` (migration `000005`: telefone, mensagem, link_wa, status pendente/enviada/erro, mensalidade/regra); campo `canal_whatsapp` em `regua_cobrancas`; `WhatsappCobrancaController` + `financeiro/whatsapp-cobranca.blade.php`; telefone vem do responsável financeiro (normalizado para formato internacional 55+DDD).
+
+**Como testar:** regra com canal WhatsApp → rodar comando → mensagem na fila com link wa.me correto (telefone só dígitos) → central lista pendentes → marcar enviada sai da fila; sem telefone do responsável vira erro/ignorado sem quebrar o comando.
+
+## Item 6 — NFS-e (fila de emissão + adapter)
+
+**O que faz:** fila de emissão de notas fiscais de serviço das mensalidades recebidas. Dois modos: **manual** (secretaria emite no portal da prefeitura e registra número/código de verificação no painel) e **agregador** (envio automático via API REST de intermediador — Focus NFe, eNotas, NFE.io etc., com contrato genérico POST `/nfse` + consulta de retorno). Opção de enfileirar automaticamente na baixa da mensalidade.
+
+**Configuração:** tabela `nfse_emissoes` + campos em `empresas` (`nfse_provedor`, `nfse_api_url`, `nfse_api_token`, `nfse_inscricao_municipal`, `nfse_codigo_servico`, `nfse_emitir_automatico`); config em `admin/integracoes`; painel `financeiro/nfse` (`NfseController`): reenviar, registrar manual, cancelar; hook em `MensalidadeService::baixar()`; token do agregador só troca quando preenchido.
+
+**Como testar:** configurar provedor manual + emissão automática → baixar mensalidade → emissão pendente na fila com tomador = responsável financeiro (ou aluno) → registrar manual com número → status emitida; configurar agregador (mock HTTP) → enviar → processando/emitida conforme resposta; erro da API grava `erro_mensagem` e permite reenvio; baixa sem config não enfileira nada nem quebra.
+
+**Arquivos:** `app/Services/NfseService.php`, `app/Models/NfseEmissao.php`, `app/Http/Controllers/NfseController.php`, `resources/views/financeiro/nfse.blade.php`, migrations `000011`/`000012`.
+
+## Item 7 — Confirmação de leitura de comunicados
+
+**O que faz:** avisos/comunicados ganham botão "Confirmar leitura" no portal; admin vê quem leu/não leu por aviso (lista de leitores com data).
+
+**Configuração:** tabela `aviso_leituras` (aviso_id, user_id, lida_em — migration `2026_12_25_000001`); botão em `portal/avisos`; `AvisoController@leituras` + `aviso/leituras.blade.php`; permissões migration `000002`.
+
+**Como testar:** publicar aviso → responsável abre e confirma → registro único (clicar 2x não duplica) → tela admin do aviso lista responsável com data/hora e total de leitores vs. destinatários.
+
+## Item 13 — API pública read-only
+
+**O que faz:** API REST por tenant com autenticação Bearer token: alunos (lista/detalhe com matrículas), turmas, enturmação (alunos da turma com nº chamada), matrículas (filtros status/ano letivo), boletim por aluno (médias/frequência) e mensalidades (filtros status/competência). Paginação `per_page`/`page` (máx. 100).
+
+**Configuração:** tabela `api_tokens` (hash SHA-256 — token em claro exibido só na criação, formato `dcl_*`); middleware `ApiTokenMiddleware` resolve tenant pelo token e fixa `EmpresaContext` (escopo global vale nas queries); gestão em `admin/configuracoes/api-tokens` (`ApiTokenController`) com link na tela de integrações; rotas em `routes/api.php` prefixo `/api/v1`; atualiza `ultimo_uso_em` a cada chamada.
+
+**Como testar:** criar token → `GET /api/v1/alunos` com header correto retorna só alunos do tenant do token; sem token ou revogado → 401; `per_page=1000` clampa para 100; boletim de aluno sem matrícula ativa → 404 JSON; dados de outro tenant inacessíveis (escopo). Header: `Authorization: Bearer {token}`.
+
+**Arquivos:** `app/Http/Controllers/Api/ApiPublicaController.php`, `app/Http/Middleware/ApiTokenMiddleware.php`, `app/Models/ApiToken.php`, `app/Http/Controllers/ApiTokenController.php`, `resources/views/empresa/api-tokens.blade.php`.
+
+---
+
+## Backlog NÃO implementado ainda (documentar quando feito)
+
+| Item | Descrição pendente |
+|---|---|
+| 8 | Gerador automático de grade horária (solver de alocação aula×professor×turma) |
+| 9 | Export Educacenso/INEP (layout oficial de registros) |
+| 10 | Checkout de pagamento no fluxo de matrícula online (taxa/1ª mensalidade na hora) |
+| 11 | IA assistente configurável (endpoint OpenAI-compatible — ex.: gerar parecer descritivo) |
+| 12 | EAD/AVA com trilhas de curso, vídeo e progresso |
+| 14 | Conciliação bancária multi-banco (import OFX/CSV + matching com contas a receber) |
+| B10 | Agendamento de atendimento pela coordenação (pais marcam horário) |
+| B11 | Importação de dados em massa (CSV/Excel: alunos, responsáveis) |
+| B12 | Rematrícula online self-service pelos pais no portal |
+| B13 | Bloqueio de serviços por inadimplência configurável |
+| B14 | Avaliação por competências/habilidades (BNCC) e relatório descritivo individual |
+| B16 | Plano de contas multinível + controle de caixa |
+| B17 | Controle de cheques (custódia/liquidação) |
+
+---
+
+## Operação e deploy
+
+- Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9) e `2026_12_25_000001`–`000012` (itens concorrentes) — todas idempotentes, nenhuma destrutiva.
+- Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
+- Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway.

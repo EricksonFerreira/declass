@@ -155,6 +155,7 @@ Route::prefix(trim((string) config('app.admin_prefix', 'admin'), '/'))->group(fu
         'whatsapp_cobranca',
         'contrato',
         'api_token',
+        'nfse',
         'aviso',
         'livro',
         'emprestimo',
