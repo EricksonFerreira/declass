@@ -32,7 +32,7 @@
         header{position:sticky;top:0;z-index:50;background:rgba(11,21,48,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08)}
         .nav{display:flex;align-items:center;justify-content:space-between;height:68px}
         .brand{display:flex;align-items:center;gap:.65rem;font-weight:800;font-size:1.15rem;color:#fff;letter-spacing:-.01em}
-        .brand img{height:34px;width:auto}
+        .brand img{height:34px;width:auto;background:#fff;padding:.3rem .45rem;border-radius:8px;box-sizing:content-box}
         .nav-links{display:flex;align-items:center;gap:1.6rem}
         .nav-links a.nl{color:#cbd5e1;font-size:.92rem;font-weight:500;transition:color .15s}
         .nav-links a.nl:hover{color:#fff}
@@ -205,6 +205,48 @@
         .plan-demo-link{display:inline-flex;align-items:center;gap:.3rem;margin-left:.4rem;font-size:.72rem;font-weight:700;color:#fbbf24;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);border-radius:999px;padding:.15rem .6rem;text-decoration:none;transition:background .2s}
         .plan-demo-link:hover{background:rgba(245,158,11,.28);color:#fde68a}
         .plan-demo-link i{font-size:.6rem}
+        .plan-grid-3{grid-template-columns:repeat(3,1fr);max-width:1100px}
+        .plan.free{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.45)}
+        .plan.free .price b{color:#34d399}
+        .plan .em-breve{display:inline-block;background:rgba(148,163,184,.18);color:#cbd5e1;font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;margin-left:.35rem;text-transform:uppercase;letter-spacing:.05em}
+        .plan .storage-pill{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:700;color:#93c5fd;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.35);border-radius:999px;padding:.3rem .8rem;margin-top:.6rem}
+
+        /* simulador de preço */
+        .sim{max-width:860px;margin:2.8rem auto 0;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:2.2rem;text-align:left;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+        .sim-head{display:flex;align-items:center;gap:.7rem;font-weight:800;font-size:1.05rem;margin-bottom:1.6rem}
+        .sim-head i{color:var(--accent)}
+        .sim-controls{display:grid;grid-template-columns:1fr auto;gap:1.4rem;align-items:center}
+        .sim-range{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:999px;background:linear-gradient(90deg,var(--accent) var(--fill,15%),rgba(255,255,255,.15) var(--fill,15%));outline:none;cursor:pointer}
+        .sim-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:6px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:grab}
+        .sim-range::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:#fff;border:6px solid var(--accent);box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:grab}
+        .sim-range::-moz-range-track{height:8px;border-radius:999px;background:transparent}
+        .sim-num{display:flex;align-items:center;gap:.5rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:.55rem .9rem}
+        .sim-num input{width:70px;background:none;border:0;color:#fff;font-size:1.25rem;font-weight:800;text-align:right;font-family:inherit;outline:none}
+        .sim-num input::-webkit-outer-spin-button,.sim-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+        .sim-num input[type=number]{-moz-appearance:textfield}
+        .sim-num span{font-size:.82rem;color:#94a3b8}
+        .sim-scale{display:flex;justify-content:space-between;font-size:.68rem;color:#64748b;margin-top:.45rem}
+        .sim-result{display:grid;grid-template-columns:1.25fr 1fr 1fr .9fr;gap:1rem;margin-top:1.7rem}
+        .sim-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:1.1rem 1.2rem}
+        .sim-box.main{background:linear-gradient(150deg,rgba(245,158,11,.2),rgba(245,158,11,.07));border-color:rgba(245,158,11,.5)}
+        .sim-box.free-win{background:linear-gradient(150deg,rgba(16,185,129,.22),rgba(16,185,129,.07));border-color:rgba(16,185,129,.55)}
+        .sim-box .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:700;margin-bottom:.3rem}
+        .sim-box .val{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+        .sim-box .val small{font-size:.85rem;font-weight:600;color:#cbd5e1}
+        .sim-box .obs{font-size:.74rem;color:#a8b6d4;margin-top:.3rem}
+        .sim-incl{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:1.5rem;font-size:.8rem;color:#cbd5e1}
+        .sim-incl span{display:inline-flex;align-items:center;gap:.45rem}
+        .sim-incl i{color:#34d399;font-size:.7rem}
+        .sim-msg{margin-top:1rem;font-size:.82rem;color:#fbbf24;display:none}
+        .sim-msg.on{display:block}
+        .addons{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.6rem;max-width:1100px;margin-left:auto;margin-right:auto}
+        .addon{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:1.3rem;text-align:left}
+        .addon .ico{width:38px;height:38px;border-radius:10px;background:rgba(245,158,11,.14);color:var(--accent);display:flex;align-items:center;justify-content:center;font-size:.9rem;margin-bottom:.8rem}
+        .addon h4{font-size:.95rem;font-weight:700;margin-bottom:.2rem}
+        .addon .aprice{font-size:1.15rem;font-weight:800;color:#fff;margin:.25rem 0 .35rem}
+        .addon .aprice small{font-size:.75rem;color:#94a3b8;font-weight:600}
+        .addon p{font-size:.8rem;color:#a8b6d4}
+        .addon .em-breve{display:inline-block;background:rgba(148,163,184,.18);color:#cbd5e1;font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
 
         /* FAQ */
         .faq details{border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:.8rem;overflow:hidden;transition:border-color .2s}
@@ -241,12 +283,16 @@
             .pain-grid,.mod-grid,.plan-grid{grid-template-columns:repeat(2,1fr)}
             .stats-grid{grid-template-columns:repeat(2,1fr)}
             .foot-grid{grid-template-columns:1fr 1fr}
+            .addons{grid-template-columns:1fr 1fr}
+            .sim-result{grid-template-columns:1fr 1fr}
         }
         @media(max-width:720px){
             .nav-links{display:none}
             .nav-toggle{display:block}
             .nav-links.open{display:flex;position:absolute;top:68px;left:0;right:0;background:var(--navy-2);flex-direction:column;padding:1.2rem;gap:1rem;border-bottom:1px solid rgba(255,255,255,.1)}
-            .pain-grid,.mod-grid,.plan-grid,.stats-grid,.foot-grid{grid-template-columns:1fr}
+            .pain-grid,.mod-grid,.plan-grid,.stats-grid,.foot-grid,.addons,.sim-result,.sim-controls{grid-template-columns:1fr}
+            .sim{padding:1.5rem}
+            .sim-box .val{font-size:1.45rem}
             section{padding:3.5rem 0}
             .hero{padding-top:3.5rem}
         }
@@ -280,7 +326,6 @@
 <section class="hero">
     <div class="wrap hero-grid">
         <div>
-            <span class="eyebrow" style="background:rgba(245,158,11,.15);color:#fbbf24"><i class="fas fa-graduation-cap"></i> Plataforma SaaS para escolas</span>
             <h1>Gestão completa da sua escola em <span class="hl">um só lugar</span></h1>
             <p class="sub">O Declass reúne matrículas, diário de classe, avaliações, boletim, financeiro, biblioteca, transporte e portal da família, do primeiro contato à emissão de certificados.</p>
             <div class="hero-ctas">
@@ -288,9 +333,10 @@
                 <a href="#modulos" class="btn btn-ghost-light btn-lg">Ver módulos</a>
             </div>
             <div class="trust">
-                <span><i class="fas fa-check-circle"></i> Sem taxa de implantação</span>
+                <span><i class="fas fa-check-circle"></i> Grátis até 30 alunos</span>
+                <span><i class="fas fa-check-circle"></i> Migração e treinamento inclusos</span>
+                <span><i class="fas fa-check-circle"></i> Sem fidelidade</span>
                 <span><i class="fas fa-check-circle"></i> Suporte incluso</span>
-                <span><i class="fas fa-check-circle"></i> Dados na nuvem</span>
             </div>
         </div>
 
@@ -510,67 +556,135 @@
 
 <section class="plans" id="planos">
     <div class="wrap center">
-        <span class="eyebrow" style="background:rgba(245,158,11,.15);color:#fbbf24"><i class="fas fa-tag"></i> Planos</span>
-        <h2>Escolha pelo que sua escola precisa</h2>
-        <p class="lead">Preço por unidade, conforme o número de alunos. Todos os planos incluem suporte e atualizações, sem taxa de implantação.</p>
-        <div class="plan-grid">
-            <div class="plan">
-                <h3>Essencial</h3>
-                <div class="price"><b>R$ 129</b> <span>/mês por unidade, a partir de</span></div>
-                <div class="plan-tabela">
-                    <div class="pt-row"><span>Alunos</span><span>Preço/mês</span></div>
-                    <div class="pt-row"><span>Até 100</span><b>R$ 129</b></div>
-                    <div class="pt-row"><span>101 a 200</span><b>R$ 179</b></div>
-                    <div class="pt-row"><span>201 a 300</span><b>R$ 229</b></div>
-                    <div class="pt-row"><span>301 a 500</span><b>R$ 329</b></div>
-                    <div class="pt-row"><span>501 a 1.000</span><b>R$ 479</b></div>
-                    <div class="pt-row"><span>Acima de 1.000</span><span class="consulta">Sob consulta</span></div>
+        <span class="eyebrow" style="background:rgba(245,158,11,.15);color:#fbbf24"><i class="fas fa-tag"></i> Planos e preços</span>
+        <h2>Preço público, <span class="hl">sem letra miúda</span></h2>
+        <p class="lead">Você paga por aluno ativo, com tudo incluso. Implantação simples e transparente, sem fidelidade, sem surpresa na hora de cancelar.</p>
+
+        {{-- ===== SIMULADOR ===== --}}
+        <div class="sim" id="simulador">
+            <div class="sim-head"><i class="fas fa-calculator"></i> Quanto custa para a sua escola? Arraste e veja na hora.</div>
+            <div class="sim-controls">
+                <div>
+                    <input type="range" class="sim-range" id="simRange" min="10" max="1200" step="10" value="200" aria-label="Quantidade de alunos">
+                    <div class="sim-scale"><span>10</span><span>300</span><span>600</span><span>900</span><span>1.200</span></div>
                 </div>
+                <div class="sim-num">
+                    <input type="number" id="simInput" min="0" max="9999" value="200" aria-label="Alunos">
+                    <span>alunos<br>ativos</span>
+                </div>
+            </div>
+            <div class="sim-result">
+                <div class="sim-box main" id="simBoxMes">
+                    <div class="lbl">1º pagamento</div>
+                    <div class="val" id="simPrimeiro">R$ 900</div>
+                    <div class="obs" id="simPrimeiroObs">implantação + 1º mês já inclusos</div>
+                </div>
+                <div class="sim-box">
+                    <div class="lbl">Demais meses</div>
+                    <div class="val" id="simMes">R$ 300<small>/mês</small></div>
+                    <div class="obs" id="simMesObs">R$ 1,50 por aluno</div>
+                </div>
+                <div class="sim-box">
+                    <div class="lbl">No plano anual</div>
+                    <div class="val" id="simAno">R$ 3.000<small>/ano</small></div>
+                    <div class="obs">12 meses pelo preço de 10</div>
+                </div>
+                <div class="sim-box">
+                    <div class="lbl">Armazenamento incluso</div>
+                    <div class="val" id="simGb">10 GB</div>
+                    <div class="obs">documentos e fotos</div>
+                </div>
+            </div>
+            <div class="sim-msg" id="simMsgFree"><i class="fas fa-gift"></i> Escolas de até 30 alunos <strong>usam de graça, para sempre</strong> — sem cartão, sem pegadinha.</div>
+            <div class="sim-msg" id="simMsgMin"><i class="fas fa-info-circle"></i> Abaixo de 66 alunos vale o mínimo de R$ 99/mês.</div>
+            <div class="sim-msg" id="simMsgRede"><i class="fas fa-building"></i> Escola grande ou rede com mais de uma unidade? Fale com a gente — temos condição por volume.</div>
+            <div class="sim-incl">
+                <span><i class="fas fa-check"></i> Usuários ilimitados (alunos, famílias, professores e equipe)</span>
+                <span><i class="fas fa-check"></i> Todos os 18+ módulos inclusos</span>
+                <span><i class="fas fa-check"></i> Implantação com migração dos dados e treinamento da equipe inclusos</span>
+                <span><i class="fas fa-check"></i> Sem fidelidade — cancele quando quiser</span>
+            </div>
+        </div>
+
+        {{-- ===== CARDS DE PLANO ===== --}}
+        <div class="plan-grid plan-grid-3">
+            <div class="plan free">
+                <h3>Grátis</h3>
+                <div class="price"><b>R$ 0</b> <span>para sempre</span></div>
+                <div class="storage-pill"><i class="fas fa-database"></i> 1 GB de armazenamento</div>
                 <ul>
-                    <li><i class="fas fa-check"></i> Matrículas, rematrícula e fila de análise</li>
-                    <li><i class="fas fa-check"></i> Alunos, responsáveis e ficha completa</li>
-                    <li><i class="fas fa-check"></i> Diário de classe, avaliações e boletim</li>
-                    <li><i class="fas fa-check"></i> Frequência, atestados e ocorrências</li>
-                    <li><i class="fas fa-check"></i> Mensalidades e planos de pagamento</li>
+                    <li><i class="fas fa-check"></i> Para escolas de <strong>até 30 alunos</strong></li>
+                    <li><i class="fas fa-check"></i> Sistema completo: secretaria, diário, notas e boletim</li>
                     <li><i class="fas fa-check"></i> Portal da família 24 horas</li>
-                    <li><i class="fas fa-check"></i> Avisos, agenda e comunicação</li>
-                    <li><i class="fas fa-check"></i> Documentos e declarações em PDF</li>
+                    <li><i class="fas fa-check"></i> Usuários ilimitados</li>
+                    <li><i class="fas fa-check"></i> Você mesmo configura, com guias passo a passo</li>
+                    <li><i class="fas fa-check"></i> Suporte pela central de ajuda</li>
+                    <li><i class="fas fa-check"></i> Sem cartão de crédito</li>
                 </ul>
-                <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-outline">Começar agora</a>
+                <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-outline">Criar conta grátis</a>
             </div>
             <div class="plan hot">
                 <span class="tag">Mais escolhido</span>
-                <h3>Completo</h3>
-                <div class="price"><b>R$ 199</b> <span>/mês por unidade, a partir de</span></div>
-                <div class="plan-tabela">
-                    <div class="pt-row"><span>Alunos</span><span>Preço/mês</span></div>
-                    <div class="pt-row"><span>Até 100</span><b>R$ 199</b></div>
-                    <div class="pt-row"><span>101 a 200</span><b>R$ 279</b></div>
-                    <div class="pt-row"><span>201 a 300</span><b>R$ 349</b></div>
-                    <div class="pt-row"><span>301 a 500</span><b>R$ 499</b></div>
-                    <div class="pt-row"><span>501 a 1.000</span><b>R$ 749</b></div>
-                    <div class="pt-row"><span>Acima de 1.000</span><span class="consulta">Sob consulta</span></div>
-                </div>
+                <h3>Escola</h3>
+                <div class="price"><b>R$ 1,50</b> <span>por aluno/mês · mínimo R$ 99</span></div>
+                <div class="storage-pill"><i class="fas fa-database"></i> 10 GB de armazenamento</div>
                 <ul>
-                    <li><i class="fas fa-check"></i> Tudo do Essencial</li>
-                    <li><i class="fas fa-check"></i> <strong>Site de apresentação da escola</strong> (página pública com sua identidade)
+                    <li><i class="fas fa-check"></i> <strong>Tudo do plano Grátis</strong>, sem limite de alunos</li>
+                    <li><i class="fas fa-check"></i> Financeiro completo: mensalidades, cobrança integrada, fluxo de caixa e DRE</li>
+                    <li><i class="fas fa-check"></i> Biblioteca, transporte, alimentação, estoque, saúde e inclusão</li>
+                    <li><i class="fas fa-check"></i> <strong>Site de apresentação da escola</strong> com sua identidade
                         <a href="https://vilanova.ericksondev.online/" target="_blank" rel="noopener" class="plan-demo-link">ver exemplo ao vivo <i class="fas fa-external-link-alt"></i></a>
                     </li>
-                    <li><i class="fas fa-check"></i> Financeiro completo (DRE, fluxo de caixa, contas a pagar)</li>
-                    <li><i class="fas fa-check"></i> Biblioteca, transporte, alimentação e estoque</li>
-                    <li><i class="fas fa-check"></i> Saúde, inclusão, PEI/PDI e planos de atendimento</li>
-                    <li><i class="fas fa-check"></i> Pesquisas de satisfação e relatórios gerenciais</li>
-                    <li><i class="fas fa-check"></i> Tarefas online, fórum e solicitações das famílias</li>
+                    <li><i class="fas fa-check"></i> Tarefas online com correção automática, fórum e pesquisas</li>
+                    <li><i class="fas fa-check"></i> Suporte humano prioritário</li>
+                    <li><i class="fas fa-check"></i> Implantação única de 2 mensalidades — com migração dos dados e treinamento da equipe inclusos</li>
                 </ul>
                 <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-amber">Começar agora</a>
             </div>
+            <div class="plan">
+                <h3>Rede</h3>
+                <div class="price"><b>Sob consulta</b> <span>proposta por volume</span></div>
+                <div class="storage-pill"><i class="fas fa-database"></i> 10 GB por unidade</div>
+                <ul>
+                    <li><i class="fas fa-check"></i> Para grupos com <strong>2 ou mais unidades</strong></li>
+                    <li><i class="fas fa-check"></i> Tudo do plano Escola em cada unidade</li>
+                    <li><i class="fas fa-check"></i> Painel consolidado da rede</li>
+                    <li><i class="fas fa-check"></i> Permissões centralizadas na mantenedora</li>
+                    <li><i class="fas fa-check"></i> Condição especial por volume de alunos</li>
+                    <li><i class="fas fa-check"></i> Implantação assistida dedicada</li>
+                </ul>
+                <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-outline">Falar com a gente</a>
+            </div>
         </div>
+
+        {{-- ===== ADD-ONS ===== --}}
+        <div class="addons">
+            <div class="addon">
+                <div class="ico"><i class="fas fa-database"></i></div>
+                <h4>Armazenamento extra</h4>
+                <div class="aprice">R$ 9,90<small>/mês por +10 GB</small></div>
+                <p>Fotos comprimidas automaticamente no upload — 10 GB duram anos de operação.</p>
+            </div>
+            <div class="addon">
+                <div class="ico"><i class="fab fa-whatsapp"></i></div>
+                <h4>WhatsApp automático <span class="em-breve">em breve</span></h4>
+                <div class="aprice">R$ 67<small>/mês</small></div>
+                <p>Régua de cobrança e avisos enviados direto no WhatsApp da família.</p>
+            </div>
+            <div class="addon">
+                <div class="ico"><i class="fas fa-file-signature"></i></div>
+                <h4>Assinatura eletrônica <span class="em-breve">em breve</span></h4>
+                <div class="aprice">R$ 39<small>/mês</small></div>
+                <p>Contratos de matrícula assinados digitalmente, com validade jurídica.</p>
+            </div>
+        </div>
+
         <div class="plan-extra">
             <span><i class="fas fa-globe"></i> <strong>Subdomínio próprio incluído</strong> — sua escola acessa em <em>suaescola.declass.com.br</em></span>
             <span><i class="fas fa-link"></i> Tem domínio próprio? Use o seu — apontamos <em>portal.suaescola.com.br</em> para o sistema</span>
-            <span><i class="fas fa-headset"></i> Suporte e atualizações em todos os planos, sem taxa de implantação</span>
+            <span><i class="fas fa-shield-alt"></i> Sem fidelidade e sem multa — seus dados são exportáveis a qualquer momento</span>
         </div>
-        <p class="plan-note">Cobrança por unidade e faixa de alunos. Acima de 1.000 alunos, fale com a gente para uma proposta personalizada.</p>
+        <p class="plan-note">Cobrança mensal por aluno ativo, calculada automaticamente pelo número de matrículas. O primeiro pagamento é de 3 mensalidades e já inclui o 1º mês — as 2 mensalidades restantes cobrem a implantação, com migração dos dados e treinamento da equipe. No plano anual, 12 meses pelo preço de 10, com a implantação somada ao primeiro pagamento.</p>
     </div>
 </section>
 
@@ -595,7 +709,23 @@
         </details>
         <details>
             <summary>Como funciona a cobrança?</summary>
-            <div class="ans">A cobrança é por unidade e faixa de alunos: o Essencial começa em R$ 129/mês e o Completo em R$ 199/mês (veja a tabela na seção de planos). Não há taxa de implantação e todos os planos incluem suporte e atualizações.</div>
+            <div class="ans">Simples: R$ 1,50 por aluno ativo por mês (mínimo de R$ 99), calculada automaticamente pelo número de matrículas — a escola não precisa declarar nada. Escolas de até 30 alunos usam de graça, para sempre. No plano anual, você paga 10 meses e usa 12. Use o simulador na seção de planos para ver o valor exato da sua escola.</div>
+        </details>
+        <details>
+            <summary>Como funciona a implantação?</summary>
+            <div class="ans">O primeiro pagamento é de 3 mensalidades e já inclui o 1º mês de uso — as outras 2 mensalidades cobrem a implantação completa: migração dos seus dados (alunos, responsáveis, turmas e financeiro), configuração da escola e treinamento da equipe por perfil. Do 2º mês em diante, você paga apenas a mensalidade normal. No plano grátis não há implantação: você mesmo configura com nossos guias passo a passo.</div>
+        </details>
+        <details>
+            <summary>Tem fidelidade ou multa de cancelamento?</summary>
+            <div class="ans">Não. Não existe fidelidade nem multa: se não fizer sentido para a sua escola, você cancela quando quiser e exporta todos os seus dados.</div>
+        </details>
+        <details>
+            <summary>Professores, alunos e responsáveis pagam a mais?</summary>
+            <div class="ans">Não. O preço é por aluno ativo e todos os acessos são ilimitados: alunos, responsáveis, professores e equipe entram sem custo adicional. Adicionar um professor novo nunca muda a sua conta.</div>
+        </details>
+        <details>
+            <summary>O que é o armazenamento incluso?</summary>
+            <div class="ans">É o espaço para documentos, fotos de tarefas, atestados e materiais: 1 GB no plano Grátis e 10 GB no plano Escola. As fotos são comprimidas automaticamente no upload, então 10 GB costumam durar anos. Se precisar de mais, cada pacote de +10 GB custa R$ 9,90/mês.</div>
         </details>
         <details>
             <summary>Posso começar a usar agora?</summary>
@@ -608,7 +738,7 @@
 <section class="final">
     <div class="wrap">
         <h2>Pronto para transformar a gestão da sua escola?</h2>
-        <p>Implantação rápida. Sem taxa de setup. Suporte incluso desde o primeiro dia.</p>
+        <p>Implantação com migração e treinamento inclusos. Suporte desde o primeiro dia. Sem fidelidade.</p>
         <div class="hero-ctas">
             <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-amber btn-lg">Começar agora <i class="fas fa-arrow-right"></i></a>
             <a href="{{ route('login') }}" class="btn btn-ghost-light btn-lg">Já tenho acesso</a>
@@ -686,6 +816,89 @@
     car.addEventListener('mouseenter', function () { clearInterval(timer); });
     car.addEventListener('mouseleave', reset);
     reset();
+})();
+</script>
+<script>
+(function () {
+    var range = document.getElementById('simRange');
+    var input = document.getElementById('simInput');
+    if (!range || !input) return;
+
+    var POR_ALUNO = 1.50;
+    var MINIMO = 99;
+    var GRATIS_ATE = 30;
+
+    var elMes = document.getElementById('simMes');
+    var elMesObs = document.getElementById('simMesObs');
+    var elPrimeiro = document.getElementById('simPrimeiro');
+    var elPrimeiroObs = document.getElementById('simPrimeiroObs');
+    var elAno = document.getElementById('simAno');
+    var elGb = document.getElementById('simGb');
+    var boxMes = document.getElementById('simBoxMes');
+    var msgFree = document.getElementById('simMsgFree');
+    var msgMin = document.getElementById('simMsgMin');
+    var msgRede = document.getElementById('simMsgRede');
+
+    function brl(v) {
+        return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+    function brl2(v) {
+        return 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function calcular(alunos) {
+        alunos = Math.max(0, Math.min(9999, parseInt(alunos, 10) || 0));
+
+        var gratis = alunos <= GRATIS_ATE;
+        var mes = gratis ? 0 : Math.max(MINIMO, alunos * POR_ALUNO);
+        var ano = mes * 10;
+        var primeiro = mes * 3; // implantacao (2x) + primeiro mes (1x)
+
+        // primeiro pagamento
+        elPrimeiro.textContent = brl(primeiro);
+        elPrimeiroObs.textContent = gratis
+            ? 'sem implantação — você mesmo configura'
+            : 'implantação + 1º mês já inclusos';
+
+        // mensal
+        if (gratis) {
+            elMes.innerHTML = 'R$ 0<small>/mês</small>';
+            elMesObs.textContent = 'grátis até ' + GRATIS_ATE + ' alunos';
+        } else {
+            elMes.innerHTML = brl(mes) + '<small>/mês</small>';
+            var efetivo = mes / Math.max(alunos, 1);
+            elMesObs.textContent = mes === MINIMO ? 'mínimo do plano Escola' : brl2(efetivo) + ' por aluno';
+        }
+        boxMes.classList.toggle('free-win', gratis);
+
+        // anual
+        elAno.innerHTML = gratis ? 'R$ 0<small>/ano</small>' : brl(ano) + '<small>/ano</small>';
+
+        // storage
+        elGb.textContent = gratis ? '1 GB' : '10 GB';
+
+        // mensagens
+        msgFree.classList.toggle('on', gratis);
+        msgMin.classList.toggle('on', !gratis && mes === MINIMO);
+        msgRede.classList.toggle('on', alunos >= 800);
+
+        // preenchimento do slider
+        var pct = ((range.value - range.min) / (range.max - range.min)) * 100;
+        range.style.setProperty('--fill', pct + '%');
+    }
+
+    range.addEventListener('input', function () {
+        input.value = range.value;
+        calcular(range.value);
+    });
+    input.addEventListener('input', function () {
+        var v = Math.max(range.min, Math.min(range.max, parseInt(input.value, 10) || 0));
+        range.value = v;
+        range.style.setProperty('--fill', ((v - range.min) / (range.max - range.min)) * 100 + '%');
+        calcular(input.value);
+    });
+
+    calcular(range.value);
 })();
 </script>
 <div class="lightbox" id="imgLb">
