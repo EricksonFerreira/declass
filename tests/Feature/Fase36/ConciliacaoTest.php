@@ -131,3 +131,68 @@ test('ignorar lancamento remove sugestao e encerra', function () {
 
     expect($debito->fresh()->status)->toBe('ignorado');
 });
+
+test('index de conciliacao filtra por descricao, status e tipo', function () {
+    $empresa = tenant();
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    $importacao = \App\Models\ConciliacaoImportacao::create([
+        'empresa_id' => $empresa->id, 'arquivo_nome' => 'extrato-teste.ofx', 'formato' => 'ofx', 'total_lancamentos' => 2,
+    ]);
+
+    ConciliacaoLancamento::create([
+        'empresa_id' => $empresa->id, 'importacao_id' => $importacao->id, 'data' => '2026-03-05',
+        'descricao' => 'PIX RECEBIDO MARIA', 'valor' => 800, 'tipo' => 'credito', 'status' => 'pendente', 'hash_lancamento' => 'f1',
+    ]);
+    ConciliacaoLancamento::create([
+        'empresa_id' => $empresa->id, 'importacao_id' => $importacao->id, 'data' => '2026-03-06',
+        'descricao' => 'TARIFA BANCARIA', 'valor' => 25, 'tipo' => 'debito', 'status' => 'pendente', 'hash_lancamento' => 'f2',
+    ]);
+
+    // sem filtro: ambos aparecem
+    $this->actingAs($user)->get(route('conciliacao.index'))
+        ->assertOk()
+        ->assertSee('PIX RECEBIDO MARIA')
+        ->assertSee('TARIFA BANCARIA');
+
+    // descricao parcial: so o pix aparece
+    $this->actingAs($user)->get(route('conciliacao.filtro', ['descricao_like' => 'MARIA']));
+    $this->actingAs($user)->get(route('conciliacao.index'))
+        ->assertOk()
+        ->assertSee('PIX RECEBIDO MARIA')
+        ->assertDontSee('TARIFA BANCARIA');
+
+    // tipo debito: so a tarifa aparece
+    $this->actingAs($user)->get(route('conciliacao.removerFiltro'));
+    $this->actingAs($user)->get(route('conciliacao.filtro', ['tipo_where' => 'debito']));
+    $this->actingAs($user)->get(route('conciliacao.index'))
+        ->assertOk()
+        ->assertDontSee('PIX RECEBIDO MARIA')
+        ->assertSee('TARIFA BANCARIA');
+
+    // status conciliado: nenhum dos dois pendentes aparece
+    $this->actingAs($user)->get(route('conciliacao.removerFiltro'));
+    $this->actingAs($user)->get(route('conciliacao.filtro', ['status_where' => 'conciliado']));
+    $this->actingAs($user)->get(route('conciliacao.index'))
+        ->assertOk()
+        ->assertDontSee('PIX RECEBIDO MARIA')
+        ->assertDontSee('TARIFA BANCARIA');
+
+    // data exata do pix: so ele aparece
+    $this->actingAs($user)->get(route('conciliacao.removerFiltro'));
+    $this->actingAs($user)->get(route('conciliacao.filtro', ['data_where' => '2026-03-05']));
+    $this->actingAs($user)->get(route('conciliacao.index'))
+        ->assertOk()
+        ->assertSee('PIX RECEBIDO MARIA')
+        ->assertDontSee('TARIFA BANCARIA');
+});
+
+test('botao de importacao abre modal com formulario e ultimas importacoes', function () {
+    $empresa = tenant();
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    $this->actingAs($user)->get(route('conciliacao.index'))
+        ->assertOk()
+        ->assertSee('modalImportarExtrato')
+        ->assertSee('Importar extrato');
+});
