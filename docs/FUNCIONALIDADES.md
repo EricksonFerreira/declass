@@ -218,6 +218,18 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ---
 
+## Item 14 — Conciliação bancária (import OFX/CSV + matching)
+
+**O que é:** importação do extrato do Internet Banking em OFX ou CSV simples (`data;descrição;valor`, valor negativo = débito). Lançamentos são deduplicados por hash — reimportar o mesmo extrato nunca duplica. Créditos são casados automaticamente com contas a receber previstas por valor exato e vencimento a até 5 dias; confirmar o casamento baixa a conta como recebida na data do extrato (forma "transferência"). Lançamentos sem casamento (tarifas, débitos) podem ser ignorados. Lançamento já conciliado não é sugerido de novo para outra conta.
+
+**Configuração:** menu Financeiro → Conciliação Bancária — sem configuração adicional.
+
+**Como testar:** importar OFX grava créditos e débitos; reimportar não duplica; crédito de valor exato sugere a conta certa; conciliar baixa a conta como recebida na data do lançamento; CSV com vírgula decimal brasileira é interpretado; ignorar encerra o lançamento.
+
+**Arquivos:** `app/Services/ConciliacaoService.php`, `app/Models/Conciliacao{Importacao,Lancamento}.php`, `app/Http/Controllers/ConciliacaoController.php`, `resources/views/conciliacao/`, migrations `2026_12_27_000009`/`000010`, `tests/Feature/Fase36/ConciliacaoTest.php`.
+
+---
+
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
 | Item | Descrição pendente |
@@ -226,7 +238,6 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 | 9 | Export Educacenso/INEP (layout oficial de registros) |
 | 10 | Checkout de pagamento no fluxo de matrícula online (taxa/1ª mensalidade na hora) |
 | 12 | EAD/AVA com trilhas de curso, vídeo e progresso |
-| 14 | Conciliação bancária multi-banco (import OFX/CSV + matching com contas a receber) |
 | B11 | Importação de dados em massa (CSV/Excel: alunos, responsáveis) |
 | B14 | Avaliação por competências/habilidades (BNCC) e relatório descritivo individual |
 | B16 | Plano de contas multinível + controle de caixa |
@@ -236,6 +247,6 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 ## Operação e deploy
 
 - Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
-- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000008` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000010` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
 - Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).
