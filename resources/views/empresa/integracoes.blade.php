@@ -144,6 +144,33 @@
                             <label class="form-check-label" for="iaAtiva">Ativar recursos de IA (parecer descritivo do aluno no boletim)</label>
                         </div>
                         <hr>
+                        <h6 class="font-weight-bold"><i class="fab fa-whatsapp mr-1"></i> WhatsApp — envio de cobranças</h6>
+                        <div class="row">
+                            <div class="col-md-4 form-group">
+                                <label>Modo de envio</label>
+                                <select name="whatsapp_provedor" class="form-control">
+                                    <option value="manual" {{ ($empresa->whatsapp_provedor ?? 'manual') === 'manual' ? 'selected' : '' }}>Assistido — fila com links wa.me</option>
+                                    <option value="evolution" {{ ($empresa->whatsapp_provedor ?? '') === 'evolution' ? 'selected' : '' }}>Automático — Evolution API</option>
+                                </select>
+                                <small class="text-muted">No automático, as mensagens saem sozinhas a cada 15 minutos.</small>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>URL da Evolution API</label>
+                                <input type="url" name="evolution_api_url" class="form-control" maxlength="200" placeholder="https://evo.seudominio.com"
+                                       value="{{ old('evolution_api_url', $empresa->evolution_api_url) }}">
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Instância</label>
+                                <input type="text" name="evolution_instancia" class="form-control" maxlength="100"
+                                       value="{{ old('evolution_instancia', $empresa->evolution_instancia) }}">
+                            </div>
+                            <div class="col-md-2 form-group">
+                                <label>Chave da API</label>
+                                <input type="password" name="evolution_api_key" class="form-control" maxlength="200" placeholder="{{ $empresa->evolution_api_key ? '••••••••' : '' }}">
+                                <small class="text-muted">Vazio mantém.</small>
+                            </div>
+                        </div>
+                        <hr>
                         <h6 class="font-weight-bold"><i class="fas fa-shopping-cart mr-1"></i> Checkout da matrícula — taxa paga na hora</h6>
                         <div class="row">
                             <div class="col-md-4 form-group">

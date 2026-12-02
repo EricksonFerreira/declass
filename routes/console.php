@@ -19,3 +19,6 @@ Schedule::command('storage:recalcular-cotas')->dailyAt('03:10');
 
 // Retencao: remove entregas de anos letivos encerrados ha mais de 2 anos.
 Schedule::command('storage:aplicar-retencao')->weeklyOn(0, '03:40');
+
+// Envio automatico de WhatsApp pendentes (empresas com Evolution API).
+Schedule::command('whatsapp:enviar-pendentes')->everyFifteenMinutes();

@@ -66,6 +66,16 @@ class Empresa extends Model
         'ia_ativa',
         'taxa_matricula_valor',
         'rematricula_ano_letivo_id',
+        'nfse_provedor',
+        'nfse_api_url',
+        'nfse_api_token',
+        'nfse_inscricao_municipal',
+        'nfse_codigo_servico',
+        'nfse_emitir_automatico',
+        'whatsapp_provedor',
+        'evolution_api_url',
+        'evolution_api_key',
+        'evolution_instancia',
     ];
 
     protected $hidden = ['gateway_api_key'];

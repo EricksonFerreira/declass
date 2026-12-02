@@ -41,6 +41,10 @@ class EmpresaIntegracaoController extends Controller
             'ia_modelo' => 'nullable|string|max:100',
             'ia_ativa' => 'nullable|boolean',
             'taxa_matricula_valor' => 'nullable|numeric|min:0|max:99999',
+            'whatsapp_provedor' => 'nullable|in:manual,evolution',
+            'evolution_api_url' => 'nullable|url|max:200',
+            'evolution_api_key' => 'nullable|string|max:200',
+            'evolution_instancia' => 'nullable|string|max:100',
         ], [
             'cobranca_multa_percentual.max' => 'A multa não pode passar de 2% (limite legal).',
             'cobranca_juros_mes_percentual.max' => 'Os juros não podem passar de 1% ao mês (limite legal).',
@@ -56,21 +60,27 @@ class EmpresaIntegracaoController extends Controller
             'nfse_api_token' => ($dados['nfse_api_token'] ?? null) !== null
                 ? $dados['nfse_api_token']
                 : $empresa->nfse_api_token,
-            'gateway_pagamento' => $dados['gateway_pagamento'],
-            'gateway_ambiente' => $dados['gateway_ambiente'],
-            'gateway_api_key' => $dados['gateway_api_key'] !== null
+            'gateway_pagamento' => $dados['gateway_pagamento'] ?? null,
+            'gateway_ambiente' => $dados['gateway_ambiente'] ?? 'sandbox',
+            'gateway_api_key' => ($dados['gateway_api_key'] ?? null) !== null
                 ? $dados['gateway_api_key']
                 : $empresa->gateway_api_key,
             'gateway_webhook_token' => ($dados['regerar_webhook'] ?? false) || ! $empresa->gateway_webhook_token
                 ? Str::random(48)
                 : $empresa->gateway_webhook_token,
-            'cobranca_multa_percentual' => $dados['cobranca_multa_percentual'] !== null ? (float) $dados['cobranca_multa_percentual'] : null,
-            'cobranca_juros_mes_percentual' => $dados['cobranca_juros_mes_percentual'] !== null ? (float) $dados['cobranca_juros_mes_percentual'] : null,
+            'cobranca_multa_percentual' => ($dados['cobranca_multa_percentual'] ?? null) !== null ? (float) $dados['cobranca_multa_percentual'] : null,
+            'cobranca_juros_mes_percentual' => ($dados['cobranca_juros_mes_percentual'] ?? null) !== null ? (float) $dados['cobranca_juros_mes_percentual'] : null,
             'bloqueio_inadimplencia' => array_values(array_intersect(
                 (array) $request->input('bloqueio_inadimplencia', []),
                 array_keys(\App\Services\BloqueioInadimplenciaService::SERVICOS)
             )),
             'bloqueio_tolerancia_dias' => max(0, min(90, (int) $request->input('bloqueio_tolerancia_dias', 0))),
+            'whatsapp_provedor' => $dados['whatsapp_provedor'] ?? 'manual',
+            'evolution_api_url' => $dados['evolution_api_url'] ?? null,
+            'evolution_instancia' => $dados['evolution_instancia'] ?? null,
+            'evolution_api_key' => ($dados['evolution_api_key'] ?? null) !== null
+                ? $dados['evolution_api_key']
+                : $empresa->evolution_api_key,
             'ia_endpoint' => $dados['ia_endpoint'] ?? null,
             'ia_modelo' => $dados['ia_modelo'] ?? null,
             'ia_ativa' => $request->boolean('ia_ativa'),

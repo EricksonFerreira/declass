@@ -22,6 +22,7 @@ class WhatsappMensagem extends Model
         'telefone',
         'mensagem',
         'status',
+        'tentativas',
         'enviado_em',
         'enviado_por',
     ];
@@ -34,6 +35,7 @@ class WhatsappMensagem extends Model
         'pendente' => 'Pendente',
         'enviada' => 'Enviada',
         'cancelada' => 'Cancelada',
+        'erro' => 'Erro no envio',
     ];
 
     public function mensalidade()
