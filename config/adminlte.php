@@ -962,6 +962,12 @@ return [
                     'icon' => 'fas fa-money-check',
                 ],
                 [
+                    'text' => 'Conciliação Bancária',
+                    'route' => 'conciliacao.index',
+                    'can' => 'conciliacao.index',
+                    'icon' => 'fas fa-exchange-alt',
+                ],
+                [
                     'text' => 'Análises',
                     'icon' => 'fas fa-chart-pie',
                     'submenu' => [
