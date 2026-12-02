@@ -57,11 +57,34 @@ class EmprestimoLivroService extends AbstractBaseService
             throw ValidationException::withMessages(['livro_id' => 'Este aluno já possui este livro emprestado.']);
         }
 
-        if (! $livro->temDisponiveis()) {
-            throw ValidationException::withMessages(['livro_id' => 'Todos os exemplares estão emprestados.']);
+        // O emprestimo e de uma copia fisica: usa o exemplar
+        // informado ou pega o primeiro disponivel do titulo.
+        $exemplarId = (int) ($data['exemplar_id'] ?? 0);
+        if ($exemplarId) {
+            $exemplar = \App\Models\LivroExemplar::query()
+                ->whereKey($exemplarId)->where('livro_id', $livroId)->first();
+            if (! $exemplar) {
+                throw ValidationException::withMessages(['exemplar_id' => 'Exemplar não pertence a este livro.']);
+            }
+            if (! $exemplar->estaDisponivel()) {
+                throw ValidationException::withMessages(['exemplar_id' => 'Este exemplar não está disponível ('.$exemplar->situacao_label.').']);
+            }
+        } else {
+            $exemplar = $livro->exemplaresDisponiveis()->orderBy('id')->first();
         }
 
-        return parent::create($data);
+        if (! $exemplar) {
+            throw ValidationException::withMessages(['livro_id' => 'Todos os exemplares estão emprestados ou indisponíveis.']);
+        }
+
+        $data['exemplar_id'] = $exemplar->id;
+
+        return DB::transaction(function () use ($data, $exemplar) {
+            $emprestimo = parent::create($data);
+            $exemplar->update(['situacao' => 'emprestado']);
+
+            return $emprestimo;
+        });
     }
 
     /**
@@ -84,6 +107,12 @@ class EmprestimoLivroService extends AbstractBaseService
             'data_devolucao' => now()->toDateString(),
             'observacoes' => $dados['observacoes'] ?? $item->observacoes,
         ]);
+
+        // A copia fisica volta a circular.
+        if ($item->exemplar_id) {
+            \App\Models\LivroExemplar::query()->whereKey($item->exemplar_id)
+                ->update(['situacao' => 'disponivel']);
+        }
 
         // Fotos de avaria enviadas na devolucao ficam ligadas
         // ao emprestimo (e, por ele, ao livro e ao aluno).
@@ -121,6 +150,11 @@ class EmprestimoLivroService extends AbstractBaseService
         }
         if ($item->estaDevolvido()) {
             return false;
+        }
+
+        if ($item->exemplar_id) {
+            \App\Models\LivroExemplar::query()->whereKey($item->exemplar_id)
+                ->update(['situacao' => 'disponivel']);
         }
 
         return $item->delete();

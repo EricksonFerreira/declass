@@ -24,6 +24,7 @@ class EmprestimoLivro extends Model
         'empresa_id',
         'escola_id',
         'livro_id',
+        'exemplar_id',
         'aluno_id',
         'data_emprestimo',
         'data_devolucao_prevista',
@@ -53,6 +54,12 @@ class EmprestimoLivro extends Model
     public function livro(): BelongsTo
     {
         return $this->belongsTo(Livro::class, 'livro_id');
+    }
+
+    /** Copia fisica que circulou neste emprestimo. */
+    public function exemplar(): BelongsTo
+    {
+        return $this->belongsTo(LivroExemplar::class, 'exemplar_id');
     }
 
     public function aluno(): BelongsTo

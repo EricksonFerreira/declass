@@ -37,14 +37,24 @@ function livroDemo(array $ids, array $overrides = []): Livro
 
 function emprestimoDemo(array $ids, Livro $livro, array $overrides = []): EmprestimoLivro
 {
-    return EmprestimoLivro::create(array_merge([
+    // Espelha o fluxo real: o emprestimo consome uma copia fisica.
+    $exemplar = $livro->exemplaresDisponiveis()->orderBy('id')->first();
+
+    $emprestimo = EmprestimoLivro::create(array_merge([
         'empresa_id' => $ids['empresa']->id,
         'livro_id' => $livro->id,
+        'exemplar_id' => $exemplar?->id,
         'aluno_id' => $ids['aluno']->id,
         'data_emprestimo' => now()->subDays(10)->toDateString(),
         'data_devolucao_prevista' => now()->addDays(5)->toDateString(),
         'status' => 'ativo',
     ], $overrides));
+
+    if ($exemplar && ($overrides['status'] ?? 'ativo') === 'ativo') {
+        $exemplar->update(['situacao' => 'emprestado']);
+    }
+
+    return $emprestimo;
 }
 
 test('bibliotecario cadastra livro e ele aparece no acervo', function () {

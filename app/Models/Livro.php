@@ -49,9 +49,44 @@ class Livro extends Model
         'outro' => 'Outro',
     ];
 
+    /**
+     * Toda criacao de livro gera as copias fisicas conforme o
+     * campo exemplares — o acervo real vive em livro_exemplares
+     * e o contador legado vira apenas o total de copias ativas.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (Livro $livro) {
+            if ($livro->exemplares()->exists()) {
+                return;
+            }
+
+            $quantidade = (int) ($livro->getAttributes()['exemplares'] ?? 1);
+
+            LivroExemplar::gerarParaLivro($livro, max(1, $quantidade));
+        });
+    }
+
     public function escola(): BelongsTo
     {
         return $this->belongsTo(Escola::class, 'escola_id');
+    }
+
+    /** Copias fisicas (cada uma com seu numero de tombo). */
+    public function exemplares(): HasMany
+    {
+        return $this->hasMany(LivroExemplar::class, 'livro_id');
+    }
+
+    /** Copias nao baixadas do acervo. */
+    public function exemplaresAtivos(): HasMany
+    {
+        return $this->exemplares()->where('situacao', '!=', 'baixado');
+    }
+
+    public function exemplaresDisponiveis(): HasMany
+    {
+        return $this->exemplares()->where('situacao', 'disponivel');
     }
 
     /** URL publica da capa cadastrada (null quando nao ha foto). */
@@ -81,9 +116,28 @@ class Livro extends Model
         return $this->emprestimosAtivos()->count();
     }
 
+    /** Copias fisicas disponiveis para emprestimo agora. */
     public function disponiveis(): int
     {
-        return max(0, $this->exemplares - $this->emprestadosAtivos());
+        return $this->exemplaresDisponiveis()->count();
+    }
+
+    /** Total de copias fisicas nao baixadas do acervo. */
+    public function getExemplaresTotalAttribute(): int
+    {
+        return $this->exemplaresAtivos()->count();
+    }
+
+    /** True quando so existe uma copia fisica do titulo. */
+    public function getExemplarUnicoAttribute(): bool
+    {
+        return $this->exemplares_total === 1;
+    }
+
+    /** Mantem o contador legado sincronizado com as copias reais. */
+    public function sincronizarContadorExemplares(): void
+    {
+        $this->updateQuietly(['exemplares' => $this->exemplaresAtivos()->count()]);
     }
 
     /** Atalho de leitura em Blade: $model->disponiveis */
