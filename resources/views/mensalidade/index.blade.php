@@ -59,6 +59,9 @@
         @can('renegociacao.create')
             <a href="{{ route('renegociacao.create', ['aluno_id' => $alunoSel->id]) }}" class="btn btn-sm btn-warning" title="Agrupar dívidas em um novo parcelamento"><i class="fas fa-handshake"></i> Renegociar</a>
         @endcan
+        @can('mensalidade.recibo')
+            <a href="{{ route('mensalidade.declaracao_ir', ['alunoId' => $alunoSel->id]) }}" class="btn btn-sm btn-outline-secondary" title="Informe anual de pagamentos para imposto de renda"><i class="fas fa-file-invoice-dollar"></i> Informe IR</a>
+        @endcan
         <a href="{{ route('mensalidade.removerFiltro', ['atributo' => 'aluno_id']) }}" class="btn btn-sm btn-outline-info">Ver todos</a>
     </div>
 @endif

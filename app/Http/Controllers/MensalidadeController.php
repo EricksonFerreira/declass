@@ -33,7 +33,7 @@ class MensalidadeController extends BaseController implements FiltroInterface
         $this->middleware('can:mensalidade.edit')->only(['edit', 'update', 'baixar', 'boleto']);
         $this->middleware('can:mensalidade.destroy')->only('destroy');
         $this->middleware('can:mensalidade.gerar')->only('gerar');
-        $this->middleware('can:mensalidade.recibo')->only('recibo');
+        $this->middleware('can:mensalidade.recibo')->only(['recibo', 'declaracaoIr']);
         $this->middleware('can:mensalidade.filtro')->only('filtro');
         $this->middleware('can:mensalidade.removerFiltro')->only('removerFiltro');
         $this->middleware('can:mensalidade.setPerPage')->only('setPerPage');
@@ -188,6 +188,20 @@ class MensalidadeController extends BaseController implements FiltroInterface
             'mensalidade.recibo-pdf',
             ['mensalidade' => $mensalidade],
             'recibo-mensalidade-'.$mensalidade->id.'.pdf'
+        );
+    }
+
+    /** Informe anual de pagamentos do aluno para imposto de renda (PDF). */
+    public function declaracaoIr(int $alunoId, Request $request, \App\Services\DeclaracaoIrService $service)
+    {
+        $aluno = Aluno::with(['pessoa', 'escola', 'responsaveis.pessoa'])->findOrFail($alunoId);
+        $ano = (int) $request->input('ano', now()->year - 1);
+        abort_if($ano < 2000 || $ano > (int) now()->year, 422, 'Ano inválido.');
+
+        return app(\App\Services\PdfService::class)->download(
+            'mensalidade.declaracao-ir-pdf',
+            $service->dados($aluno, $ano),
+            'informe-ir-'.$ano.'-'.\Illuminate\Support\Str::slug($aluno->pessoa->nome ?? 'aluno').'.pdf'
         );
     }
 

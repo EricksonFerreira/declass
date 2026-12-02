@@ -19,11 +19,21 @@
                 $emAberto = $cobrancas->where('status', 'pendente')->sum('valor');
                 $vencidas = $cobrancas->filter(fn ($m) => $m->situacao === 'vencida')->count();
             @endphp
-            <div>
+            <div class="d-flex align-items-center" style="gap: .4rem;">
                 @if($vencidas > 0)
                     <span class="badge badge-danger">{{ $vencidas }} vencida(s)</span>
                 @endif
                 <span class="badge badge-warning">R$ {{ number_format($emAberto, 2, ',', '.') }} em aberto</span>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-xs btn-outline-secondary dropdown-toggle" data-toggle="dropdown" title="Informe de pagamentos para imposto de renda">
+                        <i class="fa fa-file-invoice-dollar"></i> Informe IR
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-right">
+                        @foreach($anosIr[$aluno->id] ?? [(int) now()->year - 1] as $anoIr)
+                            <a class="dropdown-item" href="{{ route('portal.declaracao_ir', ['alunoId' => $aluno->id, 'ano' => $anoIr]) }}">Ano {{ $anoIr }}</a>
+                        @endforeach
+                    </div>
+                </div>
             </div>
         </div>
         <div class="card-body p-0">

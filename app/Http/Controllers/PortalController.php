@@ -981,6 +981,9 @@ class PortalController extends Controller
             ->get()
             ->groupBy(fn ($m) => $m->matricula->aluno_id);
 
+        $irService = app(\App\Services\DeclaracaoIrService::class);
+        $anosIr = $alunos->mapWithKeys(fn ($a) => [$a->id => $irService->anosComPagamento($a)])->all();
+
         return view('portal.financeiro', [
             'titulo' => 'Financeiro',
             'breadcrumb' => $this->breadcrumbPortal([['Financeiro', null]]),
@@ -990,6 +993,7 @@ class PortalController extends Controller
             'additionalFilters' => $additionalFilters,
             'itensFiltered' => $itensFiltered,
             'nomeFiltro' => $nomeFiltro,
+            'anosIr' => $anosIr,
         ]);
     }
 
@@ -1017,6 +1021,31 @@ class PortalController extends Controller
             'mensalidade.recibo-pdf',
             ['mensalidade' => $mensalidade],
             'recibo-mensalidade-'.$mensalidade->id.'.pdf'
+        );
+    }
+
+    /**
+     * Informe anual de pagamentos para imposto de renda: PDF do ano
+     * escolhido, apenas de aluno vinculado a conta logada.
+     */
+    public function declaracaoIr($alunoId, \Illuminate\Http\Request $request, \App\Services\DeclaracaoIrService $service)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+
+        abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
+
+        $aluno = $alunos->firstWhere('id', (int) $alunoId);
+        abort_if(! $aluno, 404, 'Aluno não vinculado a esta conta.');
+
+        $ano = (int) $request->input('ano', now()->year - 1);
+        abort_if($ano < 2000 || $ano > (int) now()->year, 422, 'Ano inválido.');
+
+        $aluno->loadMissing(['escola', 'responsaveis.pessoa']);
+
+        return app(\App\Services\PdfService::class)->download(
+            'mensalidade.declaracao-ir-pdf',
+            $service->dados($aluno, $ano),
+            'informe-ir-'.$ano.'-'.\Illuminate\Support\Str::slug($aluno->pessoa->nome ?? 'aluno').'.pdf'
         );
     }
 
