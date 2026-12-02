@@ -74,4 +74,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('portal/agendamentos', [PortalController::class, 'agendamentos'])->name('portal.agendamentos');
     Route::post('portal/agendamentos', [PortalController::class, 'agendamentoStore'])->name('portal.agendamentos.store');
     Route::post('portal/agendamentos/{agendamento}/cancelar', [PortalController::class, 'agendamentoCancelar'])->name('portal.agendamentos.cancelar');
+
+    Route::get('portal/cursos', [PortalController::class, 'cursos'])->name('portal.cursos');
+    Route::get('portal/cursos/{curso}/aluno/{aluno}', [PortalController::class, 'cursoShow'])->name('portal.cursos.show');
+    Route::post('portal/cursos/aulas/{aula}/aluno/{aluno}/concluir', [PortalController::class, 'cursoConcluirAula'])->name('portal.cursos.concluir');
 });

@@ -757,6 +757,12 @@ return [
                     'can' => 'competencia.index',
                     'icon' => 'fas fa-puzzle-piece',
                 ],
+                [
+                    'text' => 'Cursos EAD',
+                    'route' => 'curso.index',
+                    'can' => 'curso.index',
+                    'icon' => 'fas fa-video',
+                ],
                     ],
                 ],
             ],

@@ -2029,7 +2029,7 @@ class PortalController extends Controller
             'meusAgendamentos' => $meus,
             'alunos' => $alunos,
             'breadcrumb' => $this->breadcrumbPortal([
-                ['label' => 'Início', 'url' => route('portal.index')],
+                ['Início', route('portal.index')],
                 ['label' => 'Agendamento'],
             ]),
         ]);
@@ -2085,6 +2085,102 @@ class PortalController extends Controller
         $agendamento->update(['status' => 'cancelado']);
 
         return back()->with('success', 'Agendamento cancelado.');
+    }
+
+
+    /**
+     * EAD/AVA: cursos atribuidos as turmas dos alunos vinculados,
+     * com o progresso de cada aluno.
+     */
+    public function cursos()
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user())->load('matriculas.turma');
+
+        $porAluno = [];
+        foreach ($alunos as $aluno) {
+            $turmaIds = $aluno->matriculas->pluck('turma_id')->filter()->unique()->all();
+            if ($turmaIds === []) {
+                continue;
+            }
+
+            $cursosAluno = \App\Models\Curso::query()
+                ->where('ativo', true)
+                ->whereHas('turmas', fn ($q) => $q->whereIn('turmas.id', $turmaIds))
+                ->withCount('aulas')
+                ->orderBy('nome')
+                ->get()
+                ->map(fn ($curso) => [
+                    'curso' => $curso,
+                    'progresso' => $curso->progressoPara($aluno),
+                ])
+                ->all();
+
+            if ($cursosAluno !== []) {
+                $porAluno[] = ['aluno' => $aluno, 'cursos' => $cursosAluno];
+            }
+        }
+
+        return view('portal.cursos', [
+            'titulo' => 'Cursos online',
+            'porAluno' => $porAluno,
+            'breadcrumb' => $this->breadcrumbPortal([
+                ['Início', route('portal.index')],
+                ['Cursos online', null],
+            ]),
+        ]);
+    }
+
+    /** Player do curso: trilha de aulas com video e conclusao. */
+    public function cursoShow(\App\Models\Curso $curso, \App\Models\Aluno $aluno)
+    {
+        $this->autorizaCursoAluno($curso, $aluno);
+
+        $aulas = $curso->aulas()->get();
+        $concluidas = \App\Models\CursoProgresso::withoutGlobalScopes()
+            ->where('aluno_id', $aluno->id)
+            ->whereIn('curso_aula_id', $aulas->pluck('id'))
+            ->pluck('curso_aula_id')
+            ->all();
+
+        return view('portal.curso', [
+            'titulo' => $curso->nome,
+            'curso' => $curso,
+            'aluno' => $aluno,
+            'aulas' => $aulas,
+            'concluidas' => $concluidas,
+            'progresso' => $curso->progressoPara($aluno),
+            'breadcrumb' => $this->breadcrumbPortal([
+                ['Início', route('portal.index')],
+                ['Cursos online', route('portal.cursos')],
+                [$curso->nome, null],
+            ]),
+        ]);
+    }
+
+    /** Marca a aula como concluida pelo aluno. */
+    public function cursoConcluirAula(\App\Models\CursoAula $aula, \App\Models\Aluno $aluno)
+    {
+        $this->autorizaCursoAluno($aula->curso, $aluno);
+
+        \App\Models\CursoProgresso::withoutGlobalScopes()->firstOrCreate(
+            ['curso_aula_id' => $aula->id, 'aluno_id' => $aluno->id],
+            ['empresa_id' => $aluno->empresa_id, 'concluida_em' => now()]
+        );
+
+        return back()->with('success', 'Aula concluída!');
+    }
+
+    /** Aluno precisa ser vinculado ao usuario e a turma dele ter o curso. */
+    private function autorizaCursoAluno(\App\Models\Curso $curso, \App\Models\Aluno $aluno): void
+    {
+        $vinculados = $this->alunosDoUsuario(auth()->user())->pluck('id')->map(fn ($id) => (int) $id)->all();
+        abort_unless(in_array((int) $aluno->id, $vinculados, true), 403);
+
+        $turmaIds = $aluno->matriculas()->pluck('turma_id')->filter()->unique()->all();
+        abort_unless(
+            $curso->turmas()->whereIn('turmas.id', $turmaIds)->exists(),
+            403
+        );
     }
 
     private function alunosDoUsuario($user): Collection
