@@ -23,3 +23,8 @@ scratch/
 declass-deploy.tar.gz
 .build-tmp/
 declass-deploy.tar.gz
+# artefatos de debug e resultado de testes (regeneraveis)
+/storage/dbg*.html
+/storage/test-*.log
+/storage/test-results.xml
+*.tmp.pdf
