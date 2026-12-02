@@ -393,6 +393,12 @@ return [
             'icon' => 'fas fa-bullhorn',
             'somente_portal' => true,
         ],
+                [
+                    'text' => 'Agendamentos',
+                    'route' => 'agendamento.index',
+                    'can' => 'agendamento.index',
+                    'icon' => 'fas fa-calendar-check',
+                ],
         [
             'text' => 'Agenda',
             'route' => 'portal.agenda',

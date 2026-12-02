@@ -30,6 +30,7 @@
         ['icone' => 'fas fa-star', 'cor' => '#f59e0b', 'titulo' => 'Notas', 'texto' => 'Notas lançadas nas avaliações', 'url' => route('portal.notas')],
         ['icone' => 'fas fa-exclamation-circle', 'cor' => '#dc2626', 'titulo' => 'Alertas', 'texto' => 'Ocorrências e comunicados para a família', 'url' => route('portal.alertas')],
         ['icone' => 'fas fa-inbox', 'cor' => '#4f46e5', 'titulo' => 'Solicitações', 'texto' => 'Declarações, atendimento e financeiro com a secretaria', 'url' => route('portal.solicitacoes')],
+        ['icone' => 'far fa-calendar-check', 'cor' => '#7c3aed', 'titulo' => 'Agendamento', 'texto' => 'Reserve atendimento com a coordenação', 'url' => route('portal.agendamentos')],
         ['icone' => 'fas fa-wallet', 'cor' => '#059669', 'titulo' => 'Pagamentos', 'texto' => 'Mensalidades, boletos e recibos', 'url' => route('portal.financeiro')],
         ['icone' => 'fas fa-file-alt', 'cor' => '#64748b', 'titulo' => 'Documentos', 'texto' => 'Documentos pedidos pela escola — envie por aqui', 'url' => route('portal.documentos')],
         ['icone' => 'fas fa-book', 'cor' => '#b45309', 'titulo' => 'Empréstimos', 'texto' => 'Livros da biblioteca', 'url' => route('portal.emprestimos')],

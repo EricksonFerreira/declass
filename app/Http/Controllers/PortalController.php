@@ -1996,6 +1996,97 @@ class PortalController extends Controller
             ->with('error', implode(' ', $resultado['ignoradas'] ?: ['Não foi possível rematricular.']));
     }
 
+    /**
+     * Agendamento de atendimento: lista horarios disponiveis abertos
+     * pela equipe e os agendamentos da propria familia.
+     */
+    public function agendamentos()
+    {
+        $user = auth()->user();
+        $alunos = $this->alunosDoUsuario($user);
+
+        $slots = \App\Models\AgendamentoSlot::query()
+            ->with('atendente')
+            ->withCount('agendamentosAtivos')
+            ->where('ativo', true)
+            ->where('data', '>=', now()->toDateString())
+            ->orderBy('data')
+            ->orderBy('hora_inicio')
+            ->get()
+            ->filter(fn ($slot) => $slot->vagas > $slot->agendamentos_ativos_count)
+            ->values();
+
+        $meus = \App\Models\Agendamento::query()
+            ->with(['slot.atendente', 'aluno.pessoa'])
+            ->where('user_id', $user->id)
+            ->whereHas('slot', fn ($q) => $q->where('data', '>=', now()->subDays(30)->toDateString()))
+            ->orderByDesc('id')
+            ->get();
+
+        return view('portal.agendamentos', [
+            'titulo' => 'Agendamento de atendimento',
+            'slots' => $slots,
+            'meusAgendamentos' => $meus,
+            'alunos' => $alunos,
+            'breadcrumb' => $this->breadcrumbPortal([
+                ['label' => 'Início', 'url' => route('portal.index')],
+                ['label' => 'Agendamento'],
+            ]),
+        ]);
+    }
+
+    /** Familia reserva um horario disponivel. */
+    public function agendamentoStore(\Illuminate\Http\Request $request)
+    {
+        $dados = $request->validate([
+            'slot_id' => 'required|exists:agendamento_slots,id',
+            'aluno_id' => 'nullable|exists:alunos,id',
+            'assunto' => 'required|string|max:150',
+        ]);
+
+        $slot = \App\Models\AgendamentoSlot::query()
+            ->where('ativo', true)
+            ->where('data', '>=', now()->toDateString())
+            ->findOrFail($dados['slot_id']);
+
+        if ($slot->vagas_disponiveis < 1) {
+            return back()->with('error', 'Este horário acabou de ser preenchido — escolha outro.');
+        }
+
+        $user = auth()->user();
+
+        // aluno informado precisa ser vinculado ao responsavel logado
+        if (! empty($dados['aluno_id'])) {
+            $vinculados = $this->alunosDoUsuario($user)->pluck('id')->all();
+            abort_unless(in_array((int) $dados['aluno_id'], array_map('intval', $vinculados), true), 403);
+        }
+
+        \App\Models\Agendamento::create([
+            'slot_id' => $slot->id,
+            'user_id' => $user->id,
+            'aluno_id' => $dados['aluno_id'] ?? null,
+            'assunto' => $dados['assunto'],
+            'status' => 'agendado',
+        ]);
+
+        return redirect()->route('portal.agendamentos')
+            ->with('success', 'Atendimento agendado para '.$slot->data->format('d/m/Y').' às '.$slot->hora_formatada.'.');
+    }
+
+    /** Familia cancela um agendamento ainda pendente. */
+    public function agendamentoCancelar(\App\Models\Agendamento $agendamento)
+    {
+        abort_unless((int) $agendamento->user_id === (int) auth()->id(), 403);
+
+        if ($agendamento->status !== 'agendado') {
+            return back()->with('error', 'Este agendamento já foi encerrado.');
+        }
+
+        $agendamento->update(['status' => 'cancelado']);
+
+        return back()->with('success', 'Agendamento cancelado.');
+    }
+
     private function alunosDoUsuario($user): Collection
     {
         $ids = collect();

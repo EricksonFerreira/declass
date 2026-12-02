@@ -70,4 +70,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/portal/pesquisa/{id}/responder', [PortalController::class, 'pesquisaResponder'])->name('portal.pesquisa.responder');
     Route::post('/portal/pesquisa/{id}/responder', [PortalController::class, 'pesquisaSalvar'])->name('portal.pesquisa.salvar');
     Route::get('/portal/saude', [PortalController::class, 'saude'])->name('portal.saude');
+
+    Route::get('portal/agendamentos', [PortalController::class, 'agendamentos'])->name('portal.agendamentos');
+    Route::post('portal/agendamentos', [PortalController::class, 'agendamentoStore'])->name('portal.agendamentos.store');
+    Route::post('portal/agendamentos/{agendamento}/cancelar', [PortalController::class, 'agendamentoCancelar'])->name('portal.agendamentos.cancelar');
 });
