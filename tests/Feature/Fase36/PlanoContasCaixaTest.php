@@ -140,3 +140,70 @@ test('telas de criacao e edicao seguem o padrao de formulario separado', functio
         ->assertRedirect(route('plano_contas.index'));
     expect($conta->fresh()->nome)->toBe('Receitas Operacionais');
 });
+
+test('index de caixa filtra historico por operador e conferencia', function () {
+    $empresa = tenant();
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    // caixa fechado que confere
+    $caixaOk = Caixa::create([
+        'empresa_id' => $empresa->id, 'user_abertura_id' => $user->id, 'data_abertura' => now()->subDays(2),
+        'saldo_inicial' => 100, 'status' => 'fechado', 'data_fechamento' => now()->subDays(2)->addHours(8),
+        'saldo_final_informado' => 150,
+    ]);
+    $caixaOk->movimentacoes()->create(['empresa_id' => $empresa->id, 'tipo' => 'entrada', 'valor' => 50, 'descricao' => 'venda']);
+
+    // caixa fechado divergente (informado 200, calculado 100)
+    Caixa::create([
+        'empresa_id' => $empresa->id, 'user_abertura_id' => $user->id, 'data_abertura' => now()->subDay(),
+        'saldo_inicial' => 100, 'status' => 'fechado', 'data_fechamento' => now()->subDay()->addHours(8),
+        'saldo_final_informado' => 200,
+    ]);
+
+    // sem filtro: ambos aparecem (duas datas de abertura distintas)
+    $this->actingAs($user)->get(route('caixa.index'))
+        ->assertOk()
+        ->assertSee('>Confere<', false)
+        ->assertSee('>Divergente<', false);
+
+    // conferencia ok: so o que confere aparece
+    $this->actingAs($user)->get(route('caixa.filtro', ['conferencia_where' => 'ok']));
+    $this->actingAs($user)->get(route('caixa.index'))
+        ->assertOk()
+        ->assertSee('>Confere<', false)
+        ->assertDontSee('>Divergente<', false);
+
+    // conferencia divergente: inverte
+    $this->actingAs($user)->get(route('caixa.removerFiltro'));
+    $this->actingAs($user)->get(route('caixa.filtro', ['conferencia_where' => 'divergente']));
+    $this->actingAs($user)->get(route('caixa.index'))
+        ->assertOk()
+        ->assertDontSee('>Confere<', false)
+        ->assertSee('>Divergente<', false);
+
+    // operador inexistente: nenhum aparece
+    $this->actingAs($user)->get(route('caixa.removerFiltro'));
+    $this->actingAs($user)->get(route('caixa.filtro', ['operador_like' => 'zzzinexistente']));
+    $this->actingAs($user)->get(route('caixa.index'))
+        ->assertOk()
+        ->assertDontSee('>Confere<', false)
+        ->assertDontSee('>Divergente<', false);
+});
+
+test('tela de abertura de caixa e separada e bloqueia quando ja ha aberto', function () {
+    $empresa = tenant();
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    // formulario renderiza quando nao ha caixa aberto
+    $this->actingAs($user)->get(route('caixa.create'))
+        ->assertOk()
+        ->assertSee('Saldo inicial');
+
+    // com caixa aberto, create redireciona com aviso
+    Caixa::create([
+        'empresa_id' => $empresa->id, 'user_abertura_id' => $user->id, 'data_abertura' => now(),
+        'saldo_inicial' => 0, 'status' => 'aberto',
+    ]);
+    $this->actingAs($user)->get(route('caixa.create'))
+        ->assertRedirect(route('caixa.index'));
+});
