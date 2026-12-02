@@ -81,3 +81,62 @@ test('saldo calculado sem movimentacoes e o inicial', function () {
         ->assertOk()
         ->assertSee('300,00');
 });
+
+test('index de plano de contas filtra por nome, tipo e situacao', function () {
+    $empresa = tenant();
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    PlanoConta::create(['empresa_id' => $empresa->id, 'codigo' => '1', 'nome' => 'Mensalidades Receita', 'tipo' => 'receita', 'ativo' => true]);
+    PlanoConta::create(['empresa_id' => $empresa->id, 'codigo' => '2', 'nome' => 'Salarios Despesa', 'tipo' => 'despesa', 'ativo' => true]);
+
+    // sem filtro: ambas aparecem
+    $this->actingAs($user)->get(route('plano_contas.index'))
+        ->assertOk()
+        ->assertSee('Mensalidades Receita')
+        ->assertSee('Salarios Despesa');
+
+    // nome parcial
+    $this->actingAs($user)->get(route('plano_contas.filtro', ['nome_like' => 'Mensalidades']));
+    $this->actingAs($user)->get(route('plano_contas.index'))
+        ->assertOk()
+        ->assertSee('Mensalidades Receita')
+        ->assertDontSee('Salarios Despesa');
+
+    // tipo despesa
+    $this->actingAs($user)->get(route('plano_contas.removerFiltro'));
+    $this->actingAs($user)->get(route('plano_contas.filtro', ['tipo_where' => 'despesa']));
+    $this->actingAs($user)->get(route('plano_contas.index'))
+        ->assertOk()
+        ->assertDontSee('Mensalidades Receita')
+        ->assertSee('Salarios Despesa');
+
+    // situacao inativa: nenhuma das duas ativas aparece
+    $this->actingAs($user)->get(route('plano_contas.removerFiltro'));
+    $this->actingAs($user)->get(route('plano_contas.filtro', ['ativo_where' => '0']));
+    $this->actingAs($user)->get(route('plano_contas.index'))
+        ->assertOk()
+        ->assertDontSee('Mensalidades Receita')
+        ->assertDontSee('Salarios Despesa');
+});
+
+test('telas de criacao e edicao seguem o padrao de formulario separado', function () {
+    $empresa = tenant();
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    // create renderiza o formulario
+    $this->actingAs($user)->get(route('plano_contas.create'))
+        ->assertOk()
+        ->assertSee('Nome da conta');
+
+    // edit renderiza com os dados e trava hierarquia
+    $conta = PlanoConta::create(['empresa_id' => $empresa->id, 'codigo' => '1', 'nome' => 'Receitas', 'tipo' => 'receita', 'ativo' => true]);
+    $this->actingAs($user)->get(route('plano_contas.edit', $conta))
+        ->assertOk()
+        ->assertSee('Receitas')
+        ->assertSee('Conta ativa');
+
+    // update pelo formulario renomeia e volta ao index
+    $this->actingAs($user)->put(route('plano_contas.update', $conta), ['nome' => 'Receitas Operacionais', 'ativo' => 1])
+        ->assertRedirect(route('plano_contas.index'));
+    expect($conta->fresh()->nome)->toBe('Receitas Operacionais');
+});

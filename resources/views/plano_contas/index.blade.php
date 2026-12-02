@@ -3,46 +3,106 @@
 @section('title', $titulo)
 
 @section('content_header')
-    <h1>{{ $titulo }}</h1>
+    <x-breadcrumb :breadcrumbs="$breadcrumb" />
+    <x-page-title :title="$titulo" subtitle="Árvore de receitas e despesas com código hierárquico" :create-url="auth()->user()->hasPermissao('plano_contas.create') ? route('plano_contas.create') : null" :create-can="'plano_contas.create'" />
 @stop
 
 @section('content')
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
+@if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+@endif
+@if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+@endif
 
-    <div class="card card-outline card-primary collapsed-card">
-        <div class="card-header">
-            <h3 class="card-title font-weight-bold"><i class="fas fa-plus mr-1"></i> Nova conta</h3>
-            <div class="card-tools"><button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-plus"></i></button></div>
+@push('css')
+    @include('partials.ux-index-styles')
+@endpush
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem;">
+        <div class="flex-grow-1">
+            <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
         </div>
-        <div class="card-body">
-            <form method="POST" action="{{ route('plano_contas.store') }}" class="form-inline flex-wrap" style="gap:.75rem">
-                @csrf
-                <input type="text" name="nome" class="form-control" required maxlength="120" placeholder="Nome da conta (ex.: Mensalidades)">
-                <select name="parent_id" class="form-control">
-                    <option value="">Conta raiz</option>
-                    @foreach($pais as $pai)
-                        <option value="{{ $pai->id }}">{{ $pai->rotulo_completo }}</option>
-                    @endforeach
-                </select>
-                <select name="tipo" class="form-control">
-                    <option value="receita">Receita</option>
-                    <option value="despesa">Despesa</option>
-                </select>
-                <button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Criar</button>
-            </form>
-            <small class="text-muted d-block mt-2">O código é gerado automaticamente a partir do pai (ex.: pai <code>1</code> → filhos <code>1.1</code>, <code>1.2</code>…). Conta filha herda o tipo do pai.</small>
-        </div>
+        @include('partials.ux-view-toggle', ['viewKey' => 'plano_contas_index_view'])
     </div>
 
-    <div class="card">
-        <div class="card-body table-responsive p-0">
-            <table class="table table-hover table-striped mb-0">
-                <thead><tr><th>Código</th><th>Conta</th><th>Tipo</th><th>Situação</th><th class="text-right">Ações</th></tr></thead>
+    <div class="card-body p-0 ux-index-body" data-view="cards">
+        <div class="ux-cards">
+            @forelse($contas as $conta)
+                @php
+                    $corTipoUx = $conta->tipo === 'receita' ? 'green' : 'red';
+                    $corSituacaoUx = $conta->ativo ? 'blue' : 'gray';
+                @endphp
+                <article class="ux-card">
+                    <div class="ux-card__accent"></div>
+                    <div class="ux-card__head">
+                        <div class="ux-card__avatar text-{{ $conta->tipo === 'receita' ? 'success' : 'danger' }}">
+                            <i class="fas fa-{{ $conta->tipo === 'receita' ? 'arrow-up' : 'arrow-down' }}"></i>
+                        </div>
+                        <div class="ux-card__head-info">
+                            <div class="ux-card__id">{{ $conta->codigo }}</div>
+                            <div class="ux-card__title">{{ $conta->nome }}</div>
+                            <div class="ux-card__sub">{{ $conta->parent ? $conta->parent->rotulo_completo : 'Conta raiz' }}</div>
+                        </div>
+                        <div class="ux-card__badges">
+                            <span class="ux-card__badge ux-card__badge--{{ $corTipoUx }}">{{ $conta->tipo_label }}</span>
+                            @if(! $conta->ativo)
+                                <span class="ux-card__badge ux-card__badge--gray">Inativa</span>
+                            @endif
+                            @if(! $conta->analitica)
+                                <span class="ux-card__badge ux-card__badge--blue">Grupo</span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="ux-card__meta">
+                        <div class="ux-card__meta-row">
+                            <span class="ux-card__meta-label">Natureza</span>
+                            <span class="ux-card__meta-value">{{ $conta->analitica ? 'Analítica — recebe lançamentos' : 'Grupo — organiza subcontas' }}</span>
+                        </div>
+                        <div class="ux-card__meta-row">
+                            <span class="ux-card__meta-label">Situação</span>
+                            <span class="ux-card__meta-value">{{ $conta->ativo ? 'Ativa' : 'Inativa' }}</span>
+                        </div>
+                    </div>
+                    <div class="ux-card__foot">
+                        @can('plano_contas.update')
+                            <a href="{{ route('plano_contas.edit', $conta) }}" class="btn btn-xs btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
+                            <form method="POST" action="{{ route('plano_contas.update', $conta) }}" class="d-inline">
+                                @csrf @method('PUT')
+                                <input type="hidden" name="nome" value="{{ $conta->nome }}">
+                                <input type="hidden" name="ativo" value="{{ $conta->ativo ? 0 : 1 }}">
+                                <button class="btn btn-xs btn-outline-{{ $conta->ativo ? 'secondary' : 'success' }}" title="{{ $conta->ativo ? 'Inativar' : 'Reativar' }}">
+                                    <i class="fas fa-{{ $conta->ativo ? 'ban' : 'check' }}"></i>
+                                </button>
+                            </form>
+                        @endcan
+                        @if($conta->analitica)
+                            @can('plano_contas.destroy')
+                                <x-delete-button :action="route('plano_contas.destroy', $conta)" titulo="Excluir" mensagem="Remover a conta &quot;{{ $conta->rotulo_completo }}&quot;?" />
+                            @endcan
+                        @endif
+                    </div>
+                </article>
+            @empty
+                <div class="text-center text-muted py-4" style="grid-column:1/-1;">
+                    <i class="fas fa-sitemap fa-2x mb-2 d-block"></i>
+                    Nenhuma conta encontrada.
+                </div>
+            @endforelse
+        </div>
+
+        <div class="ux-table table-responsive">
+            <table class="table table-hover table-sm mb-0">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Código</th>
+                        <th>Conta</th>
+                        <th>Tipo</th>
+                        <th>Situação</th>
+                        <th class="text-right">Ações</th>
+                    </tr>
+                </thead>
                 <tbody>
                     @forelse($contas as $conta)
                         <tr>
@@ -62,27 +122,30 @@
                                 @endif
                             </td>
                             <td class="text-right text-nowrap">
-                                <form method="POST" action="{{ route('plano_contas.update', $conta) }}" class="d-inline">
-                                    @csrf @method('PUT')
-                                    <input type="hidden" name="nome" value="{{ $conta->nome }}">
-                                    <input type="hidden" name="ativo" value="{{ $conta->ativo ? 0 : 1 }}">
-                                    <button class="btn btn-sm btn-outline-{{ $conta->ativo ? 'warning' : 'success' }}" title="{{ $conta->ativo ? 'Inativar' : 'Reativar' }}">
-                                        <i class="fas fa-{{ $conta->ativo ? 'ban' : 'check' }}"></i>
-                                    </button>
-                                </form>
-                                @if($conta->analitica)
-                                    <form method="POST" action="{{ route('plano_contas.destroy', $conta) }}" class="d-inline" onsubmit="return confirm('Remover esta conta?')">
-                                        @csrf @method('DELETE')
-                                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                                @can('plano_contas.update')
+                                    <a href="{{ route('plano_contas.edit', $conta) }}" class="btn btn-sm btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
+                                    <form method="POST" action="{{ route('plano_contas.update', $conta) }}" class="d-inline">
+                                        @csrf @method('PUT')
+                                        <input type="hidden" name="nome" value="{{ $conta->nome }}">
+                                        <input type="hidden" name="ativo" value="{{ $conta->ativo ? 0 : 1 }}">
+                                        <button class="btn btn-sm btn-outline-{{ $conta->ativo ? 'warning' : 'success' }}" title="{{ $conta->ativo ? 'Inativar' : 'Reativar' }}">
+                                            <i class="fas fa-{{ $conta->ativo ? 'ban' : 'check' }}"></i>
+                                        </button>
                                     </form>
+                                @endcan
+                                @if($conta->analitica)
+                                    @can('plano_contas.destroy')
+                                        <x-delete-button :action="route('plano_contas.destroy', $conta)" titulo="Excluir" mensagem="Remover a conta &quot;{{ $conta->rotulo_completo }}&quot;?" />
+                                    @endcan
                                 @endif
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">Nenhuma conta criada — comece pelas raízes (ex.: 1 Receitas, 2 Despesas).</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">Nenhuma conta encontrada.</td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
+</div>
 @stop
