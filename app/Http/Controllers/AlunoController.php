@@ -412,6 +412,7 @@ class AlunoController extends BaseController implements FiltroInterface, Resourc
             'escolas' => $this->escolasOpcoes(),
             'turnos' => Aluno::TURNOS,
             'sexos' => \App\Models\Pessoa::SEXOS,
+            'racas' => \App\Models\Pessoa::RACAS,
             'usuariosPortal' => $this->usuariosPortalOpcoes('aluno'),
         ];
     }

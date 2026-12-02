@@ -67,6 +67,29 @@
                         <x-form-select name="sexo" label="Sexo" :options="$sexos ?? []" :selected="old('sexo', $p->sexo ?? '')" placeholder="Selecionar" />
                     </div>
                 </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <x-form-input name="codigo_inep" label="Código INEP (aluno)" :value="old('codigo_inep', $p->codigo_inep ?? '')" maxlength="12" />
+                    </div>
+                    <div class="col-md-3">
+                        <x-form-select name="raca_cor" label="Raça/cor" :options="$racas ?? []" :selected="old('raca_cor', $p->raca_cor ?? '')" placeholder="Selecionar" />
+                    </div>
+                    <div class="col-md-6">
+                        <x-form-input name="nome_mae" label="Nome da mãe" :value="old('nome_mae', $p->nome_mae ?? '')" maxlength="150" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-4">
+                        <x-form-input name="nacionalidade" label="Nacionalidade" :value="old('nacionalidade', $p->nacionalidade ?? 'Brasileira')" maxlength="30" />
+                    </div>
+                    <div class="col-md-5">
+                        <x-form-input name="municipio_nascimento" label="Município de nascimento" :value="old('municipio_nascimento', $p->municipio_nascimento ?? '')" maxlength="100" />
+                    </div>
+                    <div class="col-md-3">
+                        <x-form-input name="uf_nascimento" label="UF nascimento" :value="old('uf_nascimento', $p->uf_nascimento ?? '')" maxlength="2" placeholder="SP" />
+                    </div>
+                </div>
             </div>
 
             {{-- Etapa 2: contato e endereco --}}

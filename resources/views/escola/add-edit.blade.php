@@ -59,6 +59,18 @@
             </div>
 
             <div class="row">
+                <div class="col-md-4">
+                    <x-form-input name="codigo_inep" label="Código INEP" :value="old('codigo_inep', $escola->codigo_inep ?? '')" maxlength="8" placeholder="8 dígitos" />
+                </div>
+                <div class="col-md-4">
+                    <x-form-select name="dependencia_administrativa" label="Dependência administrativa" :options="$dependencias ?? []" :selected="old('dependencia_administrativa', $escola->dependencia_administrativa ?? '')" placeholder="Selecionar" />
+                </div>
+                <div class="col-md-4">
+                    <x-form-select name="categoria_escola_privada" label="Categoria (escola privada)" :options="$categoriasPrivada ?? []" :selected="old('categoria_escola_privada', $escola->categoria_escola_privada ?? '')" placeholder="Selecionar" />
+                </div>
+            </div>
+
+            <div class="row">
                 <div class="col-md-3">
                     <x-form-input name="cor_primaria" type="color" label="Cor primária" :value="old('cor_primaria', $escola->cor_primaria ?? '#1e3a8a')" />
                 </div>

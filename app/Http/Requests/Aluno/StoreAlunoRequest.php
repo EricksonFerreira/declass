@@ -11,6 +11,7 @@ class StoreAlunoRequest extends FormRequest
     /** Campos que pertencem a entidade Pessoa (dados pessoais). */
     public const PESSOA_FIELDS = [
         'nome', 'nome_social', 'cpf', 'rg', 'data_nascimento', 'sexo',
+        'codigo_inep', 'nacionalidade', 'municipio_nascimento', 'uf_nascimento', 'nome_mae', 'raca_cor',
         'email', 'telefone', 'celular', 'cep', 'endereco', 'cidade', 'estado',
     ];
 
@@ -41,6 +42,12 @@ class StoreAlunoRequest extends FormRequest
             'rg' => ['nullable', 'string', 'max:20'],
             'data_nascimento' => ['nullable', 'date'],
             'sexo' => ['nullable', Rule::in(array_keys(\App\Models\Pessoa::SEXOS))],
+            'codigo_inep' => ['nullable', 'string', 'max:12'],
+            'nacionalidade' => ['nullable', 'string', 'max:30'],
+            'municipio_nascimento' => ['nullable', 'string', 'max:100'],
+            'uf_nascimento' => ['nullable', 'string', 'size:2'],
+            'nome_mae' => ['nullable', 'string', 'max:150'],
+            'raca_cor' => ['nullable', Rule::in(array_keys(\App\Models\Pessoa::RACAS))],
             'email' => ['nullable', 'email', 'max:255'],
             'telefone' => ['nullable', 'string', 'max:30'],
             'celular' => ['nullable', 'string', 'max:30'],

@@ -20,6 +20,9 @@ class UpdateEscolaRequest extends FormRequest
         return [
             'nome' => ['required', 'string', 'max:255'],
             'cnpj' => ['nullable', 'string', 'max:18'],
+            'codigo_inep' => ['nullable', 'string', 'max:8'],
+            'dependencia_administrativa' => ['nullable', Rule::in(array_keys(\App\Models\Escola::DEPENDENCIAS))],
+            'categoria_escola_privada' => ['nullable', Rule::in(array_keys(\App\Models\Escola::CATEGORIAS_PRIVADA))],
             'email' => ['nullable', 'email', 'max:255'],
             'telefone' => ['nullable', 'string', 'max:30'],
             'endereco' => ['nullable', 'string', 'max:500'],

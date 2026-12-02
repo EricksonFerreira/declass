@@ -70,7 +70,10 @@ class EscolaController extends BaseController implements FiltroInterface, Resour
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbCreate('Escolas', 'escola.index', 'Criar', 'Gerenciar');
         $turnos = Escola::TURNOS;
 
-        return view('escola.add-edit', compact('breadcrumb', 'turnos'))
+        $dependencias = Escola::DEPENDENCIAS;
+        $categoriasPrivada = Escola::CATEGORIAS_PRIVADA;
+
+        return view('escola.add-edit', compact('breadcrumb', 'turnos', 'dependencias', 'categoriasPrivada'))
             ->with('titulo', $this->titulo);
     }
 
@@ -112,7 +115,10 @@ class EscolaController extends BaseController implements FiltroInterface, Resour
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbEdit('Escolas', 'escola.index', "Editar: {$escola->nome}");
         $turnos = Escola::TURNOS;
 
-        return view('escola.add-edit', compact('escola', 'breadcrumb', 'turnos'))
+        $dependencias = Escola::DEPENDENCIAS;
+        $categoriasPrivada = Escola::CATEGORIAS_PRIVADA;
+
+        return view('escola.add-edit', compact('escola', 'breadcrumb', 'turnos', 'dependencias', 'categoriasPrivada'))
             ->with('titulo', $this->titulo);
     }
 

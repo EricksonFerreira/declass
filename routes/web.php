@@ -203,6 +203,7 @@ Route::prefix(trim((string) config('app.admin_prefix', 'admin'), '/'))->group(fu
         'caixa',
         'competencia',
         'curso',
+        'educacenso',
         'agendamento',
         'fluxo_caixa',
         'dre',

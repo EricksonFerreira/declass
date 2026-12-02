@@ -23,6 +23,12 @@ class Pessoa extends Model
         'empresa_id',
         'nome',
         'nome_social',
+        'codigo_inep',
+        'nacionalidade',
+        'municipio_nascimento',
+        'uf_nascimento',
+        'nome_mae',
+        'raca_cor',
         'cpf',
         'rg',
         'data_nascimento',
@@ -40,6 +46,15 @@ class Pessoa extends Model
 
     protected $casts = [
         'data_nascimento' => 'date',
+    ];
+
+    public const RACAS = [
+        'nao_declarada' => 'Não declarada',
+        'branca' => 'Branca',
+        'preta' => 'Preta',
+        'parda' => 'Parda',
+        'amarela' => 'Amarela',
+        'indigena' => 'Indígena',
     ];
 
     public const SEXOS = [

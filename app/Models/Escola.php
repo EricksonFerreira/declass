@@ -19,11 +19,29 @@ class Escola extends Model
 {
     use HasAuditColumns, HasFactory, SoftDeletes;
 
+    public const DEPENDENCIAS = [
+        'federal' => 'Federal',
+        'estadual' => 'Estadual',
+        'municipal' => 'Municipal',
+        'privada' => 'Privada',
+    ];
+
+    public const CATEGORIAS_PRIVADA = [
+        'particular_com_fins' => 'Particular com fins lucrativos',
+        'particular_sem_fins' => 'Particular sem fins lucrativos',
+        'comunitaria' => 'Comunitária',
+        'confessional' => 'Confessional',
+        'filantropica' => 'Filantrópica',
+    ];
+
     protected $fillable = [
         'empresa_id',
         'nome',
         'slug',
         'cnpj',
+        'codigo_inep',
+        'dependencia_administrativa',
+        'categoria_escola_privada',
         'email',
         'telefone',
         'endereco',

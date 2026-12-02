@@ -405,6 +405,12 @@ return [
                     'can' => 'importacao.index',
                     'icon' => 'fas fa-file-import',
                 ],
+                [
+                    'text' => 'Educacenso/INEP',
+                    'route' => 'educacenso.index',
+                    'can' => 'educacenso.index',
+                    'icon' => 'fas fa-file-export',
+                ],
         [
             'text' => 'Agenda',
             'route' => 'portal.agenda',
