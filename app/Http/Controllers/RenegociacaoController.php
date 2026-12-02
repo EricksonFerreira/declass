@@ -2,40 +2,126 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Interfaces\FiltroInterface;
 use App\Models\Aluno;
 use App\Models\Renegociacao;
 use App\Services\BreadcrumbService;
 use App\Services\RenegociacaoService;
+use App\Traits\AtualizaFiltrosTrait;
+use App\Traits\FiltroTrait;
 use Illuminate\Http\Request;
 
 /**
  * Renegociacao de dividas: formulario a partir do extrato do aluno
  * (mensalidades filtradas), lista de acordos e cancelamento.
  */
-class RenegociacaoController extends Controller
+class RenegociacaoController extends BaseController implements FiltroInterface
 {
+    use AtualizaFiltrosTrait;
+    use FiltroTrait;
+
     public function __construct(
         protected RenegociacaoService $service,
         protected BreadcrumbService $breadcrumbService,
     ) {
+        $this->titulo = 'Renegociações';
+        $this->nomeFiltro = 'renegociacao';
+
         $this->middleware('can:renegociacao.index')->only('index');
         $this->middleware('can:renegociacao.create')->only('create');
         $this->middleware('can:renegociacao.store')->only('store');
         $this->middleware('can:renegociacao.cancelar')->only('cancelar');
+        $this->middleware('can:renegociacao.filtro')->only('filtro');
+        $this->middleware('can:renegociacao.removerFiltro')->only('removerFiltro');
     }
 
     public function index()
     {
-        $renegociacoes = Renegociacao::query()
+        $this->configurarSessao();
+
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+
+        $query = Renegociacao::query()
             ->with(['matricula.aluno.pessoa', 'itensNovos.mensalidade'])
-            ->orderByDesc('id')
-            ->paginate(15);
+            ->orderByDesc('id');
+
+        $renegociacoes = $this->aplicarFiltros($query, $itensFiltered)->paginate(15);
+
+        $filters = $this->obterFiltrosPrincipais();
+        $additionalFilters = $this->obterFiltrosSecundarios();
+
+        $this->atualizarFiltros($itensFiltered, $filters);
+        $this->atualizarFiltros($itensFiltered, $additionalFilters);
 
         return view('renegociacao.index', [
-            'titulo' => 'Renegociações',
+            'titulo' => $this->titulo,
             'breadcrumb' => $this->breadcrumbService->prepararBreadcrumbIndex('Renegociações', 'Financeiro'),
             'renegociacoes' => $renegociacoes,
+            'filters' => $filters,
+            'itensFiltered' => $itensFiltered,
+            'additionalFilters' => $additionalFilters,
+            'nomeFiltro' => $this->nomeFiltro,
         ]);
+    }
+
+    public function filtro(Request $request)
+    {
+        $this->criarFiltros($request, $this->nomeFiltro);
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function removerFiltro(Request $request)
+    {
+        $this->removeSessao($this->nomeFiltro, $request->input('atributo'));
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function configurarSessao()
+    {
+        session()->put("$this->nomeFiltro.urlPadrao", 'financeiro/renegociacao');
+        session()->put("$this->nomeFiltro.rotaRedirect", 'renegociacao.index');
+    }
+
+    public function obterFiltrosPrincipais(): array
+    {
+        return [
+            ['name' => 'aluno_nome', 'label' => 'Aluno', 'type' => 'text', 'typeWhere' => 'like'],
+        ];
+    }
+
+    public function obterFiltrosSecundarios(): array
+    {
+        return [
+            [
+                'name' => 'status', 'label' => 'Situação', 'type' => 'select',
+                'typeWhere' => 'where', 'options' => ['ativa' => 'Ativa', 'cancelada' => 'Cancelada'],
+            ],
+        ];
+    }
+
+    /** Aplica os filtros de sessao — aluno_nome filtra pela relacao matricula.aluno. */
+    private function aplicarFiltros($query, array $filters)
+    {
+        foreach ($filters as $field => $value) {
+            if (! is_array($value) || ! array_key_exists('valor', $value)) {
+                continue;
+            }
+
+            $typeWhere = $value['typeWhere'] ?? 'where';
+            $val = $value['valor'];
+
+            if ($field === 'aluno_nome') {
+                $query->whereHas('matricula.aluno.pessoa', fn ($q) => $q->where('nome', 'like', '%'.$val.'%'));
+            } elseif ($typeWhere === 'like') {
+                $query->where($field, 'like', '%'.$val.'%');
+            } else {
+                $query->where($field, $val);
+            }
+        }
+
+        return $query;
     }
 
     public function create(Request $request)

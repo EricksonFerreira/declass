@@ -16,6 +16,11 @@
 @endif
 
 <div class="card">
+    <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem;">
+        <div class="flex-grow-1">
+            <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
+        </div>
+    </div>
     <div class="card-body p-0">
         <div class="table-responsive">
             <table class="table table-striped mb-0">

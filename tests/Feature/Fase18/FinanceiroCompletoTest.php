@@ -422,3 +422,51 @@ test('cancelamento do acordo restaura origens e bloqueia com parcela paga', func
         expect($item->mensalidade->status)->toBe('cancelada');
     }
 });
+
+test('index de renegociacao filtra por nome do aluno e por status', function () {
+    $empresa = tenant();
+    $ids = setupFinanceiroF18($empresa);
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    $m1 = mensalidadeFixture($empresa, $ids, ['competencia' => '2026-01', 'valor' => 800]);
+    $service = app(\App\Services\RenegociacaoService::class);
+    $renegociacao = $service->renegociar($ids['aluno']->id, [
+        'mensalidade_ids' => [$m1->id],
+        'parcelas' => 2,
+        'primeiro_vencimento' => now()->addMonth()->toDateString(),
+    ]);
+
+    $nomeAluno = $ids['aluno']->pessoa->nome;
+
+    // sem filtro: o acordo aparece
+    $this->actingAs($user)->get(route('renegociacao.index'))
+        ->assertOk()
+        ->assertSee($nomeAluno);
+
+    // filtro com nome inexistente: nao aparece
+    $this->actingAs($user)->get(route('renegociacao.filtro', ['aluno_nome_like' => 'zzzinexistente']));
+    $this->actingAs($user)->get(route('renegociacao.index'))
+        ->assertOk()
+        ->assertDontSee($nomeAluno);
+
+    // filtro com o nome do aluno: aparece
+    $this->actingAs($user)->get(route('renegociacao.removerFiltro'));
+    $this->actingAs($user)->get(route('renegociacao.filtro', ['aluno_nome_like' => mb_substr($nomeAluno, 0, 6)]));
+    $this->actingAs($user)->get(route('renegociacao.index'))
+        ->assertOk()
+        ->assertSee($nomeAluno);
+
+    // filtro status cancelada: acordo ativo nao aparece
+    $this->actingAs($user)->get(route('renegociacao.removerFiltro'));
+    $this->actingAs($user)->get(route('renegociacao.filtro', ['status_where' => 'cancelada']));
+    $this->actingAs($user)->get(route('renegociacao.index'))
+        ->assertOk()
+        ->assertDontSee($nomeAluno);
+
+    // filtro status ativa: aparece
+    $this->actingAs($user)->get(route('renegociacao.removerFiltro'));
+    $this->actingAs($user)->get(route('renegociacao.filtro', ['status_where' => 'ativa']));
+    $this->actingAs($user)->get(route('renegociacao.index'))
+        ->assertOk()
+        ->assertSee($nomeAluno);
+});
