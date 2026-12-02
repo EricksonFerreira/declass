@@ -242,6 +242,32 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ---
 
+## B11 — Importação em massa de alunos e responsáveis (CSV)
+
+**O que é:** upload de CSV com colunas `nome_aluno, data_nascimento, nome_responsavel, cpf_responsavel, telefone_responsavel, email_responsavel, parentesco` (separador `;` ou `,`). Preview linha a linha com validação antes de gravar; confirmação reprocessa o arquivo (sem estado em sessão). Responsável é deduplicado pelo CPF — irmãos no arquivo compartilham o mesmo responsável e CPF já cadastrado é reutilizado; aluno com mesmo nome+nascimento no tenant é pulado.
+
+**Configuração:** menu Importação em Massa — sem configuração adicional.
+
+**Como testar:** CSV válido importa alunos e agrupa irmãos no mesmo responsável; linhas com erro são sinalizadas no preview e ignoradas; reimportar o mesmo arquivo não duplica; responsável com CPF já cadastrado é reutilizado em importações seguintes.
+
+**Arquivos:** `app/Services/ImportacaoAlunosService.php`, `app/Http/Controllers/ImportacaoAlunosController.php`, `resources/views/importacao/`, migration `2026_12_27_000012`, `tests/Feature/Fase36/ImportacaoAlunosTest.php`.
+
+---
+
+## B16 — Plano de contas multinível + controle de caixa
+
+**O que é (plano de contas):** árvore de contas de receita/despesa com código hierárquico automático (`1`, `1.1`, `1.2`) — filho herda o tipo do pai; contas com filhos exibem selo "grupo"; exclusão bloqueada quando há subcontas ou lançamentos vinculados (usar inativação). Lançamentos de contas a receber/despesas podem referenciar a conta analítica (coluna `plano_conta_id` disponível).
+
+**O que é (caixa):** um caixa aberto por vez com saldo inicial, movimentações manuais de entrada/saída (pagamentos em dinheiro, sangria, suprimento) com saldo calculado em tempo real, e fechamento com conferência do saldo físico informado — diferenças sinalizadas no histórico. Caixa fechado não aceita movimentações.
+
+**Configuração:** menu Financeiro → Plano de Contas e Caixa.
+
+**Como testar:** códigos `1`, `1.1`, `1.2` gerados na sequência; conta filha herda tipo do pai mesmo se informado outro; conta com filhos não exclui; caixa abre uma única vez; saldo calculado = inicial + entradas − saídas; fechamento com diferença registra o valor exato; fechado rejeita movimentação.
+
+**Arquivos:** `app/Models/{PlanoConta,Caixa,CaixaMovimentacao}.php`, `app/Http/Controllers/{PlanoConta,Caixa}Controller.php`, `resources/views/plano_contas/` e `caixa/`, migrations `2026_12_27_000013`/`000014`, `tests/Feature/Fase36/PlanoContasCaixaTest.php`.
+
+---
+
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
 | Item | Descrição pendente |
@@ -249,15 +275,13 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 | 8 | Gerador automático de grade horária (solver de alocação aula×professor×turma) |
 | 9 | Export Educacenso/INEP (layout oficial de registros) |
 | 12 | EAD/AVA com trilhas de curso, vídeo e progresso |
-| B11 | Importação de dados em massa (CSV/Excel: alunos, responsáveis) |
 | B14 | Avaliação por competências/habilidades (BNCC) e relatório descritivo individual |
-| B16 | Plano de contas multinível + controle de caixa |
 
 ---
 
 ## Operação e deploy
 
 - Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
-- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000011` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000014` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
 - Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).
