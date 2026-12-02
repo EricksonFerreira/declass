@@ -201,6 +201,7 @@ Route::prefix(trim((string) config('app.admin_prefix', 'admin'), '/'))->group(fu
         'importacao',
         'plano_contas',
         'caixa',
+        'competencia',
         'agendamento',
         'fluxo_caixa',
         'dre',

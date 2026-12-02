@@ -35,6 +35,7 @@
                 <a href="{{ route('boletim.aluno.pdf', array_merge(['aluno' => $aluno->id], $anoLetivoId ? ['ano_letivo_id' => $anoLetivoId] : [])) }}" class="btn btn-danger btn-sm" target="_blank"><i class="fa fa-file-pdf"></i> PDF</a>
                 <a href="{{ route('boletim.aluno.ficha', array_merge(['aluno' => $aluno->id], $anoLetivoId ? ['ano_letivo_id' => $anoLetivoId] : [])) }}" class="btn btn-outline-danger btn-sm" target="_blank" title="Ficha individual do aluno"><i class="fa fa-id-card"></i> Ficha individual</a>
                 <a href="{{ route('boletim.parecer', $aluno) }}" class="btn btn-outline-success btn-sm" title="Parecer descritivo gerado por IA"><i class="fas fa-robot"></i> Parecer IA</a>
+                <a href="{{ route('competencia.avaliar', $aluno) }}" class="btn btn-outline-info btn-sm" title="Avaliação por competências"><i class="fas fa-puzzle-piece"></i> Competências</a>
                 <a href="{{ route('boletim.turma', $turma->id) }}" class="btn btn-info btn-sm">Boletim da turma</a>
                 <a href="{{ route('boletim.index') }}" class="btn btn-secondary btn-sm">Voltar</a>
             </div>

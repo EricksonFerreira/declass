@@ -751,6 +751,12 @@ return [
                             'can' => 'boletim.index',
                             'icon' => 'fas fa-file-alt',
                         ],
+                [
+                    'text' => 'Competências',
+                    'route' => 'competencia.index',
+                    'can' => 'competencia.index',
+                    'icon' => 'fas fa-puzzle-piece',
+                ],
                     ],
                 ],
             ],

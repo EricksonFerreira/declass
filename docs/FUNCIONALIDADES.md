@@ -268,6 +268,18 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ---
 
+## B14 — Avaliação por competências (BNCC) + relatório descritivo
+
+**O que é:** catálogo de competências/habilidades da empresa com código (ex.: BNCC `EF01MA01`), vínculo opcional a disciplina e etapa — competências sem etapa valem para todos os alunos. Na tela do aluno (botão "Competências" no boletim), o professor marca o nível de desenvolvimento por período: não avaliado, em desenvolvimento, atingido parcialmente, atingido — com observação livre por item. O relatório descritivo individual agrupa as avaliações por disciplina, pronto para impressão. Marcação única por competência/período (salvar atualiza); competência já avaliada não pode ser excluída.
+
+**Configuração:** menu Competências — cadastre o catálogo da escola (pode colar os códigos BNCC). Sem configuração adicional.
+
+**Como testar:** cadastrar competência com etapa; marcar nível do aluno no período grava; salvar de novo atualiza em vez de duplicar; relatório lista código, descrição, nível e observação; competência avaliada não é excluída.
+
+**Arquivos:** `app/Models/{Competencia,CompetenciaAvaliacao}.php`, `app/Http/Controllers/CompetenciaController.php`, `resources/views/competencia/`, migrations `2026_12_27_000015`/`000016`, `tests/Feature/Fase36/CompetenciaTest.php`.
+
+---
+
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
 | Item | Descrição pendente |
@@ -275,13 +287,12 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 | 8 | Gerador automático de grade horária (solver de alocação aula×professor×turma) |
 | 9 | Export Educacenso/INEP (layout oficial de registros) |
 | 12 | EAD/AVA com trilhas de curso, vídeo e progresso |
-| B14 | Avaliação por competências/habilidades (BNCC) e relatório descritivo individual |
 
 ---
 
 ## Operação e deploy
 
 - Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
-- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000014` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000016` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
 - Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).
