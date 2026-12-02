@@ -68,6 +68,13 @@
         </div>
 
         <div class="col-lg-5">
+            <div class="card card-outline card-secondary">
+                <div class="card-body py-3">
+                    <i class="fas fa-code mr-1"></i> <strong>API pública:</strong> exponha alunos, turmas, matrículas, boletins e mensalidades para sistemas externos.
+                    <a href="{{ route('api_token.index') }}" class="btn btn-sm btn-outline-primary ml-2"><i class="fas fa-key mr-1"></i> Gerenciar tokens</a>
+                </div>
+            </div>
+
             <div class="card card-outline card-info">
                 <div class="card-header font-weight-bold"><i class="fas fa-bell mr-1"></i> Webhook (baixa automática)</div>
                 <div class="card-body">
