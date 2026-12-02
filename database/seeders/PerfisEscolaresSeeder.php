@@ -43,7 +43,7 @@ class PerfisEscolaresSeeder extends Seeder
             'plano_mensalidade.*', 'mensalidade.*', 'regua_cobranca.*', 'renegociacao.*', 'despesa.*', 'conta_receber.*', 'cheque.*', 'conciliacao.*', 'fluxo_caixa.*', 'dre.*',
             'financeiro_visao_geral.index', 'aviso.*', 'agendamento.*', 'livro.*', 'emprestimo.*',
             'veiculo.*', 'rota_transporte.*', 'transporte_aluno.*', 'cardapio.*', 'evento.*', 'pesquisa.*', 'saude.*', 'material.*',
-            'aluno.*', 'responsavel.*',
+            'aluno.*', 'responsavel.*', 'importacao.*',
         ],
 
         'diretor' => [
@@ -56,7 +56,7 @@ class PerfisEscolaresSeeder extends Seeder
             'plano_mensalidade.*', 'mensalidade.*', 'regua_cobranca.*', 'renegociacao.*', 'despesa.*', 'conta_receber.*', 'cheque.*', 'conciliacao.*', 'fluxo_caixa.*', 'dre.*',
             'financeiro_visao_geral.index', 'aviso.*', 'agendamento.*', 'livro.*', 'emprestimo.*',
             'veiculo.*', 'rota_transporte.*', 'transporte_aluno.*', 'cardapio.*', 'evento.*', 'pesquisa.*', 'saude.*', 'material.*',
-            'aluno.*', 'responsavel.*',
+            'aluno.*', 'responsavel.*', 'importacao.*',
         ],
 
         'vice_diretor' => [
@@ -69,7 +69,7 @@ class PerfisEscolaresSeeder extends Seeder
             'plano_mensalidade.*', 'mensalidade.*', 'regua_cobranca.*', 'renegociacao.*', 'despesa.*', 'conta_receber.*', 'cheque.*', 'conciliacao.*', 'fluxo_caixa.*', 'dre.*',
             'financeiro_visao_geral.index', 'aviso.*', 'agendamento.*', 'livro.*', 'emprestimo.*',
             'veiculo.*', 'rota_transporte.*', 'transporte_aluno.*', 'cardapio.*', 'evento.*', 'pesquisa.*', 'saude.*', 'material.*',
-            'aluno.*', 'responsavel.*',
+            'aluno.*', 'responsavel.*', 'importacao.*',
         ],
 
         'coordenador_pedagogico' => [
@@ -130,7 +130,7 @@ class PerfisEscolaresSeeder extends Seeder
             'veiculo.*', 'rota_transporte.*', 'transporte_aluno.*', 'cardapio.*', 'evento.*', 'pesquisa.*', 'saude.*', 'material.*',
             'plano_mensalidade.*', 'mensalidade.*',
             'despesa.*', 'conta_receber.*', 'cheque.*', 'conciliacao.*', 'fluxo_caixa.index', 'dre.index', 'financeiro_visao_geral.index',
-            'aluno.*', 'responsavel.*',
+            'aluno.*', 'responsavel.*', 'importacao.*',
         ],
 
         'auxiliar_secretaria' => [

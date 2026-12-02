@@ -399,6 +399,12 @@ return [
                     'can' => 'agendamento.index',
                     'icon' => 'fas fa-calendar-check',
                 ],
+                [
+                    'text' => 'Importação em Massa',
+                    'route' => 'importacao.index',
+                    'can' => 'importacao.index',
+                    'icon' => 'fas fa-file-import',
+                ],
         [
             'text' => 'Agenda',
             'route' => 'portal.agenda',
