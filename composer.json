@@ -41,10 +41,7 @@
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi",
-            "@php artisan optimize:clear --ansi || echo optimize:clear skipped",
-            "@php artisan storage:link --force --ansi || echo storage:link skipped",
-            "@php artisan migrate --force --ansi || echo migrate skipped"
+            "@php artisan package:discover --ansi"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
