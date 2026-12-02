@@ -348,3 +348,77 @@ test('lembretes de vencimento sao enviados uma unica vez', function () {
     Notification::assertNothingSent();
     Mail::assertNothingSent();
 });
+
+// ---------- Renegociacao ----------
+
+test('renegociacao cancela origens e cria parcelas com rateio correto', function () {
+    $empresa = tenant();
+    $ids = setupFinanceiroF18($empresa);
+
+    $m1 = mensalidadeFixture($empresa, $ids, ['competencia' => '2026-01', 'valor' => 1000, 'vencimento' => '2026-01-10']);
+    $m2 = mensalidadeFixture($empresa, $ids, ['competencia' => '2026-02', 'valor' => 1000, 'vencimento' => '2026-02-10']);
+    $m3 = mensalidadeFixture($empresa, $ids, ['competencia' => '2026-03', 'valor' => 500, 'vencimento' => '2026-03-10']);
+
+    $service = app(\App\Services\RenegociacaoService::class);
+    $renegociacao = $service->renegociar($ids['aluno']->id, [
+        'mensalidade_ids' => [$m1->id, $m2->id, $m3->id],
+        'desconto' => 100,
+        'acrescimo' => 50,
+        'parcelas' => 3,
+        'primeiro_vencimento' => '2026-04-10',
+    ]);
+
+    // total: 2500 - 100 + 50 = 2450 em 3x → base 816.67, residual abatido na 1ª (816.66)
+    expect($renegociacao->valor_total)->toBe(2450.0)
+        ->and($renegociacao->itensOrigem)->toHaveCount(3)
+        ->and($renegociacao->itensNovos)->toHaveCount(3);
+
+    foreach ([$m1, $m2, $m3] as $m) {
+        expect($m->fresh()->status)->toBe('cancelada');
+    }
+
+    $novas = $renegociacao->itensNovos()->with('mensalidade')->get()->sortBy('mensalidade.vencimento')->values();
+    expect((float) $novas[0]->mensalidade->valor)->toBe(816.66)
+        ->and((float) $novas[1]->mensalidade->valor)->toBe(816.67)
+        ->and($novas[0]->mensalidade->vencimento->toDateString())->toBe('2026-04-10')
+        ->and($novas[2]->mensalidade->vencimento->toDateString())->toBe('2026-06-10');
+
+    // soma das parcelas bate o total do acordo
+    expect(round($novas->sum(fn ($i) => $i->mensalidade->valor), 2))->toBe(2450.0);
+});
+
+test('cancelamento do acordo restaura origens e bloqueia com parcela paga', function () {
+    $empresa = tenant();
+    $ids = setupFinanceiroF18($empresa);
+
+    $m1 = mensalidadeFixture($empresa, $ids, ['competencia' => '2026-01', 'valor' => 800]);
+    $service = app(\App\Services\RenegociacaoService::class);
+
+    $renegociacao = $service->renegociar($ids['aluno']->id, [
+        'mensalidade_ids' => [$m1->id],
+        'parcelas' => 2,
+        'primeiro_vencimento' => now()->addMonth()->toDateString(),
+    ]);
+
+    // paga uma parcela → cancelamento bloqueado
+    $parcela = $renegociacao->itensNovos()->first()->mensalidade;
+    $parcela->update(['status' => 'paga', 'data_pagamento' => now()->toDateString()]);
+
+    try {
+        $service->cancelar($renegociacao->fresh());
+        $this->fail('Deveria ter bloqueado o cancelamento com parcela paga.');
+    } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
+        expect($e->getStatusCode())->toBe(422);
+    }
+
+    // desfaz o pagamento e cancela
+    $parcela->update(['status' => 'pendente', 'data_pagamento' => null]);
+    $service->cancelar($renegociacao->fresh());
+
+    expect($renegociacao->fresh()->status)->toBe('cancelada')
+        ->and($m1->fresh()->status)->toBe('pendente');
+
+    foreach ($renegociacao->itensNovos()->with('mensalidade')->get() as $item) {
+        expect($item->mensalidade->status)->toBe('cancelada');
+    }
+});

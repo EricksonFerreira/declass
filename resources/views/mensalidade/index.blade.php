@@ -56,6 +56,9 @@
             <strong>Extrato: {{ $alunoSel->pessoa->nome ?? 'Aluno #'.$alunoSel->id }}</strong>
             <div class="small">Mostrando apenas as mensalidades deste aluno.</div>
         </div>
+        @can('renegociacao.create')
+            <a href="{{ route('renegociacao.create', ['aluno_id' => $alunoSel->id]) }}" class="btn btn-sm btn-warning" title="Agrupar dívidas em um novo parcelamento"><i class="fas fa-handshake"></i> Renegociar</a>
+        @endcan
         <a href="{{ route('mensalidade.removerFiltro', ['atributo' => 'aluno_id']) }}" class="btn btn-sm btn-outline-info">Ver todos</a>
     </div>
 @endif

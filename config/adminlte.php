@@ -884,6 +884,12 @@ return [
                     'icon' => 'fas fa-bell',
                 ],
                 [
+                    'text' => 'Renegociações',
+                    'route' => 'renegociacao.index',
+                    'can' => 'renegociacao.index',
+                    'icon' => 'fas fa-handshake',
+                ],
+                [
                     'text' => 'Contas a Pagar',
                     'route' => 'despesa.index',
                     'can' => 'despesa.index',
