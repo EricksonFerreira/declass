@@ -450,6 +450,13 @@ return [
             'somente_portal' => true,
         ],
         [
+            'text' => 'Contratos',
+            'route' => 'portal.contratos',
+            'can' => 'portal.contratos',
+            'icon' => 'fas fa-file-signature',
+            'somente_portal' => true,
+        ],
+        [
             'text' => 'Documentos',
             'route' => 'portal.documentos',
             'can' => 'portal.documentos',
@@ -541,6 +548,12 @@ return [
                             'route' => 'matricula.rematricula',
                             'can' => 'matricula.rematricula',
                             'icon' => 'fas fa-exchange-alt',
+                        ],
+                        [
+                            'text' => 'Contratos',
+                            'route' => 'contrato.index',
+                            'can' => 'contrato.index',
+                            'icon' => 'fas fa-file-signature',
                         ],
                         [
                             'text' => 'Pré-matrículas',
@@ -905,6 +918,12 @@ return [
                     'route' => 'bolsa_solicitacao.index',
                     'can' => 'bolsa_solicitacao.index',
                     'icon' => 'fas fa-percent',
+                ],
+                [
+                    'text' => 'Cobranças WhatsApp',
+                    'route' => 'whatsapp_cobranca.index',
+                    'can' => 'whatsapp_cobranca.index',
+                    'icon' => 'fab fa-whatsapp',
                 ],
                 [
                     'text' => 'Renegociações',

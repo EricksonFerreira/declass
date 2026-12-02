@@ -22,6 +22,7 @@ class ReguaCobranca extends Model
         'dias',
         'canal_app',
         'canal_email',
+        'canal_whatsapp',
         'ativo',
     ];
 
@@ -29,6 +30,7 @@ class ReguaCobranca extends Model
         'dias' => 'int',
         'canal_app' => 'bool',
         'canal_email' => 'bool',
+        'canal_whatsapp' => 'bool',
         'ativo' => 'bool',
     ];
 

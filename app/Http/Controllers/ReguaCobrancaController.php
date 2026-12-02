@@ -39,8 +39,8 @@ class ReguaCobrancaController extends Controller
     {
         $dados = $this->validar($request);
 
-        if (! $dados['canal_app'] && ! $dados['canal_email']) {
-            return back()->withInput()->with('error', 'Escolha ao menos um canal: portal ou e-mail.');
+        if (! $dados['canal_app'] && ! $dados['canal_email'] && ! $dados['canal_whatsapp']) {
+            return back()->withInput()->with('error', 'Escolha ao menos um canal: portal, e-mail ou WhatsApp.');
         }
 
         $existe = ReguaCobranca::query()->where('dias', $dados['dias'])->exists();
@@ -58,8 +58,8 @@ class ReguaCobrancaController extends Controller
         $regra = ReguaCobranca::findOrFail($id);
         $dados = $this->validar($request);
 
-        if (! $dados['canal_app'] && ! $dados['canal_email']) {
-            return back()->with('error', 'Escolha ao menos um canal: portal ou e-mail.');
+        if (! $dados['canal_app'] && ! $dados['canal_email'] && ! $dados['canal_whatsapp']) {
+            return back()->with('error', 'Escolha ao menos um canal: portal, e-mail ou WhatsApp.');
         }
 
         $existe = ReguaCobranca::query()->where('dias', $dados['dias'])->where('id', '!=', $regra->id)->exists();
@@ -92,6 +92,7 @@ class ReguaCobrancaController extends Controller
             'dias' => (int) $dados['dias'],
             'canal_app' => $request->boolean('canal_app'),
             'canal_email' => $request->boolean('canal_email'),
+            'canal_whatsapp' => $request->boolean('canal_whatsapp'),
             'ativo' => $request->boolean('ativo', true),
         ];
     }

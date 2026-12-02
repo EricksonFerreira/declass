@@ -101,6 +101,10 @@ class LembrarVencimentosCommand extends Command
             $usados[] = 'email';
         }
 
+        if (($regra->canal_whatsapp ?? false) && $this->enfileirarWhatsapp($mensalidade, $regra)) {
+            $usados[] = 'whatsapp';
+        }
+
         return implode('+', $usados);
     }
 
@@ -174,6 +178,46 @@ class LembrarVencimentosCommand extends Command
         }
 
         return $enviou;
+    }
+
+    /**
+     * Enfileira a cobranca no WhatsApp: o texto fica pronto para a
+     * secretaria disparar pelo wa.me (envio automatico exige API
+     * oficial, que e paga e configurada pela propria escola).
+     */
+    private function enfileirarWhatsapp(Mensalidade $mensalidade, ReguaCobranca $regra): bool
+    {
+        $aluno = $mensalidade->matricula->aluno;
+        [, $mensagem] = $this->textos($mensalidade, $regra);
+        $mensagem = 'Olá! '.ucfirst($mensagem).' Qualquer dúvida, estamos à disposição.';
+
+        $enfileirou = false;
+        $telefonesVistos = [];
+
+        foreach ($aluno->responsaveis as $responsavel) {
+            $pessoa = $responsavel->pessoa;
+            $telefone = $pessoa?->celular ?: $pessoa?->telefone;
+            $digitos = preg_replace('/\D+/', '', (string) $telefone);
+
+            if (strlen($digitos) < 10 || isset($telefonesVistos[$digitos])) {
+                continue;
+            }
+            $telefonesVistos[$digitos] = true;
+
+            \App\Models\WhatsappMensagem::create([
+                'empresa_id' => $mensalidade->empresa_id,
+                'mensalidade_id' => $mensalidade->id,
+                'regua_cobranca_id' => $regra->id,
+                'origem' => 'regua',
+                'destinatario_nome' => $pessoa?->nome ?? 'responsável',
+                'telefone' => $digitos,
+                'mensagem' => $mensagem,
+                'status' => 'pendente',
+            ]);
+            $enfileirou = true;
+        }
+
+        return $enfileirou;
     }
 
     /** Titulo e corpo do lembrete conforme o momento da regra. */

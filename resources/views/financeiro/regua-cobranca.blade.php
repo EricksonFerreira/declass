@@ -95,6 +95,10 @@
                             <input type="checkbox" class="form-check-input" id="canal_email" name="canal_email" value="1" {{ old('canal_email', true) ? 'checked' : '' }}>
                             <label class="form-check-label" for="canal_email">E-mail dos responsáveis</label>
                         </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="canal_whatsapp" name="canal_whatsapp" value="1" {{ old('canal_whatsapp') ? 'checked' : '' }}>
+                            <label class="form-check-label" for="canal_whatsapp">WhatsApp (fila de envio manual)</label>
+                        </div>
                     </div>
                     <input type="hidden" name="ativo" value="1">
                 </div>
@@ -142,6 +146,10 @@
                         <div class="form-check">
                             <input type="checkbox" class="form-check-input" id="edit_canal_email_{{ $regra->id }}" name="canal_email" value="1" {{ $regra->canal_email ? 'checked' : '' }}>
                             <label class="form-check-label" for="edit_canal_email_{{ $regra->id }}">E-mail dos responsáveis</label>
+                        </div>
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="edit_canal_whatsapp_{{ $regra->id }}" name="canal_whatsapp" value="1" {{ $regra->canal_whatsapp ? 'checked' : '' }}>
+                            <label class="form-check-label" for="edit_canal_whatsapp_{{ $regra->id }}">WhatsApp (fila de envio manual)</label>
                         </div>
                     </div>
                     <div class="form-check">
