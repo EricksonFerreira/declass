@@ -14,6 +14,7 @@
         <span class="font-weight-bold">Médias por disciplina ({{ $disciplinas->count() }}) · {{ $total_aulas }} aula(s) registrada(s)</span>
         <div>
             <a href="{{ route('boletim.turma.pdf', $turma->id) }}" class="btn btn-sm btn-danger" target="_blank"><i class="fa fa-file-pdf"></i> PDF</a>
+            <a href="{{ route('boletim.turma.ata', $turma->id) }}" class="btn btn-sm btn-outline-danger" target="_blank" title="Ata final de resultados com assinaturas"><i class="fa fa-file-signature"></i> Ata final</a>
             <a href="{{ route('boletim.index') }}" class="btn btn-sm btn-secondary">Voltar</a>
         </div>
     </div>
