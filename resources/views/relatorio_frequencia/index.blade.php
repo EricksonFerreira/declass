@@ -5,6 +5,10 @@
 @section('content_header')
     <x-breadcrumb :breadcrumbs="$breadcrumb" />
     <x-page-title :title="$titulo" subtitle="Assiduidade dos alunos — piores índices primeiro" />
+<div class="mb-2 d-flex" style="gap:.4rem;">
+    <a href="{{ route('relatorio_frequencia.export_excel', request()->query()) }}" class="btn btn-sm btn-success" title="Exportar em planilha Excel"><i class="fa fa-file-excel"></i> Excel</a>
+    <a href="{{ route('relatorio_frequencia.export_pdf', request()->query()) }}" class="btn btn-sm btn-danger" target="_blank" title="Exportar em PDF"><i class="fa fa-file-pdf"></i> PDF</a>
+</div>
 @stop
 
 @push('css')

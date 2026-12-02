@@ -24,7 +24,7 @@ class RelatorioInadimplenciaController extends BaseController implements FiltroI
         $this->titulo = 'Relatório de Inadimplência';
         $this->nomeFiltro = 'relatorio_inadimplencia';
 
-        $this->middleware('can:relatorio_inadimplencia.index')->only('index');
+        $this->middleware('can:relatorio_inadimplencia.index')->only(['index', 'exportExcel', 'exportPdf']);
         $this->middleware('can:relatorio_inadimplencia.filtro')->only('filtro');
         $this->middleware('can:relatorio_inadimplencia.removerFiltro')->only('removerFiltro');
         $this->middleware('can:relatorio_inadimplencia.setPerPage')->only('setPerPage');
@@ -151,4 +151,46 @@ class RelatorioInadimplenciaController extends BaseController implements FiltroI
             ->limit(24)
             ->pluck('competencia');
     }
+
+    /** Colunas e linhas do relatorio para exportacao (mesmos filtros da tela). */
+    private function dadosExportacao(): array
+    {
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+        $itens = $this->mensalidadeService->relatorioInadimplencia($itensFiltered, 5000);
+
+        $cabecalhos = ['Aluno', 'Turma', 'Escola', 'Competência', 'Vencimento', 'Valor (R$)', 'Situação', 'Atraso (dias)'];
+        $linhas = collect($itens->items())->map(function ($m) {
+            $venc = \Carbon\Carbon::parse($m->vencimento);
+
+            return [
+                $m->aluno,
+                $m->turma,
+                $m->escola,
+                $m->competencia,
+                $venc->format('d/m/Y'),
+                number_format((float) $m->valor, 2, ',', '.'),
+                ucfirst($m->situacao),
+                $m->situacao === 'vencida' ? (int) $venc->diffInDays(now()) : '',
+            ];
+        })->all();
+
+        return [$cabecalhos, $linhas];
+    }
+
+    /** Exporta o relatorio filtrado em planilha XLSX. */
+    public function exportExcel(\App\Services\RelatorioExportService $export)
+    {
+        [$cabecalhos, $linhas] = $this->dadosExportacao();
+
+        return $export->excelDownload('Relatório de Inadimplência', $cabecalhos, $linhas, 'relatorio-inadimplencia.xlsx');
+    }
+
+    /** Exporta o relatorio filtrado em PDF (paisagem). */
+    public function exportPdf(\App\Services\RelatorioExportService $export)
+    {
+        [$cabecalhos, $linhas] = $this->dadosExportacao();
+
+        return $export->pdfDownload('Relatório de Inadimplência', $cabecalhos, $linhas, 'relatorio-inadimplencia.pdf');
+    }
 }
+

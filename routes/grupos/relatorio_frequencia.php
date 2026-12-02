@@ -13,4 +13,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('relatorio-frequencia', [RelatorioFrequenciaController::class, 'index'])
         ->name('relatorio_frequencia.index');
+    Route::get('relatorio-frequencia/export/excel', [RelatorioFrequenciaController::class, 'exportExcel'])->name('relatorio_frequencia.export_excel');
+    Route::get('relatorio-frequencia/export/pdf', [RelatorioFrequenciaController::class, 'exportPdf'])->name('relatorio_frequencia.export_pdf');
 });

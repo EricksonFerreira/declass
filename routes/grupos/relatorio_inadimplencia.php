@@ -13,4 +13,6 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('relatorio-inadimplencia', [RelatorioInadimplenciaController::class, 'index'])
         ->name('relatorio_inadimplencia.index');
+    Route::get('relatorio-inadimplencia/export/excel', [RelatorioInadimplenciaController::class, 'exportExcel'])->name('relatorio_inadimplencia.export_excel');
+    Route::get('relatorio-inadimplencia/export/pdf', [RelatorioInadimplenciaController::class, 'exportPdf'])->name('relatorio_inadimplencia.export_pdf');
 });

@@ -24,7 +24,7 @@ class RelatorioFrequenciaController extends BaseController implements FiltroInte
         $this->titulo = 'Relatório de Frequência';
         $this->nomeFiltro = 'relatorio_frequencia';
 
-        $this->middleware('can:relatorio_frequencia.index')->only('index');
+        $this->middleware('can:relatorio_frequencia.index')->only(['index', 'exportExcel', 'exportPdf']);
         $this->middleware('can:relatorio_frequencia.filtro')->only('filtro');
         $this->middleware('can:relatorio_frequencia.removerFiltro')->only('removerFiltro');
         $this->middleware('can:relatorio_frequencia.setPerPage')->only('setPerPage');
@@ -143,4 +143,46 @@ class RelatorioFrequenciaController extends BaseController implements FiltroInte
             ],
         ];
     }
+
+    /** Colunas e linhas do relatorio para exportacao (mesmos filtros da tela). */
+    private function dadosExportacao(): array
+    {
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+        $itens = $this->frequenciaService->consolidadoFaltas($itensFiltered, 5000);
+
+        $cabecalhos = ['Aluno', 'Turma', 'Escola', 'Presenças', 'Justificadas', 'Faltas', 'Total', 'Frequência %'];
+        $linhas = collect($itens->items())->map(function ($m) {
+            $pct = $m->total > 0 ? round((($m->total - $m->falta) / $m->total) * 100, 1) : null;
+
+            return [
+                $m->aluno,
+                $m->turma,
+                $m->escola,
+                $m->presente,
+                $m->justificada,
+                $m->falta,
+                $m->total,
+                $pct !== null ? number_format($pct, 1, ',', '.') : '—',
+            ];
+        })->all();
+
+        return [$cabecalhos, $linhas];
+    }
+
+    /** Exporta o relatorio filtrado em planilha XLSX. */
+    public function exportExcel(\App\Services\RelatorioExportService $export)
+    {
+        [$cabecalhos, $linhas] = $this->dadosExportacao();
+
+        return $export->excelDownload('Relatório de Frequência', $cabecalhos, $linhas, 'relatorio-frequencia.xlsx');
+    }
+
+    /** Exporta o relatorio filtrado em PDF (paisagem). */
+    public function exportPdf(\App\Services\RelatorioExportService $export)
+    {
+        [$cabecalhos, $linhas] = $this->dadosExportacao();
+
+        return $export->pdfDownload('Relatório de Frequência', $cabecalhos, $linhas, 'relatorio-frequencia.pdf');
+    }
 }
+
