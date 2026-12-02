@@ -393,24 +393,6 @@ return [
             'icon' => 'fas fa-bullhorn',
             'somente_portal' => true,
         ],
-                [
-                    'text' => 'Agendamentos',
-                    'route' => 'agendamento.index',
-                    'can' => 'agendamento.index',
-                    'icon' => 'fas fa-calendar-check',
-                ],
-                [
-                    'text' => 'Importação em Massa',
-                    'route' => 'importacao.index',
-                    'can' => 'importacao.index',
-                    'icon' => 'fas fa-file-import',
-                ],
-                [
-                    'text' => 'Educacenso/INEP',
-                    'route' => 'educacenso.index',
-                    'can' => 'educacenso.index',
-                    'icon' => 'fas fa-file-export',
-                ],
         [
             'text' => 'Agenda',
             'route' => 'portal.agenda',
@@ -618,6 +600,24 @@ return [
                     ],
                 ],
                 [
+                    'text' => 'Dados e Integrações',
+                    'icon' => 'fas fa-database',
+                    'submenu' => [
+                        [
+                            'text' => 'Importação em Massa',
+                            'route' => 'importacao.index',
+                            'can' => 'importacao.index',
+                            'icon' => 'fas fa-file-import',
+                        ],
+                        [
+                            'text' => 'Educacenso/INEP',
+                            'route' => 'educacenso.index',
+                            'can' => 'educacenso.index',
+                            'icon' => 'fas fa-file-export',
+                        ],
+                    ],
+                ],
+                [
                     'text' => 'Alunos e Família',
                     'icon' => 'fas fa-user-graduate',
                     'submenu' => [
@@ -669,6 +669,12 @@ return [
                     'text' => 'Acompanhamento',
                     'icon' => 'fas fa-tasks',
                     'submenu' => [
+                        [
+                            'text' => 'Agendamentos',
+                            'route' => 'agendamento.index',
+                            'can' => 'agendamento.index',
+                            'icon' => 'fas fa-calendar-check',
+                        ],
                         [
                             'text' => 'Ocorrências',
                             'route' => 'ocorrencia.index',

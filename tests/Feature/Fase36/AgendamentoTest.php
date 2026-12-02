@@ -122,3 +122,79 @@ test('slot passado ou inativo nao aceita reserva', function () {
         'slot_id' => $slot->id, 'assunto' => 'Passado',
     ])->assertNotFound();
 });
+
+test('index de agendamentos filtra por familia, status e data', function () {
+    $empresa = tenant();
+    $ids = setupPortal($empresa);
+    $userFamilia = responsavelComVinculo($empresa, $ids);
+    $userFamilia->update(['name' => 'Mariazzzz Familia']);
+    $coordenador = usuarioTenant($empresa, 'coordenador_pedagogico');
+
+    $slotComReserva = slotFuturo($empresa, ['user_id' => $coordenador->id, 'hora_inicio' => '14:00']);
+    $slotVazio = slotFuturo($empresa, ['user_id' => $coordenador->id, 'hora_inicio' => '16:00', 'data' => now()->addDays(8)->toDateString()]);
+
+    // reserva da familia no primeiro slot
+    $this->actingAs($userFamilia)->post(route('portal.agendamentos.store'), [
+        'slot_id' => $slotComReserva->id,
+        'aluno_id' => $ids['aluno']->id,
+        'assunto' => 'Desempenho',
+    ]);
+
+    // sem filtro: os dois slots aparecem na listagem
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertOk()
+        ->assertSee('14:00')
+        ->assertSee('16:00');
+
+    // familia inexistente esconde os dois (nenhum slot tem reserva desse nome)
+    $this->actingAs($coordenador)->get(route('agendamento.filtro', ['familia_like' => 'zzzinexistente']));
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertDontSee('14:00')
+        ->assertDontSee('16:00');
+
+    // nome parcial da familia: so o slot com reserva dela permanece
+    $this->actingAs($coordenador)->get(route('agendamento.filtro', ['familia_like' => 'Mariazzzz']));
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertSee('14:00')
+        ->assertDontSee('16:00');
+
+    // status realizado: o slot tem reserva apenas agendada — some da lista
+    session()->forget('agendamento.filtro');
+    $this->actingAs($coordenador)->get(route('agendamento.filtro', ['status_where' => 'realizado']));
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertDontSee('14:00');
+
+    // status agendado: o slot com reserva agendada permanece
+    session()->forget('agendamento.filtro');
+    $this->actingAs($coordenador)->get(route('agendamento.filtro', ['status_where' => 'agendado']));
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertSee('14:00')
+        ->assertDontSee('16:00');
+
+    // filtro por data exata do segundo slot
+    session()->forget('agendamento.filtro');
+    $this->actingAs($coordenador)->get(route('agendamento.filtro', ['data_where' => now()->addDays(8)->toDateString()]));
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertSee('16:00')
+        ->assertDontSee('14:00');
+
+    // remover o filtro restaura a listagem completa
+    session()->forget('agendamento.filtro');
+    $this->actingAs($coordenador)->get(route('agendamento.removerFiltro', ['atributo' => 'data_where']));
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertSee('14:00')
+        ->assertSee('16:00');
+});
+
+test('index de agendamentos exibe calendario e navegacao de mes', function () {
+    $empresa = tenant();
+    $coordenador = usuarioTenant($empresa, 'coordenador_pedagogico');
+    slotFuturo($empresa, ['user_id' => $coordenador->id]);
+
+    $this->actingAs($coordenador)->get(route('agendamento.index'))
+        ->assertOk()
+        ->assertSee('agenda-cal')
+        ->assertSee('tab-calendario')
+        ->assertSee('tab-lista')
+        ->assertSee('modalAbrirSlot');
+});
