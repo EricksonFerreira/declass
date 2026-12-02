@@ -119,3 +119,78 @@ test('painel lista emissoes pendentes', function () {
         ->assertOk()
         ->assertSee('800');
 });
+
+test('painel de nfse filtra por tomador, status e competencia', function () {
+    $empresa = tenant();
+    $ids = setupPortal($empresa);
+    $user = usuarioTenant($empresa, 'financeiro');
+
+    $mensalidade = mensalidadeRecebida($ids, $empresa);
+
+    NfseEmissao::create([
+        'empresa_id' => $empresa->id,
+        'mensalidade_id' => $mensalidade->id,
+        'matricula_id' => $ids['matricula']->id,
+        'status' => 'pendente',
+        'valor' => 800,
+        'tomador_nome' => 'Ana Beatriz Tomadora',
+        'descricao' => 'Mensalidade 2026-03',
+        'competencia' => '2026-03',
+    ]);
+    NfseEmissao::create([
+        'empresa_id' => $empresa->id,
+        'mensalidade_id' => $mensalidade->id,
+        'matricula_id' => $ids['matricula']->id,
+        'status' => 'emitida',
+        'valor' => 800,
+        'tomador_nome' => 'Carlos Outro Responsavel',
+        'descricao' => 'Mensalidade 2026-04',
+        'competencia' => '2026-04',
+        'numero_nfse' => '12345',
+    ]);
+
+    // sem filtro: ambos aparecem
+    $this->actingAs($user)->get(route('nfse.index'))
+        ->assertOk()
+        ->assertSee('Ana Beatriz')
+        ->assertSee('Carlos Outro');
+
+    // tomador inexistente: nenhum aparece
+    $this->actingAs($user)->get(route('nfse.filtro', ['tomador_nome_like' => 'zzzinexistente']));
+    $this->actingAs($user)->get(route('nfse.index'))
+        ->assertOk()
+        ->assertDontSee('Ana Beatriz')
+        ->assertDontSee('Carlos Outro');
+
+    // tomador parcial: so a Ana aparece
+    $this->actingAs($user)->get(route('nfse.removerFiltro'));
+    $this->actingAs($user)->get(route('nfse.filtro', ['tomador_nome_like' => 'Ana Beatriz']));
+    $this->actingAs($user)->get(route('nfse.index'))
+        ->assertOk()
+        ->assertSee('Ana Beatriz')
+        ->assertDontSee('Carlos Outro');
+
+    // status emitida: so o Carlos aparece
+    $this->actingAs($user)->get(route('nfse.removerFiltro'));
+    $this->actingAs($user)->get(route('nfse.filtro', ['status_where' => 'emitida']));
+    $this->actingAs($user)->get(route('nfse.index'))
+        ->assertOk()
+        ->assertDontSee('Ana Beatriz')
+        ->assertSee('Carlos Outro');
+
+    // competencia 2026-03: so a Ana aparece
+    $this->actingAs($user)->get(route('nfse.removerFiltro'));
+    $this->actingAs($user)->get(route('nfse.filtro', ['competencia_like' => '2026-03']));
+    $this->actingAs($user)->get(route('nfse.index'))
+        ->assertOk()
+        ->assertSee('Ana Beatriz')
+        ->assertDontSee('Carlos Outro');
+
+    // numero da nota
+    $this->actingAs($user)->get(route('nfse.removerFiltro'));
+    $this->actingAs($user)->get(route('nfse.filtro', ['numero_nfse_like' => '12345']));
+    $this->actingAs($user)->get(route('nfse.index'))
+        ->assertOk()
+        ->assertDontSee('Ana Beatriz')
+        ->assertSee('Carlos Outro');
+});

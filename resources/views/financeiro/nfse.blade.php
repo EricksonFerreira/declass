@@ -16,17 +16,11 @@
     @endif
 
     <div class="card">
-        <div class="card-header">
-            <form method="GET" action="{{ route('nfse.index') }}" class="form-inline">
-                <label class="mr-2">Situação:</label>
-                <select name="status" class="form-control form-control-sm mr-2" onchange="this.form.submit()">
-                    <option value="">Todas</option>
-                    @foreach($opcoesStatus as $chave => $rotulo)
-                        <option value="{{ $chave }}" {{ $status === $chave ? 'selected' : '' }}>{{ $rotulo }}</option>
-                    @endforeach
-                </select>
-                <a href="{{ route('empresa.integracoes') }}" class="btn btn-sm btn-outline-secondary ml-auto"><i class="fas fa-cog mr-1"></i> Configurar NFS-e</a>
-            </form>
+        <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem;">
+            <div class="flex-grow-1">
+                <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
+            </div>
+            <a href="{{ route('empresa.integracoes') }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-cog mr-1"></i> Configurar NFS-e</a>
         </div>
         <div class="card-body p-0 table-responsive">
             <table class="table table-striped mb-0">
