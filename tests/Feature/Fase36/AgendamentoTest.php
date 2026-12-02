@@ -198,3 +198,36 @@ test('index de agendamentos exibe calendario e navegacao de mes', function () {
         ->assertSee('tab-lista')
         ->assertSee('modalAbrirSlot');
 });
+
+test('slot nasce com a empresa da sessao do superadmin', function () {
+    $empresa = tenant();
+    $admin = superadmin();
+
+    // Sem empresa selecionada: orientacao amigavel, nada gravado.
+    $this->actingAs($admin)
+        ->withSession(['empresa_context_id' => 0])
+        ->post(route('agendamento.slots.store'), [
+            'data' => now()->addDays(3)->toDateString(),
+            'hora_inicio' => '09:30',
+            'duracao_min' => 30,
+            'vagas' => 1,
+        ])
+        ->assertSessionHas('error');
+
+    expect(AgendamentoSlot::withoutGlobalScopes()->count())->toBe(0);
+
+    // Com a empresa da sessao: o slot nasce vinculado a ela.
+    $this->actingAs($admin)
+        ->withSession(['empresa_context_id' => $empresa->id])
+        ->post(route('agendamento.slots.store'), [
+            'data' => now()->addDays(3)->toDateString(),
+            'hora_inicio' => '09:30',
+            'duracao_min' => 30,
+            'vagas' => 1,
+        ])
+        ->assertSessionHas('success');
+
+    $slot = AgendamentoSlot::withoutGlobalScopes()->first();
+    expect($slot)->not->toBeNull()
+        ->and((int) $slot->empresa_id)->toBe($empresa->id);
+});
