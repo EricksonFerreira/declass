@@ -158,6 +158,66 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 
 ---
 
+## B13 — Bloqueio de serviços do portal por inadimplência
+
+**O que é:** quando há mensalidade vencida além da tolerância, serviços escolhidos do portal da família (horários, frequência, notas e turmas) exibem uma tela de bloqueio amigável orientando a regularizar. O financeiro nunca é bloqueado — a família precisa conseguir ver e pagar a pendência. Quitada a mensalidade, o acesso volta automaticamente.
+
+**Configuração:** tela de Integrações da empresa → seção "Bloqueio por inadimplência": marque as áreas suspensas e a tolerância em dias após o vencimento (0 = bloqueia no dia seguinte). Serviços bloqueáveis definidos em `BloqueioInadimplenciaService::SERVICOS`.
+
+**Como testar:** empresa sem configuração → portal normal; configurada com mensalidade vencida além da tolerância → área configurada mostra a tela de bloqueio e as demais continuam abertas; dentro da tolerância → acesso normal; quitar a mensalidade → acesso liberado.
+
+**Arquivos:** `app/Services/BloqueioInadimplenciaService.php`, `resources/views/portal/bloqueado.blade.php`, migration `2026_12_27_000001`, `tests/Feature/Fase36/BloqueioInadimplenciaTest.php`.
+
+---
+
+## B12 — Rematrícula online self-service pelos pais
+
+**O que é:** a secretaria abre a rematrícula online para um ano letivo de destino; a família vê um banner na home do portal e rematricula cada aluno escolhendo a turma — mesma regra da rematrícula em lote (não duplica matrícula, número de chamada sequencial, plano/bolsa copiados). Quem já está matriculado no ano de destino aparece como "Rematriculado".
+
+**Configuração:** `Matrícula → Rematrícula` → card "Rematrícula online": ative o checkbox e escolha o ano letivo de destino.
+
+**Como testar:** fechada → rota do portal retorna 404 e banner some; aberta → responsável vê banner e a tela com os filhos elegíveis; confirmar cria matrícula ativa no ano de destino com a turma escolhida; repetir não duplica; não permite rematricular aluno de outra família nem turma fora do ano de destino.
+
+**Arquivos:** `app/Services/RematriculaOnlineService.php`, `resources/views/portal/rematricula.blade.php`, métodos `rematricula`/`rematriculaStore` no `PortalController`, migration `2026_12_27_000002`, `tests/Feature/Fase36/RematriculaOnlineTest.php`.
+
+---
+
+## Item 11 — IA assistente configurável (parecer descritivo)
+
+**O que é:** integração com qualquer endpoint OpenAI-compatible (OpenAI, OpenRouter, Ollama, proxy Azure) por empresa. Primeiro recurso: parecer descritivo do aluno gerado com base nas médias reais por disciplina — o professor revisa, copia e ajusta; a IA redige, quem assina é o professor. Falha ou ausência de configuração degrada graciosamente (IA nunca quebra o fluxo).
+
+**Configuração:** Integrações da empresa → seção "IA assistente": endpoint (vazio = OpenAI), chave da API, modelo (ex.: `gpt-4o-mini`) e ativar. Botão "Parecer IA" na tela do boletim do aluno.
+
+**Como testar:** sem configurar → tela do parecer avisa e não oferece geração; com IA configurada e notas lançadas → gerar retorna texto coerente citando as médias reais; API fora do ar → tela responde normalmente sem texto.
+
+**Arquivos:** `app/Services/IaService.php`, `app/Http/Controllers/ParecerIaController.php`, `resources/views/avaliacao/parecer.blade.php`, migrations `2026_12_27_000003`/`000004`, `tests/Feature/Fase36/ParecerIaTest.php`.
+
+---
+
+## B17 — Controle de cheques (custódia/liquidação)
+
+**O que é:** registro dos cheques recebidos com fluxo `em_custodia → depositado → liquidado` (datas de cada transição), devolução antes da liquidação, vínculo opcional à conta a receber que o cheque paga, totais por status no topo e bloqueio de exclusão de cheque liquidado.
+
+**Configuração:** menu Financeiro → Cheques. Perfis financeiro/secretaria recebem o acesso automaticamente.
+
+**Como testar:** registrar cheque entra em custódia; não é possível liquidar sem passar pelo depósito; devolvido grava a data; liquidado não pode ser devolvido nem excluído; cheques de outro tenant não aparecem.
+
+**Arquivos:** `app/Models/Cheque.php`, `app/Http/Controllers/ChequeController.php`, `resources/views/cheque/`, migrations `2026_12_27_000005`/`000006`, `tests/Feature/Fase36/ChequeTest.php`.
+
+---
+
+## B10 — Agendamento de atendimento pela coordenação
+
+**O que é:** a equipe (coordenação/secretaria) abre horários de atendimento com data, hora, duração e número de vagas; a família reserva pelo portal informando assunto e aluno relacionado. A vaga é consumida em tempo real, o cancelamento libera a vaga e a equipe dá baixa como realizado.
+
+**Configuração:** menu Agendamentos (admin) — abrir horários. A família usa o card "Agendamento" na home do portal.
+
+**Como testar:** aberto o horário, a família agenda e a vaga é consumida; slot cheio recusa nova reserva; cancelar libera a vaga; não é possível agendar aluno de outra família nem horário passado/inativo; equipe marca como realizado; slot com reservas ativas não pode ser removido.
+
+**Arquivos:** `app/Models/Agendamento{Slot}.php`, `app/Http/Controllers/AgendamentoController.php`, métodos `agendamentos*` no `PortalController`, `resources/views/agendamento/` e `portal/agendamentos.blade.php`, migrations `2026_12_27_000007`/`000008`, `tests/Feature/Fase36/AgendamentoTest.php`.
+
+---
+
 ## Backlog NÃO implementado ainda (documentar quando feito)
 
 | Item | Descrição pendente |
@@ -165,22 +225,17 @@ Documento de referência de todas as funcionalidades competitivas implementadas 
 | 8 | Gerador automático de grade horária (solver de alocação aula×professor×turma) |
 | 9 | Export Educacenso/INEP (layout oficial de registros) |
 | 10 | Checkout de pagamento no fluxo de matrícula online (taxa/1ª mensalidade na hora) |
-| 11 | IA assistente configurável (endpoint OpenAI-compatible — ex.: gerar parecer descritivo) |
 | 12 | EAD/AVA com trilhas de curso, vídeo e progresso |
 | 14 | Conciliação bancária multi-banco (import OFX/CSV + matching com contas a receber) |
-| B10 | Agendamento de atendimento pela coordenação (pais marcam horário) |
 | B11 | Importação de dados em massa (CSV/Excel: alunos, responsáveis) |
-| B12 | Rematrícula online self-service pelos pais no portal |
-| B13 | Bloqueio de serviços por inadimplência configurável |
 | B14 | Avaliação por competências/habilidades (BNCC) e relatório descritivo individual |
 | B16 | Plano de contas multinível + controle de caixa |
-| B17 | Controle de cheques (custódia/liquidação) |
 
 ---
 
 ## Operação e deploy
 
 - Deploy: push na `main` → auto-deploy Hostinger; após migrations novas rodar `/migrations/setup-producao?token={APP_MIGRATION_ROUTE_TOKEN}` em produção.
-- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) e `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) — todas idempotentes, nenhuma destrutiva.
+- Migrations desta leva: `2026_12_24_000003`–`000010` (B1–B9), `2026_12_25_000001`–`000012` (itens concorrentes) `2026_12_26_000001`/`000002` (blindagem de storage — a 000002 move fisicamente os arquivos legados no disco) e `2026_12_27_000001`–`000008` (B13, B12, IA, cheques, agendamento) — todas idempotentes, nenhuma destrutiva.
 - Permissões novas são concedidas por migration própria (roles por tenant: Administrador/Secretaria conforme o módulo); `PerfisEscolaresSeeder` não re-sincroniza roles existentes.
 - Comandos agendados relevantes: lembretes da régua de cobrança (diário), sync de cobranças do gateway, `storage:recalcular-cotas` (noturno) e `storage:aplicar-retencao` (semanal).
