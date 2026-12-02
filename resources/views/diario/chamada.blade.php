@@ -71,7 +71,7 @@
         </div>
     @endunless
 
-    <form method="POST" action="{{ route('diario.chamada.salvar') }}">
+    <form method="POST" action="{{ route('diario.chamada.salvar') }}" data-chamada-offline data-chamada-key="turma-{{ $turma->id }}-disc-{{ $disciplina->id }}-{{ $dataAtual }}">
         @csrf
         <input type="hidden" name="turma_id" value="{{ $turma->id }}">
         <input type="hidden" name="disciplina_id" value="{{ $disciplina->id }}">
@@ -160,4 +160,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 @endonce
+
+@push('js')
+    <script src="{{ asset('js/chamada-offline.js') }}"></script>
+@endpush
 @stop

@@ -18,7 +18,7 @@
         @endif
     </div>
     <div class="card-body p-0">
-        <form method="POST" action="{{ route('diario.frequencia.salvar', $diario->id) }}">
+        <form method="POST" action="{{ route('diario.frequencia.salvar', $diario->id) }}" data-chamada-offline data-chamada-key="diario-{{ $diario->id }}">
             @csrf
             @method('PUT')
             @include('diario.partials.tabela-chamada')
@@ -32,4 +32,8 @@
         </form>
     </div>
 </div>
+
+@push('js')
+    <script src="{{ asset('js/chamada-offline.js') }}"></script>
+@endpush
 @stop
