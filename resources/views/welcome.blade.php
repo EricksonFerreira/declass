@@ -4,8 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DECLASS, Gestão Escolar Completa para Escolas e Redes de Ensino</title>
-    <meta name="description" content="O Declass reúne matrículas, diário de classe, avaliações, boletim, financeiro, biblioteca, transporte e portal da família em uma única plataforma SaaS multi-tenant.">
+    <meta name="description" content="O Declass reúne matrículas, diário de classe, avaliações, boletim, financeiro, biblioteca, transporte e portal da família em uma única plataforma. A partir de R$ 1,50 por aluno/mês.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="DECLASS — Gestão completa da sua escola em um só lugar">
+    <meta property="og:description" content="Matrículas, diário, notas, financeiro, biblioteca, transporte e portal da família em uma única plataforma. A partir de R$ 1,50 por aluno/mês.">
+    <meta property="og:image" content="https://declass.ericksondev.online/assets/og-declass.png">
+    <meta property="og:url" content="https://declass.ericksondev.online">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/png" href="{{ asset('assets/imgs/logo-sem-texto.png') }}">
+    @if(config('services.analytics.ga_measurement_id'))
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ config('services.analytics.ga_measurement_id') }}"></script>
+    <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','{{ config('services.analytics.ga_measurement_id') }}');</script>
+    @endif
+    @if(config('services.analytics.meta_pixel_id'))
+    <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','{{ config('services.analytics.meta_pixel_id') }}');fbq('track','PageView');</script>
+    @endif
     <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700,800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
@@ -15,7 +28,8 @@
             --bg:#f8fafc; --card:#fff; --line:#e2e8f0; --radius:16px;
         }
         *{margin:0;padding:0;box-sizing:border-box}
-        html{scroll-behavior:smooth}
+        html{scroll-behavior:smooth;overflow-x:hidden}
+        body{overflow-x:hidden}
         body{font-family:'Figtree',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
         img{max-width:100%}
         a{text-decoration:none;color:inherit}
@@ -58,6 +72,8 @@
         .hero h1 .hl{color:var(--accent)}
         .hero .sub{color:#b6c2dd;font-size:1.12rem;max-width:520px;margin:1.4rem 0 2rem}
         .hero-ctas{display:flex;gap:.8rem;flex-wrap:wrap}
+        .hero-price{margin-top:1rem;font-size:.88rem;color:#94a3b8}
+        .hero-price strong{color:#fbbf24}
         .trust{display:flex;gap:1.8rem;flex-wrap:wrap;margin-top:2.2rem}
         .trust span{display:inline-flex;align-items:center;gap:.5rem;font-size:.85rem;color:#94a3b8}
         .trust i{color:var(--accent)}
@@ -186,7 +202,7 @@
         .plan-tabela .pt-row:first-child{border-top:0;background:rgba(255,255,255,.05);font-weight:700;color:#94a3b8;text-transform:uppercase;font-size:.68rem;letter-spacing:.04em}
         .plan-tabela .pt-row b{color:#fff;font-weight:700}
         .plan-tabela .pt-row .consulta{color:#fbbf24;font-weight:700}
-        .plan{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:2rem;display:flex;flex-direction:column;transition:border-color .2s,transform .2s}
+        .plan{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:2rem;display:flex;flex-direction:column;transition:border-color .2s,transform .2s;text-align:left}
         .plan:hover{border-color:rgba(255,255,255,.3);transform:translateY(-4px)}
         .plan.hot{background:linear-gradient(160deg,rgba(245,158,11,.14),rgba(255,255,255,.04));border-color:rgba(245,158,11,.55);position:relative}
         .plan .tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--accent);color:#1e293b;font-size:.68rem;font-weight:800;padding:.3rem .9rem;border-radius:999px;white-space:nowrap}
@@ -262,6 +278,12 @@
         .final p{position:relative;color:#c7d2fe;margin:1.2rem auto 2rem;max-width:520px}
         .final .hero-ctas{justify-content:center;position:relative}
 
+        /* botao flutuante whatsapp */
+        .wpp-float{position:fixed;bottom:22px;right:22px;z-index:900;width:58px;height:58px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.7rem;box-shadow:0 8px 24px rgba(37,211,102,.45);text-decoration:none;transition:transform .2s,box-shadow .2s}
+        .wpp-float:hover{transform:scale(1.08);box-shadow:0 12px 32px rgba(37,211,102,.55);color:#fff}
+        .wpp-float::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid rgba(37,211,102,.5);animation:wpp-pulse 2s infinite}
+        @keyframes wpp-pulse{0%{transform:scale(1);opacity:1}100%{transform:scale(1.35);opacity:0}}
+
         /* footer */
         footer{background:#070d1f;color:#94a3b8;padding:4rem 0 2rem;font-size:.88rem}
         .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:2.5rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -285,8 +307,13 @@
         }
         @media(max-width:720px){
             .nav-links{display:none}
+            .nav-cta .btn{display:none}
             .nav-toggle{display:block}
-            .nav-links.open{display:flex;position:absolute;top:68px;left:0;right:0;background:var(--navy-2);flex-direction:column;padding:1.2rem;gap:1rem;border-bottom:1px solid rgba(255,255,255,.1)}
+            .nav-links.open{display:flex;position:absolute;top:68px;left:0;right:0;background:var(--navy-2);flex-direction:column;padding:1.2rem;gap:1rem;border-bottom:1px solid rgba(255,255,255,.1);z-index:100;box-shadow:0 24px 40px rgba(2,6,23,.5)}
+            .nav-links.open .nl{border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:.7rem}
+            .nav-links.open .btn{justify-content:center}
+            .nav-links.open .btn,.nav-links .btn.mob{display:inline-flex !important}
+            header{position:relative;z-index:50}
             .pain-grid,.mod-grid,.plan-grid,.stats-grid,.foot-grid,.addons,.sim-result,.sim-controls{grid-template-columns:1fr}
             .sim{padding:1.5rem}
             .sim-box .val{font-size:1.45rem}
@@ -310,10 +337,14 @@
             <a class="nl" href="#planos">Planos</a>
             <a class="nl" href="#sobre">Sobre</a>
             <a class="nl" href="#perguntas">Perguntas</a>
+            <a href="https://vilanova.ericksondev.online/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm mob" style="display:none">Ver demonstração</a>
+            <a href="{{ route('login') }}" class="btn btn-ghost-light btn-sm mob" style="display:none">Entrar</a>
+            <a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Quero%20falar%20com%20um%20especialista%20sobre%20o%20DeClass%20para%20a%20minha%20escola." target="_blank" rel="noopener" class="btn btn-amber btn-sm mob" style="display:none"><i class="fab fa-whatsapp"></i> Falar com um especialista</a>
         </nav>
         <div class="nav-cta">
+            <a href="https://vilanova.ericksondev.online/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-sm">Ver demonstração</a>
             <a href="{{ route('login') }}" class="btn btn-ghost-light btn-sm">Entrar</a>
-            <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-amber btn-sm">Começar agora</a>
+            <a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Quero%20falar%20com%20um%20especialista%20sobre%20o%20DeClass%20para%20a%20minha%20escola." target="_blank" rel="noopener" class="btn btn-amber btn-sm"><i class="fab fa-whatsapp"></i> Falar com um especialista</a>
             <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menu">☰</button>
         </div>
     </div>
@@ -326,9 +357,10 @@
             <h1>Gestão completa da sua escola em <span class="hl">um só lugar</span></h1>
             <p class="sub">O Declass reúne matrículas, diário de classe, avaliações, boletim, financeiro, biblioteca, transporte e portal da família, do primeiro contato à emissão de certificados.</p>
             <div class="hero-ctas">
-                <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-amber btn-lg">Começar agora <i class="fas fa-arrow-right"></i></a>
-                <a href="#modulos" class="btn btn-ghost-light btn-lg">Ver módulos</a>
+                <a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Quero%20falar%20com%20um%20especialista%20sobre%20o%20DeClass%20para%20a%20minha%20escola." target="_blank" rel="noopener" class="btn btn-amber btn-lg"><i class="fab fa-whatsapp"></i> Falar com um especialista</a>
+                <a href="https://vilanova.ericksondev.online/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-lg"><i class="fas fa-external-link-alt"></i> Ver demonstração</a>
             </div>
+            <p class="hero-price">A partir de <strong>R$ 1,50 por aluno/mês</strong> (mínimo R$ 150) — preço público, sem letra miúda.</p>
             <div class="trust">
                 <span><i class="fas fa-check-circle"></i> Preço público e transparente</span>
                 <span><i class="fas fa-check-circle"></i> Migração e treinamento inclusos</span>
@@ -369,9 +401,9 @@
 <div class="stats">
     <div class="wrap stats-grid">
         <div class="stat"><b>18+</b><span>módulos integrados</span></div>
-        <div class="stat"><b>19</b><span>perfis de acesso prontos</span></div>
         <div class="stat"><b>1</b><span>login para toda a escola e família</span></div>
         <div class="stat"><b>100%</b><span>web, funciona em qualquer dispositivo</span></div>
+        <div class="stat"><b>24h</b><span>portal da família no ar, todo dia</span></div>
     </div>
 </div>
 
@@ -510,6 +542,40 @@
     </div>
 </section>
 
+{{--
+    ================================================================
+    PROVA SOCIAL — BLOCO PRONTO PARA RECEBER DEPOIMENTOS
+    ================================================================
+    Quando houver 2-3 depoimentos de escolas clientes, descomentar e
+    preencher o bloco abaixo (fica entre Módulos e Planos, posição de
+    maior impacto na decisão). Sugestão de coleta: pedir ao primeiro
+    cliente piloto um parágrafo + autorização de uso do nome da escola.
+
+<section class="prova-social" id="depoimentos">
+    <div class="wrap center">
+        <span class="eyebrow"><i class="fas fa-quote-left"></i> Quem já usa</span>
+        <h2>Escolas que já simplificaram a gestão</h2>
+        <div class="depo-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.4rem;margin-top:2rem;text-align:left">
+            <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem">
+                <p style="font-style:italic;color:#475569">"DEPOIMENTO 1 — resultado concreto, ex.: reduzimos X horas de trabalho manual por semana."</p>
+                <p style="margin-top:1rem;font-weight:700">Nome do responsável</p>
+                <p style="font-size:.82rem;color:#64748b">Cargo — Nome da Escola, Cidade/UF</p>
+            </div>
+            <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem">
+                <p style="font-style:italic;color:#475569">"DEPOIMENTO 2"</p>
+                <p style="margin-top:1rem;font-weight:700">Nome do responsável</p>
+                <p style="font-size:.82rem;color:#64748b">Cargo — Nome da Escola, Cidade/UF</p>
+            </div>
+            <div style="background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.6rem">
+                <p style="font-style:italic;color:#475569">"DEPOIMENTO 3"</p>
+                <p style="margin-top:1rem;font-weight:700">Nome do responsável</p>
+                <p style="font-size:.82rem;color:#64748b">Cargo — Nome da Escola, Cidade/UF</p>
+            </div>
+        </div>
+    </div>
+</section>
+    ================================================================ --}}
+
 {{-- ================= PLANOS ================= --}}
 <section class="shots" id="telas">
     <div class="wrap">
@@ -572,19 +638,19 @@
             </div>
             <div class="sim-result">
                 <div class="sim-box main" id="simBoxMes">
-                    <div class="lbl">1º pagamento</div>
-                    <div class="val" id="simPrimeiro">R$ 900</div>
-                    <div class="obs" id="simPrimeiroObs">implantação + 1º mês já inclusos</div>
+                    <div class="lbl">Por mês</div>
+                    <div class="val" id="simMes">R$ 300<small>/mês</small></div>
+                    <div class="obs" id="simMesObs">R$ 1,50 por aluno ativo</div>
                 </div>
                 <div class="sim-box">
-                    <div class="lbl">Demais meses</div>
-                    <div class="val" id="simMes">R$ 300<small>/mês</small></div>
-                    <div class="obs" id="simMesObs">R$ 1,50 por aluno</div>
+                    <div class="lbl">Implantação única</div>
+                    <div class="val" id="simImpl">R$ 600</div>
+                    <div class="obs">2 mensalidades · <strong>isenta no plano anual</strong></div>
                 </div>
                 <div class="sim-box">
                     <div class="lbl">No plano anual</div>
-                    <div class="val" id="simAno">R$ 3.000<small>/ano</small></div>
-                    <div class="obs">12 meses pelo preço de 10</div>
+                    <div class="val" id="simAno">R$ 250<small>/mês</small></div>
+                    <div class="obs" id="simAnoObs">economize R$ 600/ano</div>
                 </div>
                 <div class="sim-box">
                     <div class="lbl">Armazenamento incluso</div>
@@ -593,7 +659,7 @@
                 </div>
             </div>
             <div class="sim-msg" id="simMsgMin"><i class="fas fa-info-circle"></i> Até 99 alunos vale o mínimo de R$ 150/mês — a partir de 100 alunos, R$ 1,50 por aluno.</div>
-            <div class="sim-msg" id="simMsgRede"><i class="fas fa-building"></i> Escola grande ou rede com mais de uma unidade? Fale com a gente — temos condição por volume.</div>
+            <div class="sim-msg" id="simMsgRede"><i class="fas fa-building"></i> Acima de 800 alunos — ou rede com 2+ unidades — temos condição por volume. Fale com a gente.</div>
             <div class="sim-incl">
                 <span><i class="fas fa-check"></i> Usuários ilimitados (alunos, famílias, professores e equipe)</span>
                 <span><i class="fas fa-check"></i> Todos os 18+ módulos inclusos</span>
@@ -605,7 +671,7 @@
         {{-- ===== CARDS DE PLANO ===== --}}
         <div class="plan-grid">
             <div class="plan hot">
-                <span class="tag">Mais escolhido</span>
+                <span class="tag">Plano completo</span>
                 <h3>Escola</h3>
                 <div class="price"><b>R$ 1,50</b> <span>por aluno/mês · mínimo R$ 150</span></div>
                 <div class="storage-pill"><i class="fas fa-database"></i> 10 GB de armazenamento</div>
@@ -618,27 +684,87 @@
                     </li>
                     <li><i class="fas fa-check"></i> Tarefas online com correção automática, fórum e pesquisas</li>
                     <li><i class="fas fa-check"></i> Suporte humano prioritário</li>
-                    <li><i class="fas fa-check"></i> Implantação única de 2 mensalidades — com migração dos dados e treinamento da equipe inclusos</li>
+                    <li><i class="fas fa-check"></i> Implantação única de 2 mensalidades com migração e treinamento — <strong>isenta no plano anual</strong></li>
                 </ul>
-                <a href="https://wa.me/5511999999999?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Escola%20do%20DeClass%20%28R%24%201%2C50%20por%20aluno/m%C3%AAs%29.%20Podem%20me%20ajudar%3F" target="_blank" rel="noopener" class="btn btn-amber"><i class="fab fa-whatsapp"></i> Falar no WhatsApp</a>
+                <a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Escola%20do%20DeClass%20%28R%24%201%2C50%20por%20aluno/m%C3%AAs%29.%20Podem%20me%20ajudar%3F" target="_blank" rel="noopener" class="btn btn-amber"><i class="fab fa-whatsapp"></i> Falar no WhatsApp</a>
             </div>
             <div class="plan">
                 <h3>Rede</h3>
                 <div class="price"><b>Sob consulta</b> <span>proposta por volume</span></div>
                 <div class="storage-pill"><i class="fas fa-database"></i> 10 GB por unidade</div>
                 <ul>
-                    <li><i class="fas fa-check"></i> Para grupos com <strong>2 ou mais unidades</strong></li>
+                    <li><i class="fas fa-check"></i> Para grupos com <strong>2+ unidades ou 800+ alunos</strong></li>
                     <li><i class="fas fa-check"></i> Tudo do plano Escola em cada unidade</li>
                     <li><i class="fas fa-check"></i> Painel consolidado da rede</li>
                     <li><i class="fas fa-check"></i> Permissões centralizadas na mantenedora</li>
                     <li><i class="fas fa-check"></i> Condição especial por volume de alunos</li>
                     <li><i class="fas fa-check"></i> Implantação assistida dedicada</li>
                 </ul>
-                <a href="https://wa.me/5511999999999?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Rede%20do%20DeClass%2C%20para%20um%20grupo%20de%20ensino%20com%20mais%20de%20uma%20unidade.%20Podemos%20conversar%3F" target="_blank" rel="noopener" class="btn btn-outline"><i class="fab fa-whatsapp"></i> Falar no WhatsApp</a>
+                <a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Rede%20do%20DeClass%2C%20para%20um%20grupo%20de%20ensino%20com%20mais%20de%20uma%20unidade.%20Podemos%20conversar%3F" target="_blank" rel="noopener" class="btn btn-outline"><i class="fab fa-whatsapp"></i> Falar no WhatsApp</a>
             </div>
         </div>
 
-        {{-- ===== ADD-ONS ===== --}}
+        <div class="plan-extra">
+            <span><i class="fas fa-globe"></i> <strong>Subdomínio próprio incluído</strong> — sua escola acessa em <em>suaescola.declass.com.br</em></span>
+            <span><i class="fas fa-link"></i> Tem domínio próprio? Use o seu — apontamos <em>portal.suaescola.com.br</em> para o sistema</span>
+            <span><i class="fas fa-shield-alt"></i> Sem fidelidade e sem multa — seus dados são exportáveis a qualquer momento</span>
+        </div>
+        <p class="plan-note">Cobrança mensal por aluno ativo, calculada automaticamente pelo número de matrículas. A implantação é cobrada uma única vez (2 mensalidades) e inclui migração dos dados e treinamento da equipe — no plano anual, além de pagar 10 meses e usar 12, a implantação é isenta.</p>
+    </div>
+</section>
+
+{{-- ================= FAQ ================= --}}
+<section class="faq" id="perguntas">
+    <div class="wrap" style="max-width:820px">
+        <div class="center" style="margin-bottom:2.5rem">
+            <span class="eyebrow"><i class="fas fa-circle-question"></i> Perguntas frequentes</span>
+            <h2>Tudo o que você precisa saber antes de contratar</h2>
+        </div>
+        <details>
+            <summary>O Declass é só um sistema administrativo?</summary>
+            <div class="ans">Não. Além da gestão completa para a equipe, o Declass inclui o portal da família (notas, mensalidades, saúde, biblioteca) e um formulário público de matrícula que alimenta a fila de análise da secretaria.</div>
+        </details>
+        <details>
+            <summary>Serve para uma escola só ou para uma rede de ensino?</summary>
+            <div class="ans">Para os dois. Uma mesma conta pode ter várias escolas/unidades: os dados de cada uma ficam completamente isolados e o seletor de escola filtra toda a operação por unidade, com relatórios consolidados e permissões por perfil.</div>
+        </details>
+        <details>
+            <summary>Meus dados ficam seguros e isolados?</summary>
+            <div class="ans">Sim. Todo registro é vinculado à sua escola e nenhuma escola vê dados de outra — nem por acidente: cada consulta do sistema é filtrada automaticamente. O controle de acesso é granular, cada pessoa só vê e faz o que o perfil dela permite, e as ações sensíveis ficam registradas em log de segurança.</div>
+        </details>
+        <details>
+            <summary>Como funciona a cobrança?</summary>
+            <div class="ans">Simples: R$ 1,50 por aluno ativo por mês (mínimo de R$ 150), calculada automaticamente pelo número de matrículas — a escola não precisa declarar nada. No plano anual, você paga 10 meses e usa 12. Use o simulador na seção de planos para ver o valor exato da sua escola.</div>
+        </details>
+        <details>
+            <summary>Como funciona a implantação?</summary>
+            <div class="ans">A implantação é cobrada uma única vez, no valor de 2 mensalidades do seu plano, e inclui tudo: migração dos seus dados (alunos, responsáveis, turmas e financeiro), configuração completa da escola e treinamento da equipe por perfil. No plano anual, a implantação é isenta — você não paga nada por ela.</div>
+        </details>
+        <details>
+            <summary>Tem fidelidade ou multa de cancelamento?</summary>
+            <div class="ans">Não. Não existe fidelidade nem multa: se não fizer sentido para a sua escola, você cancela quando quiser e exporta todos os seus dados.</div>
+        </details>
+        <details>
+            <summary>Professores, alunos e responsáveis pagam a mais?</summary>
+            <div class="ans">Não. O preço é por aluno ativo e todos os acessos são ilimitados: alunos, responsáveis, professores e equipe entram sem custo adicional. Adicionar um professor novo nunca muda a sua conta.</div>
+        </details>
+        <details>
+            <summary>O que é o armazenamento incluso?</summary>
+            <div class="ans">É o espaço para documentos, fotos de tarefas, atestados e materiais: 10 GB inclusos no plano Escola. As fotos são comprimidas automaticamente no upload, então 10 GB costumam durar anos. Se precisar de mais, cada pacote de +10 GB custa R$ 9,90/mês.</div>
+        </details>
+        <details>
+            <summary>Posso começar a usar agora?</summary>
+            <div class="ans">Sim — fale com um especialista pelo WhatsApp. Você pode explorar antes a demonstração ao vivo e, quando decidir começar, cuidamos de toda a implantação da sua escola com você.</div>
+        </details>
+    </div>
+</section>
+
+{{-- ================= ROADMAP / ADD-ONS ================= --}}
+<section class="plans roadmap-sec" id="roadmap" style="padding-top:3.5rem">
+    <div class="wrap center">
+        <span class="eyebrow" style="background:rgba(245,158,11,.15);color:#fbbf24"><i class="fas fa-road"></i> Roadmap — o que vem por aí</span>
+        <h2 style="font-size:1.7rem">Add-ons em desenvolvimento</h2>
+        <p class="lead" style="margin-bottom:2rem">Estamos construindo estes complementos. Quem já é cliente terá condição especial de lançamento.</p>
         <div class="addons">
             <div class="addon">
                 <div class="ico"><i class="fas fa-database"></i></div>
@@ -659,59 +785,6 @@
                 <p>Contratos de matrícula assinados digitalmente, com validade jurídica.</p>
             </div>
         </div>
-
-        <div class="plan-extra">
-            <span><i class="fas fa-globe"></i> <strong>Subdomínio próprio incluído</strong> — sua escola acessa em <em>suaescola.declass.com.br</em></span>
-            <span><i class="fas fa-link"></i> Tem domínio próprio? Use o seu — apontamos <em>portal.suaescola.com.br</em> para o sistema</span>
-            <span><i class="fas fa-shield-alt"></i> Sem fidelidade e sem multa — seus dados são exportáveis a qualquer momento</span>
-        </div>
-        <p class="plan-note">Cobrança mensal por aluno ativo, calculada automaticamente pelo número de matrículas. O primeiro pagamento é de 3 mensalidades e já inclui o 1º mês — as 2 mensalidades restantes cobrem a implantação, com migração dos dados e treinamento da equipe. No plano anual, 12 meses pelo preço de 10, com a implantação somada ao primeiro pagamento.</p>
-    </div>
-</section>
-
-{{-- ================= FAQ ================= --}}
-<section class="faq" id="perguntas">
-    <div class="wrap" style="max-width:820px">
-        <div class="center" style="margin-bottom:2.5rem">
-            <span class="eyebrow"><i class="fas fa-circle-question"></i> Perguntas frequentes</span>
-            <h2>Tudo o que você precisa saber antes de contratar</h2>
-        </div>
-        <details>
-            <summary>O Declass é só um sistema administrativo?</summary>
-            <div class="ans">Não. Além da gestão completa para a equipe, o Declass inclui o portal da família (notas, mensalidades, saúde, biblioteca) e um formulário público de matrícula que alimenta a fila de análise da secretaria.</div>
-        </details>
-        <details>
-            <summary>Serve para uma escola só ou para uma rede de ensino?</summary>
-            <div class="ans">Para os dois. Cada empresa pode ter várias escolas/unidades; os dados são isolados por tenant e o seletor de escola filtra toda a operação por unidade, com relatórios consolidados e permissões por perfil.</div>
-        </details>
-        <details>
-            <summary>Meus dados ficam seguros e isolados?</summary>
-            <div class="ans">Sim. Todo registro é vinculado à empresa (tenant) e as consultas são sempre filtradas por ela. O controle de acesso é granular, cada perfil só vê e faz o que lhe é permitido, e as ações sensíveis ficam registradas em auditoria.</div>
-        </details>
-        <details>
-            <summary>Como funciona a cobrança?</summary>
-            <div class="ans">Simples: R$ 1,50 por aluno ativo por mês (mínimo de R$ 150), calculada automaticamente pelo número de matrículas — a escola não precisa declarar nada. No plano anual, você paga 10 meses e usa 12. Use o simulador na seção de planos para ver o valor exato da sua escola.</div>
-        </details>
-        <details>
-            <summary>Como funciona a implantação?</summary>
-            <div class="ans">O primeiro pagamento é de 3 mensalidades e já inclui o 1º mês de uso — as outras 2 mensalidades cobrem a implantação completa: migração dos seus dados (alunos, responsáveis, turmas e financeiro), configuração da escola e treinamento da equipe por perfil. Do 2º mês em diante, você paga apenas a mensalidade normal.</div>
-        </details>
-        <details>
-            <summary>Tem fidelidade ou multa de cancelamento?</summary>
-            <div class="ans">Não. Não existe fidelidade nem multa: se não fizer sentido para a sua escola, você cancela quando quiser e exporta todos os seus dados.</div>
-        </details>
-        <details>
-            <summary>Professores, alunos e responsáveis pagam a mais?</summary>
-            <div class="ans">Não. O preço é por aluno ativo e todos os acessos são ilimitados: alunos, responsáveis, professores e equipe entram sem custo adicional. Adicionar um professor novo nunca muda a sua conta.</div>
-        </details>
-        <details>
-            <summary>O que é o armazenamento incluso?</summary>
-            <div class="ans">É o espaço para documentos, fotos de tarefas, atestados e materiais: 10 GB inclusos no plano Escola. As fotos são comprimidas automaticamente no upload, então 10 GB costumam durar anos. Se precisar de mais, cada pacote de +10 GB custa R$ 9,90/mês.</div>
-        </details>
-        <details>
-            <summary>Posso começar a usar agora?</summary>
-            <div class="ans">Sim. O cadastro cria a estrutura da sua escola em minutos, você já pode cadastrar unidades, usuários e alunos. Para redes maiores, oferecemos implantação assistida.</div>
-        </details>
     </div>
 </section>
 
@@ -721,11 +794,20 @@
         <h2>Pronto para transformar a gestão da sua escola?</h2>
         <p>Implantação com migração e treinamento inclusos. Suporte desde o primeiro dia. Sem fidelidade.</p>
         <div class="hero-ctas">
-            <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-amber btn-lg">Começar agora <i class="fas fa-arrow-right"></i></a>
-            <a href="{{ route('login') }}" class="btn btn-ghost-light btn-lg">Já tenho acesso</a>
+            <a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Quero%20falar%20com%20um%20especialista%20sobre%20o%20DeClass%20para%20a%20minha%20escola." target="_blank" rel="noopener" class="btn btn-amber btn-lg"><i class="fab fa-whatsapp"></i> Falar com um especialista</a>
+            <a href="https://vilanova.ericksondev.online/" target="_blank" rel="noopener" class="btn btn-ghost-light btn-lg"><i class="fas fa-external-link-alt"></i> Ver demonstração</a>
         </div>
     </div>
 </section>
+
+<script>
+// menu mobile: fecha ao clicar em qualquer link
+document.querySelectorAll('#navLinks a').forEach(function (a) {
+    a.addEventListener('click', function () {
+        document.getElementById('navLinks').classList.remove('open');
+    });
+});
+</script>
 
 {{-- ================= FOOTER ================= --}}
 <footer>
@@ -733,7 +815,8 @@
         <div class="foot-grid">
             <div>
                 <a href="/" class="brand"><img src="{{ asset('assets/imgs/logo-sem-texto.png') }}" alt="" style="height:30px"> DECLASS</a>
-                <p>Plataforma SaaS de gestão escolar multi-tenant para escolas e redes de ensino com múltiplas unidades.</p>
+                <p>Gestão completa para escolas e redes de ensino: do primeiro contato com a família ao certificado.</p>
+                <p style="margin-top:.8rem"><i class="fas fa-envelope" style="margin-right:.4rem"></i> <a href="mailto:contato@declass.com.br" style="color:#cbd5e1">contato@declass.com.br</a></p>
             </div>
             <div>
                 <h4>Produto</h4>
@@ -748,15 +831,16 @@
                 <h4>Empresa</h4>
                 <ul>
                     <li><a href="#sobre">Sobre o Declass</a></li>
-                    <li><a href="{{ route('cadastro.empresa.create') }}">Criar minha escola</a></li>
+                    <li><a href="https://vilanova.ericksondev.online/" target="_blank" rel="noopener">Demonstração ao vivo</a></li>
+                    <li><a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Quero%20falar%20com%20um%20especialista%20sobre%20o%20DeClass%20para%20a%20minha%20escola." target="_blank" rel="noopener">Falar com um especialista</a></li>
                     <li><a href="{{ route('login') }}">Acessar o sistema</a></li>
                 </ul>
             </div>
             <div>
-                <h4>Suporte</h4>
+                <h4>Legal</h4>
                 <ul>
-                    <li><a href="{{ route('login') }}">Entrar no sistema</a></li>
-                    <li><a href="{{ route('cadastro.empresa.create') }}">Começar agora</a></li>
+                    <li><a href="{{ url('/privacidade') }}">Política de Privacidade</a></li>
+                    <li><a href="{{ url('/termos') }}">Termos de Uso</a></li>
                 </ul>
             </div>
         </div>
@@ -766,6 +850,8 @@
         </div>
     </div>
 </footer>
+
+<a href="https://wa.me/558192554172?text=Ol%C3%A1%21%20Quero%20falar%20com%20um%20especialista%20sobre%20o%20DeClass%20para%20a%20minha%20escola." target="_blank" rel="noopener" class="wpp-float" aria-label="Falar no WhatsApp"><i class="fab fa-whatsapp"></i></a>
 
 <script>
 (function () {
@@ -810,9 +896,9 @@
 
     var elMes = document.getElementById('simMes');
     var elMesObs = document.getElementById('simMesObs');
-    var elPrimeiro = document.getElementById('simPrimeiro');
-    var elPrimeiroObs = document.getElementById('simPrimeiroObs');
+    var elImpl = document.getElementById('simImpl');
     var elAno = document.getElementById('simAno');
+    var elAnoObs = document.getElementById('simAnoObs');
     var elGb = document.getElementById('simGb');
     var boxMes = document.getElementById('simBoxMes');
     var msgMin = document.getElementById('simMsgMin');
@@ -829,20 +915,21 @@
         alunos = Math.max(0, Math.min(9999, parseInt(alunos, 10) || 0));
 
         var mes = Math.max(MINIMO, alunos * POR_ALUNO);
-        var ano = mes * 10;
-        var primeiro = mes * 3; // implantacao (2x) + primeiro mes (1x)
-
-        // primeiro pagamento
-        elPrimeiro.textContent = brl(primeiro);
-        elPrimeiroObs.textContent = 'implantação + 1º mês já inclusos';
+        var impl = mes * 2; // implantacao unica = 2 mensalidades (isenta no anual)
+        var anualMes = mes * 10 / 12; // equivalente mensal no anual (12 por 10)
+        var economia = mes * 2; // economia de 2 meses por ano no anual
 
         // mensal
         elMes.innerHTML = brl(mes) + '<small>/mês</small>';
         var efetivo = mes / Math.max(alunos, 1);
-        elMesObs.textContent = mes === MINIMO ? 'mínimo do plano Escola' : brl2(efetivo) + ' por aluno';
+        elMesObs.textContent = mes === MINIMO ? 'mínimo do plano Escola' : brl2(efetivo) + ' por aluno ativo';
 
-        // anual
-        elAno.innerHTML = brl(ano) + '<small>/ano</small>';
+        // implantacao unica
+        elImpl.textContent = brl(impl);
+
+        // anual: equivalente mensal + economia
+        elAno.innerHTML = brl(anualMes) + '<small>/mês</small>';
+        elAnoObs.textContent = 'economize ' + brl(economia) + '/ano';
 
         // storage
         elGb.textContent = '10 GB';
