@@ -246,6 +246,10 @@ class PortalController extends Controller
     {
         $alunos = $this->alunosDoUsuario(auth()->user());
 
+        if ($bloqueio = app(\App\Services\BloqueioInadimplenciaService::class)->respostaBloqueio('horarios', $alunos)) {
+            return $bloqueio;
+        }
+
         abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
 
         $variosAlunos = $alunos->count() > 1;
@@ -333,6 +337,10 @@ class PortalController extends Controller
     public function frequencia()
     {
         $alunos = $this->alunosDoUsuario(auth()->user());
+
+        if ($bloqueio = app(\App\Services\BloqueioInadimplenciaService::class)->respostaBloqueio('frequencia', $alunos)) {
+            return $bloqueio;
+        }
 
         abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
 
@@ -464,6 +472,10 @@ class PortalController extends Controller
     public function notas()
     {
         $alunos = $this->alunosDoUsuario(auth()->user());
+
+        if ($bloqueio = app(\App\Services\BloqueioInadimplenciaService::class)->respostaBloqueio('notas', $alunos)) {
+            return $bloqueio;
+        }
 
         abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
 

@@ -57,6 +57,10 @@ class PortalTurmaController extends Controller
     public function show($turmaId, Request $request)
     {
         $alunos = $this->alunosDoUsuario(auth()->user());
+
+        if ($bloqueio = app(\App\Services\BloqueioInadimplenciaService::class)->respostaBloqueio('tarefas', $alunos)) {
+            return $bloqueio;
+        }
         abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
 
         $turma = Turma::with(['escola', 'anoLetivo', 'etapa', 'atribuicoes.user', 'disciplinas'])
@@ -295,6 +299,10 @@ class PortalTurmaController extends Controller
     public function disciplinaShow($turmaId, $disciplinaId)
     {
         $alunos = $this->alunosDoUsuario(auth()->user());
+
+        if ($bloqueio = app(\App\Services\BloqueioInadimplenciaService::class)->respostaBloqueio('tarefas', $alunos)) {
+            return $bloqueio;
+        }
         abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
 
         $turma = Turma::with(['escola', 'anoLetivo', 'etapa', 'atribuicoes.user', 'disciplinas'])

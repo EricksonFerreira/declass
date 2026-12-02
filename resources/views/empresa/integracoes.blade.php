@@ -95,6 +95,29 @@
                                 </div>
                             </div>
                         </div>
+                    <hr>
+                        <h6 class="font-weight-bold"><i class="fas fa-lock mr-1"></i> Bloqueio por inadimplência no portal da família</h6>
+                        <div class="row">
+                            <div class="col-md-8 form-group">
+                                <label>Áreas suspensas quando há mensalidade em atraso</label>
+                                <div class="d-flex flex-wrap" style="gap: .5rem 1.5rem">
+                                    @foreach($servicosBloqueaveis as $chave => $rotulo)
+                                        <div class="form-check">
+                                            <input type="checkbox" name="bloqueio_inadimplencia[]" value="{{ $chave }}" class="form-check-input" id="bloq_{{ $chave }}"
+                                                {{ in_array($chave, old('bloqueio_inadimplencia', $empresa->bloqueio_inadimplencia ?? []), true) ? 'checked' : '' }}>
+                                            <label class="form-check-label" for="bloq_{{ $chave }}">{{ $rotulo }}</label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                                <small class="text-muted">O financeiro nunca é bloqueado — a família precisa conseguir ver e pagar a pendência.</small>
+                            </div>
+                            <div class="col-md-4 form-group">
+                                <label>Tolerância após o vencimento (dias)</label>
+                                <input type="number" min="0" max="90" name="bloqueio_tolerancia_dias" class="form-control"
+                                       value="{{ old('bloqueio_tolerancia_dias', $empresa->bloqueio_tolerancia_dias ?? 0) }}">
+                                <small class="text-muted">0 = bloqueia no dia seguinte ao vencimento.</small>
+                            </div>
+                        </div>
                     </div>
                     <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar integração</button></div>
                 </form>

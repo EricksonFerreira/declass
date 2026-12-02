@@ -87,7 +87,7 @@ class LivroService extends AbstractBaseService
         if ($arquivo instanceof \Illuminate\Http\UploadedFile && $arquivo->isValid()) {
             $data['capa_path'] = \App\Support\UploadStorage::putImage(
                 $arquivo,
-                'empresas/'.app(AppSupportmpresaContext::class)->empresaId().'/biblioteca/capas',
+                'empresas/'.app(\App\Support\EmpresaContext::class)->empresaId().'/biblioteca/capas',
                 null,
                 'public'
             );

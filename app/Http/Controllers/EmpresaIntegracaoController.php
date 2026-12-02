@@ -14,10 +14,11 @@ class EmpresaIntegracaoController extends Controller
 {
     public function edit()
     {
-        $empresa = Empresa::withoutGlobalScopes()->findOrFail(app(AppSupportmpresaContext::class)->empresaId());
+        $empresa = Empresa::withoutGlobalScopes()->findOrFail(app(\App\Support\EmpresaContext::class)->empresaId());
         $webhookUrl = route('webhook.asaas').($empresa->gateway_webhook_token ? '?token='.$empresa->gateway_webhook_token : '');
+        $servicosBloqueaveis = \App\Services\BloqueioInadimplenciaService::SERVICOS;
 
-        return view('empresa.integracoes', compact('empresa', 'webhookUrl'));
+        return view('empresa.integracoes', compact('empresa', 'webhookUrl', 'servicosBloqueaveis'));
     }
 
     public function update(Request $request)
@@ -40,7 +41,7 @@ class EmpresaIntegracaoController extends Controller
             'cobranca_juros_mes_percentual.max' => 'Os juros não podem passar de 1% ao mês (limite legal).',
         ]);
 
-        $empresa = Empresa::withoutGlobalScopes()->findOrFail(app(AppSupportmpresaContext::class)->empresaId());
+        $empresa = Empresa::withoutGlobalScopes()->findOrFail(app(\App\Support\EmpresaContext::class)->empresaId());
         $empresa->update([
             'nfse_provedor' => $dados['nfse_provedor'] ?? 'nenhum',
             'nfse_api_url' => $dados['nfse_api_url'] ?? null,
@@ -60,6 +61,11 @@ class EmpresaIntegracaoController extends Controller
                 : $empresa->gateway_webhook_token,
             'cobranca_multa_percentual' => $dados['cobranca_multa_percentual'] !== null ? (float) $dados['cobranca_multa_percentual'] : null,
             'cobranca_juros_mes_percentual' => $dados['cobranca_juros_mes_percentual'] !== null ? (float) $dados['cobranca_juros_mes_percentual'] : null,
+            'bloqueio_inadimplencia' => array_values(array_intersect(
+                (array) $request->input('bloqueio_inadimplencia', []),
+                array_keys(\App\Services\BloqueioInadimplenciaService::SERVICOS)
+            )),
+            'bloqueio_tolerancia_dias' => max(0, min(90, (int) $request->input('bloqueio_tolerancia_dias', 0))),
         ]);
 
         return back()->with('success', 'Integração de pagamento salva. Cadastre a URL do webhook no painel Asaas.');
