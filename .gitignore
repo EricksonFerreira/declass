@@ -28,3 +28,10 @@ declass-deploy.tar.gz
 /storage/test-*.log
 /storage/test-results.xml
 *.tmp.pdf
+
+# Materiais de marketing e artefatos locais (nao vao para o repo nem para o deploy)
+/public/posts/
+/public/posts.zip
+/tutorials/
+/storage/suite-*.log
+/storage/suite-*.xml
