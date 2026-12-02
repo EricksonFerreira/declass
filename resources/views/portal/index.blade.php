@@ -45,6 +45,22 @@
     </div>
 </div>
 
+{{-- Banner de rematricula online --}}
+@if($rematriculaAberta)
+<div class="card card-outline card-primary mb-3">
+    <div class="card-body d-flex align-items-center flex-wrap" style="gap:.75rem">
+        <i class="fas fa-redo fa-2x text-primary"></i>
+        <div class="flex-grow-1">
+            <b>Rematrícula {{ $rematriculaAberta }} aberta!</b>
+            <div><small class="text-muted">Garanta a vaga do seu aluno para o próximo ano letivo sem sair de casa.</small></div>
+        </div>
+        <a href="{{ route('portal.rematricula') }}" class="btn btn-primary">
+            <i class="fas fa-arrow-right mr-1"></i> Rematricular agora
+        </a>
+    </div>
+</div>
+@endif
+
 {{-- Resumo: atalhos estilo tela de celular --}}
 <div class="hs-app-grid hs-app-grid--4">
     @foreach($tiles as $t)

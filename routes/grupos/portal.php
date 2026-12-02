@@ -56,6 +56,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/portal/bolsas', [PortalController::class, 'bolsas'])->name('portal.bolsas');
     Route::post('/portal/bolsas', [PortalController::class, 'solicitarBolsa'])->name('portal.bolsas.store');
     Route::get('/portal/declaracao-ir/{alunoId}', [PortalController::class, 'declaracaoIr'])->name('portal.declaracao_ir');
+    Route::get('/portal/rematricula', [PortalController::class, 'rematricula'])->name('portal.rematricula');
+    Route::post('/portal/rematricula', [PortalController::class, 'rematriculaStore'])->name('portal.rematricula.store');
     Route::get('/portal/avisos', [PortalController::class, 'avisos'])->name('portal.avisos');
     Route::post('/portal/avisos/{aviso}/confirmar-leitura', [PortalController::class, 'confirmarLeituraAviso'])->name('portal.avisos.confirmar');
     Route::get('/portal/transporte', [PortalController::class, 'transporte'])->name('portal.transporte');

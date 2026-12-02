@@ -10,6 +10,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::get('matricula/rematricula', [MatriculaController::class, 'rematricula'])->name('matricula.rematricula');
     Route::post('matricula/rematricula', [MatriculaController::class, 'rematricular'])->name('matricula.rematricular');
+    Route::post('matricula/rematricula-config', [MatriculaController::class, 'rematriculaConfig'])->name('matricula.rematricula.config');
 
     Route::resource('matricula', MatriculaController::class)->except(['show']);
 });

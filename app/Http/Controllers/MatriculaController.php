@@ -191,10 +191,33 @@ class MatriculaController extends BaseController implements FiltroInterface, Res
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Rematrícula em lote', 'Vida Acadêmica');
 
+        $empresaRematricula = \App\Models\Empresa::withoutGlobalScopes()->find($empresaId);
+
         return view('matricula.rematricula', compact(
             'escolas', 'anosLetivos', 'turmas', 'selecao',
-            'dados', 'erroSelecao', 'breadcrumb'
+            'dados', 'erroSelecao', 'breadcrumb', 'empresaRematricula'
         ))->with('titulo', 'Rematrícula em lote');
+    }
+
+    /**
+     * Liga/desliga a rematricula online self-service e escolhe o
+     * ano letivo de destino que as familias veem no portal.
+     */
+    public function rematriculaConfig(Request $request)
+    {
+        $dados = $request->validate([
+            'rematricula_online' => 'nullable|boolean',
+            'rematricula_ano_letivo_id' => 'nullable|integer|exists:ano_letivos,id',
+        ]);
+
+        $empresa = \App\Models\Empresa::withoutGlobalScopes()->findOrFail((int) $request->user()->empresa_id);
+        $empresa->update([
+            'rematricula_online' => $request->boolean('rematricula_online'),
+            'rematricula_ano_letivo_id' => $dados['rematricula_ano_letivo_id'] ?? null,
+        ]);
+
+        return redirect()->route('matricula.rematricula')
+            ->with('success', 'Configuração de rematrícula online salva.');
     }
 
     public function rematricular(Request $request)

@@ -65,6 +65,18 @@ class PortalController extends Controller
             ->where('status', 'pendente')
             ->count();
 
+        // Banner de rematricula online: visivel quando a secretaria
+        // abriu um ano destino e algum aluno da familia e elegivel.
+        $rematriculaAberta = null;
+        $rematriculaService = app(\App\Services\RematriculaOnlineService::class);
+        $empresaRematricula = $rematriculaService->empresaComRematriculaAberta();
+        if ($empresaRematricula) {
+            $situacao = $rematriculaService->situacao($alunos, $empresaRematricula);
+            if (collect($situacao['itens'])->contains('elegivel', true)) {
+                $rematriculaAberta = $situacao['ano_destino']->ano;
+            }
+        }
+
         return view('portal.index', [
             'titulo' => 'Portal Familiar',
             'breadcrumb' => [['name' => 'Home', 'active' => true]],
@@ -74,6 +86,7 @@ class PortalController extends Controller
             'mensalidadesAbertas' => $mensalidadesAbertas,
             'avisosCount' => $this->avisoService->avisosParaAlunos($alunos)->count(),
             'eventosCount' => app(\App\Services\EventoService::class)->eventosParaAlunos($alunos)->count(),
+            'rematriculaAberta' => $rematriculaAberta,
         ]);
     }
 
@@ -1910,6 +1923,79 @@ class PortalController extends Controller
      * Alunos acessiveis pela conta: filhos de responsaveis vinculados
      * + o proprio aluno quando a conta e de aluno.
      */
+    /**
+     * Rematricula online self-service: lista os alunos da familia
+     * com a situacao de cada um para o ano letivo de destino aberto
+     * pela secretaria.
+     */
+    public function rematricula(\App\Services\RematriculaOnlineService $service)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+
+        abort_if($alunos->isEmpty(), 403, 'Nenhum aluno vinculado a esta conta.');
+
+        $empresa = $service->empresaComRematriculaAberta();
+        abort_if(! $empresa, 404, 'A rematrícula online não está aberta no momento.');
+
+        $situacao = $service->situacao($alunos, $empresa);
+
+        return view('portal.rematricula', [
+            'titulo' => 'Rematrícula '.$situacao['ano_destino']->ano,
+            'breadcrumb' => [
+                ['name' => 'Home', 'url' => route('portal.index')],
+                ['name' => 'Rematrícula', 'active' => true],
+            ],
+            'anoDestino' => $situacao['ano_destino'],
+            'itens' => $situacao['itens'],
+            'turmas' => $situacao['turmas'],
+        ]);
+    }
+
+    /**
+     * Confirma a rematricula de um aluno na turma escolhida.
+     */
+    public function rematriculaStore(\Illuminate\Http\Request $request, \App\Services\RematriculaOnlineService $service)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        $empresa = $service->empresaComRematriculaAberta();
+        abort_if(! $empresa, 404);
+
+        $dados = $request->validate([
+            'matricula_origem_id' => 'required|integer',
+            'turma_destino_id' => 'required|integer',
+        ]);
+
+        // A matricula de origem precisa ser de um aluno da familia.
+        $pertence = \App\Models\Matricula::query()
+            ->whereIn('aluno_id', $alunos->pluck('id'))
+            ->where('id', $dados['matricula_origem_id'])
+            ->exists();
+
+        abort_if(! $pertence, 403, 'Matrícula não pertence a um aluno vinculado.');
+
+        // A turma precisa ser do ano letivo de destino aberto.
+        $turmaValida = \App\Models\Turma::query()
+            ->where('ano_letivo_id', $empresa->rematricula_ano_letivo_id)
+            ->where('id', $dados['turma_destino_id'])
+            ->exists();
+
+        abort_if(! $turmaValida, 422, 'Turma inválida para o ano letivo de destino.');
+
+        $resultado = $service->rematricularAluno(
+            (int) $dados['matricula_origem_id'],
+            (int) $dados['turma_destino_id'],
+            $empresa
+        );
+
+        if ($resultado['criadas'] > 0) {
+            return redirect()->route('portal.rematricula')
+                ->with('success', 'Rematrícula confirmada! A secretaria entrará em contato para finalizar a documentação.');
+        }
+
+        return redirect()->route('portal.rematricula')
+            ->with('error', implode(' ', $resultado['ignoradas'] ?: ['Não foi possível rematricular.']));
+    }
+
     private function alunosDoUsuario($user): Collection
     {
         $ids = collect();

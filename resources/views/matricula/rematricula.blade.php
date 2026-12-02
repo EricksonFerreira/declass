@@ -27,6 +27,33 @@
     </div>
 @endif
 
+<div class="card card-outline card-success collapsed-card">
+    <div class="card-header">
+        <h3 class="card-title font-weight-bold"><i class="fas fa-globe mr-1"></i> Rematrícula online — pais rematriculam pelo portal</h3>
+        <div class="card-tools"><button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-plus"></i></button></div>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ route('matricula.rematricula.config') }}" class="form-inline flex-wrap" style="gap:.75rem">
+            @csrf
+            <div class="form-check mr-3">
+                <input type="checkbox" name="rematricula_online" value="1" class="form-check-input" id="rematriculaOnline"
+                    {{ ($empresaRematricula->rematricula_online ?? false) ? 'checked' : '' }}>
+                <label class="form-check-label" for="rematriculaOnline">Permitir rematrícula online pelos pais no portal</label>
+            </div>
+            <select name="rematricula_ano_letivo_id" class="form-control">
+                <option value="">Ano letivo de destino…</option>
+                @foreach($anosLetivos as $ano)
+                    <option value="{{ $ano['id'] }}" {{ (int) ($empresaRematricula->rematricula_ano_letivo_id ?? 0) === (int) $ano['id'] ? 'selected' : '' }}>{{ $ano['rotulo'] }}</option>
+                @endforeach
+            </select>
+            <button type="submit" class="btn btn-success"><i class="fas fa-save mr-1"></i> Salvar</button>
+        </form>
+        <small class="text-muted d-block mt-2">
+            Aberta, a família vê um banner no portal e rematricula cada aluno escolhendo a turma do ano de destino — usa a mesma regra da rematrícula em lote (sem duplicar matrícula).
+        </small>
+    </div>
+</div>
+
 <div class="card card-outline card-primary">
     <div class="card-header">
         <h3 class="card-title font-weight-bold"><i class="fas fa-exchange-alt mr-1"></i> 1. Origem e destino</h3>

@@ -59,6 +59,8 @@ class Empresa extends Model
         'cobranca_juros_mes_percentual',
         'bloqueio_inadimplencia',
         'bloqueio_tolerancia_dias',
+        'rematricula_online',
+        'rematricula_ano_letivo_id',
     ];
 
     protected $hidden = ['gateway_api_key'];
@@ -80,6 +82,7 @@ class Empresa extends Model
         'cobranca_multa_percentual' => 'float',
         'cobranca_juros_mes_percentual' => 'float',
         'bloqueio_inadimplencia' => 'array',
+        'rematricula_online' => 'boolean',
     ];
 
     /**
