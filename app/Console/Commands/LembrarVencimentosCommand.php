@@ -2,85 +2,112 @@
 
 namespace App\Console\Commands;
 
+use App\Mail\LembreteMensalidadeMail;
 use App\Models\Empresa;
 use App\Models\Mensalidade;
+use App\Models\ReguaCobranca;
+use App\Models\ReguaCobrancaEnvio;
 use App\Models\User;
 use App\Notifications\AvisoSistemaNotification;
 use App\Support\EmpresaContext;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Mail;
 
 /**
- * Lembretes automaticos de mensalidade: roda diariamente e notifica
- * os usuarios do portal (responsaveis/alunos vinculados) sobre
- * cobrancas que vencem em N dias ou que ja venceram. Cada tipo de
- * lembrete e disparado uma unica vez por mensalidade (colunas
- * lembrete_a_vencer_em / lembrete_vencida_em).
+ * Regua de cobranca: roda diariamente e dispara as regras configuradas
+ * pela empresa (Financeiro → Regua de Cobranca). Cada regra combina um
+ * deslocamento em dias (negativo = antes do vencimento, positivo = apos)
+ * com canais (portal in-app e/ou e-mail) e dispara uma unica vez por
+ * mensalidade — o log em regua_cobranca_envios garante a unicidade.
  */
 class LembrarVencimentosCommand extends Command
 {
-    protected $signature = 'financeiro:lembrar-vencimentos {--dias=3 : Dias antes do vencimento para o primeiro lembrete}';
+    protected $signature = 'financeiro:lembrar-vencimentos';
 
-    protected $description = 'Notifica famílias sobre mensalidades a vencer e vencidas';
+    protected $description = 'Dispara as regras da régua de cobrança (lembretes de mensalidade por portal e e-mail)';
 
     public function handle(EmpresaContext $context): int
     {
-        $dias = max(1, (int) $this->option('dias'));
         $enviados = 0;
 
-        Empresa::query()->where('ativo', 'S')->pluck('id')->each(function (int $empresaId) use ($context, $dias, &$enviados) {
+        Empresa::query()->where('ativo', 'S')->pluck('id')->each(function (int $empresaId) use ($context, &$enviados) {
             $context->setEmpresaId($empresaId);
-            $enviados += $this->notificarEmpresa($dias);
+            $enviados += $this->processarEmpresa();
         });
 
-        $this->info("Lembretes processados: {$enviados} notificacao(oes).");
+        $this->info("Régua processada: {$enviados} envio(s).");
 
         return self::SUCCESS;
     }
 
-    private function notificarEmpresa(int $dias): int
+    private function processarEmpresa(): int
     {
-        $enviados = 0;
-        $alvo = now()->addDays($dias)->toDateString();
-        $hoje = now()->toDateString();
-
-        // 1) vencem em N dias — lembrete unico
-        $aVencer = Mensalidade::query()
-            ->where('status', 'pendente')
-            ->whereDate('vencimento', $alvo)
-            ->whereNull('lembrete_a_vencer_em')
-            ->with(['matricula.aluno.pessoa', 'matricula.aluno.responsaveis', 'matricula.aluno.user'])
-            ->get();
-
-        foreach ($aVencer as $m) {
-            $enviados += $this->notificar($m, 'a_vencer', "vence em {$dias} dia(s)") ? 1 : 0;
-            $m->forceFill(['lembrete_a_vencer_em' => now()])->save();
+        $regras = ReguaCobranca::query()->where('ativo', true)->orderBy('dias')->get();
+        if ($regras->isEmpty()) {
+            return 0;
         }
 
-        // 2) ja vencidas — lembrete unico
-        $vencidas = Mensalidade::query()
-            ->where('status', 'pendente')
-            ->whereDate('vencimento', '<', $hoje)
-            ->whereNull('lembrete_vencida_em')
-            ->with(['matricula.aluno.pessoa', 'matricula.aluno.responsaveis', 'matricula.aluno.user'])
-            ->get();
+        $enviados = 0;
 
-        foreach ($vencidas as $m) {
-            $enviados += $this->notificar($m, 'vencida', 'esta vencida') ? 1 : 0;
-            $m->forceFill(['lembrete_vencida_em' => now()])->save();
+        foreach ($regras as $regra) {
+            // dias negativo = antes do vencimento → vencimento alvo e futuro;
+            // dias positivo = apos → alvo e passado. Unificando: alvo = hoje - dias.
+            $alvo = now()->copy()->subDays($regra->dias)->toDateString();
+
+            $mensalidades = Mensalidade::query()
+                ->where('status', 'pendente')
+                ->whereDate('vencimento', $alvo)
+                ->whereDoesntHave('reguaEnvios', fn ($q) => $q->where('regua_cobranca_id', $regra->id))
+                ->with(['matricula.aluno.pessoa', 'matricula.aluno.responsaveis.pessoa', 'matricula.aluno.responsaveis.user', 'matricula.aluno.user'])
+                ->get();
+
+            foreach ($mensalidades as $mensalidade) {
+                $canais = $this->disparar($mensalidade, $regra);
+
+                if ($canais !== '') {
+                    ReguaCobrancaEnvio::create([
+                        'empresa_id' => $mensalidade->empresa_id,
+                        'regua_cobranca_id' => $regra->id,
+                        'mensalidade_id' => $mensalidade->id,
+                        'canais' => $canais,
+                        'enviado_em' => now(),
+                    ]);
+                    $enviados++;
+                }
+            }
         }
 
         return $enviados;
     }
 
-    /** Retorna true se ao menos um usuario foi notificado. */
-    private function notificar(Mensalidade $m, string $tipo, string $situacao): bool
+    /**
+     * Dispara o lembrete pelos canais da regra.
+     * Retorna os canais efetivamente usados ('app', 'email', 'app+email' ou '').
+     */
+    private function disparar(Mensalidade $mensalidade, ReguaCobranca $regra): string
     {
-        $aluno = $m->matricula?->aluno;
+        $aluno = $mensalidade->matricula?->aluno;
         if (! $aluno) {
-            return false;
+            return '';
         }
 
-        // responsaveis com conta + conta do proprio aluno
+        $usados = [];
+
+        if ($regra->canal_app && $this->notificarPortal($mensalidade, $regra)) {
+            $usados[] = 'app';
+        }
+
+        if ($regra->canal_email && $this->enviarEmails($mensalidade, $regra)) {
+            $usados[] = 'email';
+        }
+
+        return implode('+', $usados);
+    }
+
+    private function notificarPortal(Mensalidade $mensalidade, ReguaCobranca $regra): bool
+    {
+        $aluno = $mensalidade->matricula->aluno;
+
         $userIds = $aluno->responsaveis
             ->pluck('user_id')
             ->push($aluno->user_id)
@@ -92,27 +119,83 @@ class LembrarVencimentosCommand extends Command
             return false;
         }
 
-        $nomeAluno = $aluno->pessoa?->nome ?? 'aluno';
-        $competencia = \Carbon\Carbon::createFromFormat('Y-m', $m->competencia)->format('m/Y');
-        $valor = 'R$ '.number_format((float) $m->valor, 2, ',', '.');
-
-        $titulo = $tipo === 'vencida' ? 'Mensalidade vencida' : 'Mensalidade a vencer';
-        $mensagem = "A mensalidade de {$nomeAluno} ({$competencia}, {$valor}, vencimento {$m->vencimento->format('d/m/Y')}) {$situacao}.";
+        [$titulo, $mensagem] = $this->textos($mensalidade, $regra);
+        $vencida = $regra->dias > 0;
 
         $enviou = false;
-        User::query()->whereIn('id', $userIds)->get()->each(function (User $u) use ($titulo, $mensagem, $m, $tipo, &$enviou) {
+        User::query()->whereIn('id', $userIds)->get()->each(function (User $u) use ($titulo, $mensagem, $mensalidade, $regra, $vencida, &$enviou) {
             $u->notify(new AvisoSistemaNotification(
                 $titulo,
                 $mensagem,
                 route('portal.financeiro'),
                 'fas fa-file-invoice-dollar',
-                $tipo === 'vencida' ? 'danger' : 'warning',
-                'mensalidade-'.$m->id.'-'.$tipo,
+                $vencida ? 'danger' : 'warning',
+                'mensalidade-'.$mensalidade->id.'-regua-'.$regra->id,
                 'financeiro'
             ));
             $enviou = true;
         });
 
         return $enviou;
+    }
+
+    private function enviarEmails(Mensalidade $mensalidade, ReguaCobranca $regra): bool
+    {
+        $aluno = $mensalidade->matricula->aluno;
+
+        // E-mails das pessoas dos responsaveis + das contas de portal
+        // (responsaveis e aluno) — deduplicados.
+        $destinos = [];
+
+        foreach ($aluno->responsaveis as $responsavel) {
+            $emailPessoa = $responsavel->pessoa?->email;
+            $nome = $responsavel->pessoa?->nome ?? 'responsável';
+            foreach (array_filter([$emailPessoa, $responsavel->user?->email]) as $email) {
+                $destinos[$email] = $nome;
+            }
+        }
+
+        if ($aluno->user?->email) {
+            $destinos[$aluno->user->email] = $aluno->pessoa?->nome ?? 'aluno';
+        }
+
+        if (empty($destinos)) {
+            return false;
+        }
+
+        $enviou = false;
+        foreach ($destinos as $email => $nome) {
+            try {
+                Mail::to($email)->send(new LembreteMensalidadeMail($mensalidade, $nome, $regra->dias));
+                $enviou = true;
+            } catch (\Throwable $e) {
+                $this->warn("Falha ao enviar e-mail para {$email}: {$e->getMessage()}");
+            }
+        }
+
+        return $enviou;
+    }
+
+    /** Titulo e corpo do lembrete conforme o momento da regra. */
+    private function textos(Mensalidade $mensalidade, ReguaCobranca $regra): array
+    {
+        $aluno = $mensalidade->matricula->aluno;
+        $nomeAluno = $aluno->pessoa?->nome ?? 'aluno';
+        $competencia = \Carbon\Carbon::createFromFormat('Y-m', $mensalidade->competencia)->format('m/Y');
+        $valor = 'R$ '.number_format((float) $mensalidade->valor, 2, ',', '.');
+        $vencimento = $mensalidade->vencimento->format('d/m/Y');
+
+        $situacao = match (true) {
+            $regra->dias > 0 => "está vencida há {$regra->dias} dia(s)",
+            $regra->dias === 0 => 'vence hoje',
+            default => 'vence em '.abs($regra->dias).' dia(s)',
+        };
+
+        $titulo = $regra->dias > 0 ? 'Mensalidade vencida' : 'Mensalidade a vencer';
+
+        return [
+            $titulo,
+            "A mensalidade de {$nomeAluno} ({$competencia}, {$valor}, vencimento {$vencimento}) {$situacao}. Pague por boleto, Pix ou cartão pelo portal.",
+        ];
     }
 }

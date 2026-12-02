@@ -85,6 +85,11 @@ class Mensalidade extends Model
         return $this->belongsTo(PlanoMensalidade::class, 'plano_mensalidade_id');
     }
 
+    public function reguaEnvios(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ReguaCobrancaEnvio::class, 'mensalidade_id');
+    }
+
     /** Situacao derivada: pendente com vencimento passado = vencida. */
     public function getSituacaoAttribute(): string
     {

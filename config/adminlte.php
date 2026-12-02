@@ -878,6 +878,12 @@ return [
                     'icon' => 'fas fa-tags',
                 ],
                 [
+                    'text' => 'Régua de Cobrança',
+                    'route' => 'regua_cobranca.index',
+                    'can' => 'regua_cobranca.index',
+                    'icon' => 'fas fa-bell',
+                ],
+                [
                     'text' => 'Contas a Pagar',
                     'route' => 'despesa.index',
                     'can' => 'despesa.index',

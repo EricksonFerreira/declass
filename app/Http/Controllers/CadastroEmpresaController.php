@@ -78,6 +78,9 @@ class CadastroEmpresaController extends Controller
             // Cria os 19 perfis escolares do tenant com a matriz padrao.
             $permissaoSyncService->garantirPapeisParaEmpresa((int) $empresa->id);
 
+            // Regua de cobranca padrao (3 dias antes, ao vencer, 7 dias apos).
+            \App\Models\ReguaCobranca::criarPadroesSeVazio((int) $empresa->id);
+
             $roleId = Regra::where('name', 'administrador')
                 ->where('guard_name', 'web')
                 ->where('empresa_id', $empresa->id)

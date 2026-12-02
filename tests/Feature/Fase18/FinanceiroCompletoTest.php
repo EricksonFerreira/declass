@@ -16,6 +16,7 @@ use App\Services\DreService;
 use App\Services\FluxoCaixaService;
 use App\Services\MensalidadeService;
 use App\Support\EmpresaContext;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 
 function setupFinanceiroF18($empresa): array
@@ -300,11 +301,12 @@ test('dre consolida receita liquida e despesas por categoria', function () {
 
 test('lembretes de vencimento sao enviados uma unica vez', function () {
     Notification::fake();
+    Mail::fake();
     $empresa = tenant();
     $ids = setupFinanceiroF18($empresa);
 
-    // responsável com conta do portal
-    $pessoaResp = Pessoa::create(['nome' => 'Resp', 'empresa_id' => $empresa->id]);
+    // responsável com conta do portal e e-mail na pessoa
+    $pessoaResp = Pessoa::create(['nome' => 'Resp', 'email' => 'mae@exemplo.com', 'empresa_id' => $empresa->id]);
     $responsavel = Responsavel::create(['pessoa_id' => $pessoaResp->id, 'empresa_id' => $empresa->id]);
     $ids['aluno']->responsaveis()->attach($responsavel->id, [
         'tipo' => 'legal', 'principal' => true,
@@ -313,24 +315,36 @@ test('lembretes de vencimento sao enviados uma unica vez', function () {
     $mae = usuarioTenant($empresa, 'responsavel_legal');
     $responsavel->update(['user_id' => $mae->id]);
 
+    // regras da régua: 3 dias antes e 2 dias após, ambas multicanal
+    \App\Models\ReguaCobranca::create(['empresa_id' => $empresa->id, 'dias' => -3, 'canal_app' => true, 'canal_email' => true, 'ativo' => true]);
+    \App\Models\ReguaCobranca::create(['empresa_id' => $empresa->id, 'dias' => 2, 'canal_app' => true, 'canal_email' => false, 'ativo' => true]);
+
     // mensalidade que vence em 3 dias
     $aVencer = mensalidadeFixture($empresa, $ids, [
         'competencia' => '2026-03', 'vencimento' => now()->addDays(3)->toDateString(),
     ]);
-    // mensalidade ja vencida
+    // mensalidade vencida há 2 dias
     $vencida = mensalidadeFixture($empresa, $ids, [
         'competencia' => '2026-02', 'vencimento' => now()->subDays(2)->toDateString(),
     ]);
 
     $this->artisan('financeiro:lembrar-vencimentos')->assertSuccessful();
 
-    expect($aVencer->fresh()->lembrete_a_vencer_em)->not->toBeNull()
-        ->and($vencida->fresh()->lembrete_vencida_em)->not->toBeNull();
-
+    // uma notificação in-app por mensalidade (uma regra casou com cada uma)
     Notification::assertSentTo($mae, AvisoSistemaNotification::class, 2);
+
+    // e-mail só da regra -3 (a regra +2 está com canal de e-mail desligado)
+    Mail::assertSent(\App\Mail\LembreteMensalidadeMail::class, function ($mail) {
+        return $mail->hasTo('mae@exemplo.com');
+    });
+
+    // log garante unicidade
+    expect(\App\Models\ReguaCobrancaEnvio::count())->toBe(2);
 
     // segunda execucao nao repete
     Notification::fake();
+    Mail::fake();
     $this->artisan('financeiro:lembrar-vencimentos')->assertSuccessful();
     Notification::assertNothingSent();
+    Mail::assertNothingSent();
 });

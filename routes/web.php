@@ -148,6 +148,7 @@ Route::prefix(trim((string) config('app.admin_prefix', 'admin'), '/'))->group(fu
         'portal',
         'plano_mensalidade',
         'mensalidade',
+        'regua_cobranca',
         'aviso',
         'livro',
         'emprestimo',
