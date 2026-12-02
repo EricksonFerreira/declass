@@ -27,6 +27,11 @@ class EmpresaIntegracaoController extends Controller
             'gateway_api_key' => 'nullable|string|max:2000',
             'gateway_ambiente' => 'required|in:sandbox,producao',
             'regerar_webhook' => 'nullable|boolean',
+            'cobranca_multa_percentual' => 'nullable|numeric|min:0|max:2',
+            'cobranca_juros_mes_percentual' => 'nullable|numeric|min:0|max:1',
+        ], [
+            'cobranca_multa_percentual.max' => 'A multa não pode passar de 2% (limite legal).',
+            'cobranca_juros_mes_percentual.max' => 'Os juros não podem passar de 1% ao mês (limite legal).',
         ]);
 
         $empresa = Empresa::withoutGlobalScopes()->findOrFail(tenant_id());
@@ -39,6 +44,8 @@ class EmpresaIntegracaoController extends Controller
             'gateway_webhook_token' => ($dados['regerar_webhook'] ?? false) || ! $empresa->gateway_webhook_token
                 ? Str::random(48)
                 : $empresa->gateway_webhook_token,
+            'cobranca_multa_percentual' => $dados['cobranca_multa_percentual'] !== null ? (float) $dados['cobranca_multa_percentual'] : null,
+            'cobranca_juros_mes_percentual' => $dados['cobranca_juros_mes_percentual'] !== null ? (float) $dados['cobranca_juros_mes_percentual'] : null,
         ]);
 
         return back()->with('success', 'Integração de pagamento salva. Cadastre a URL do webhook no painel Asaas.');

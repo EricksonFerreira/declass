@@ -38,6 +38,29 @@
                             <input type="checkbox" class="custom-control-input" id="regerar" name="regerar_webhook" value="1">
                             <label class="custom-control-label" for="regerar_webhook">Gerar novo token do webhook</label>
                         </div>
+                        <hr>
+                        <p class="small font-weight-bold mb-2"><i class="fas fa-percentage mr-1"></i> Encargos por atraso <small class="text-muted font-weight-normal">(aplicados pelo gateway após o vencimento)</small></p>
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Multa (%)</label>
+                                    <input type="number" step="0.01" min="0" max="2" name="cobranca_multa_percentual" class="form-control"
+                                           value="{{ old('cobranca_multa_percentual', $empresa->cobranca_multa_percentual) }}" placeholder="Ex.: 2">
+                                    <small class="text-muted">Percentual único sobre o valor, máx. 2%.</small>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="form-group">
+                                    <label>Juros (% ao mês)</label>
+                                    <input type="number" step="0.01" min="0" max="1" name="cobranca_juros_mes_percentual" class="form-control"
+                                           value="{{ old('cobranca_juros_mes_percentual', $empresa->cobranca_juros_mes_percentual) }}" placeholder="Ex.: 1">
+                                    <small class="text-muted">Proporcional aos dias de atraso, máx. 1% a.m.</small>
+                                </div>
+                            </div>
+                        </div>
+                        @error('cobranca_multa_percentual')<div class="text-danger small">{{ $message }}</div>@enderror
+                        @error('cobranca_juros_mes_percentual')<div class="text-danger small">{{ $message }}</div>@enderror
+                        <small class="text-muted d-block">Valem para as cobranças geradas daqui em diante — cobranças já emitidas mantêm as condições originais. Em branco = sem encargos.</small>
                     </div>
                     <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar integração</button></div>
                 </form>

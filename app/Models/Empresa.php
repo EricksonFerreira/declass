@@ -55,6 +55,8 @@ class Empresa extends Model
         'gateway_api_key',
         'gateway_ambiente',
         'gateway_webhook_token',
+        'cobranca_multa_percentual',
+        'cobranca_juros_mes_percentual',
     ];
 
     protected $hidden = ['gateway_api_key'];
@@ -73,6 +75,8 @@ class Empresa extends Model
 
     protected $casts = [
         'site_galeria' => 'array',
+        'cobranca_multa_percentual' => 'float',
+        'cobranca_juros_mes_percentual' => 'float',
     ];
 
     /**

@@ -46,6 +46,14 @@ class AsaasGateway implements GatewayPagamento
             'postalService' => false,
         ];
 
+        // Encargos por atraso: multa (percentual fixo) e juros (% ao mes, pro rata die).
+        if (($multa = (float) ($dados['multa_percentual'] ?? 0)) > 0) {
+            $payload['fine'] = ['value' => $multa, 'type' => 'PERCENTAGE'];
+        }
+        if (($juros = (float) ($dados['juros_mes_percentual'] ?? 0)) > 0) {
+            $payload['interest'] = ['value' => $juros];
+        }
+
         $r = $this->http()->post('/payments', $payload);
         if (! $r->successful()) {
             return ['ok' => false, 'erro' => $this->erro($r)];
@@ -59,13 +67,11 @@ class AsaasGateway implements GatewayPagamento
             'boleto_url' => $p['bankSlipUrl'] ?? $p['invoiceUrl'] ?? null,
             'linha_digitavel' => $p['identificationField'] ?? null,
             'pix_copia_cola' => null,
+            'pix_qr_base64' => null,
         ];
 
         if ($metodo === 'PIX') {
-            $qr = $this->http()->get("/payments/{$p['id']}/pixQrCode");
-            if ($qr->successful()) {
-                $saida['pix_copia_cola'] = $qr->json('payload') ?? null;
-            }
+            $saida = array_merge($saida, $this->pixDados($p['id']));
         }
 
         return $saida;
@@ -79,14 +85,23 @@ class AsaasGateway implements GatewayPagamento
         }
 
         $p = $r->json();
-        return [
+        $saida = [
             'ok' => true,
             'status' => $p['status'] ?? null,
             'pago_em' => $p['paymentDate'] ?? $p['confirmedDate'] ?? $p['clientPaymentDate'] ?? null,
             'valor_recebido' => $p['netValue'] ?? $p['value'] ?? null,
             'boleto_url' => $p['bankSlipUrl'] ?? $p['invoiceUrl'] ?? null,
             'linha_digitavel' => $p['identificationField'] ?? null,
+            'billing_type' => $p['billingType'] ?? null,
         ];
+
+        // Quando o pagador escolheu Pix na fatura (ou a cobranca ja nasceu Pix),
+        // aproveita a consulta para preencher copia-cola/QR se ainda nao temos.
+        if (($p['billingType'] ?? null) === 'PIX') {
+            $saida = array_merge($saida, $this->pixDados($paymentId));
+        }
+
+        return $saida;
     }
 
     public function cancelar(string $paymentId): array
@@ -107,6 +122,20 @@ class AsaasGateway implements GatewayPagamento
             in_array($status, self::STATUS_CANCELADOS, true) => 'cancelada',
             default => 'pendente',
         };
+    }
+
+    /** Copia-cola e QR (base64) do Pix de uma cobranca; vazios se ainda nao gerados. */
+    private function pixDados(string $paymentId): array
+    {
+        $qr = $this->http()->get("/payments/{$paymentId}/pixQrCode");
+        if (! $qr->successful()) {
+            return [];
+        }
+
+        return array_filter([
+            'pix_copia_cola' => $qr->json('payload'),
+            'pix_qr_base64' => $qr->json('encodedImage'),
+        ]);
     }
 
     private function upsertCustomer(array $c): ?string

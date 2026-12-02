@@ -36,6 +36,8 @@ class MensalidadeCobrancaService
             'descricao' => "Mensalidade {$mensalidade->competencia} — {$responsavel->aluno->pessoa->nome ?? ''}",
             'referencia' => "mensalidade:{$mensalidade->id}",
             'metodo' => $metodo,
+            'multa_percentual' => $empresa->cobranca_multa_percentual,
+            'juros_mes_percentual' => $empresa->cobranca_juros_mes_percentual,
             'customer' => [
                 'nome' => $responsavel->pessoa->nome,
                 'cpf_cnpj' => $responsavel->pessoa->cpf,
@@ -50,11 +52,13 @@ class MensalidadeCobrancaService
 
         $mensalidade->update([
             'gateway' => $empresa->gateway_pagamento,
+            'metodo_cobranca' => $metodo,
             'gateway_payment_id' => $retorno['payment_id'],
             'gateway_status' => AsaasGateway::traduzStatus($retorno['status'] ?? null),
             'boleto_url' => $retorno['boleto_url'],
             'linha_digitavel' => $retorno['linha_digitavel'],
             'pix_copia_cola' => $retorno['pix_copia_cola'],
+            'pix_qr_base64' => $retorno['pix_qr_base64'] ?? null,
             'gateway_synced_at' => now(),
         ]);
 
@@ -78,6 +82,8 @@ class MensalidadeCobrancaService
             'gateway_status' => $status,
             'boleto_url' => $r['boleto_url'] ?? $mensalidade->boleto_url,
             'linha_digitavel' => $r['linha_digitavel'] ?? $mensalidade->linha_digitavel,
+            'pix_copia_cola' => $r['pix_copia_cola'] ?? null,
+            'pix_qr_base64' => $r['pix_qr_base64'] ?? null,
             'gateway_synced_at' => now(),
         ], fn ($v) => $v !== null));
 

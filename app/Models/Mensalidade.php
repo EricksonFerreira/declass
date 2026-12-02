@@ -28,11 +28,13 @@ class Mensalidade extends Model
         'lembrete_a_vencer_em',
         'lembrete_vencida_em',
         'gateway',
+        'metodo_cobranca',
         'gateway_payment_id',
         'gateway_status',
         'boleto_url',
         'linha_digitavel',
         'pix_copia_cola',
+        'pix_qr_base64',
         'gateway_synced_at',
     ];
 
@@ -58,6 +60,14 @@ class Mensalidade extends Model
         'cartao_debito' => 'Cartão de débito',
         'boleto' => 'Boleto',
         'transferencia' => 'Transferência',
+    ];
+
+    /** Metodos de cobranca aceitos no gateway (UNDEFINED = familia escolhe na fatura). */
+    public const METODOS_COBRANCA = [
+        'UNDEFINED' => 'Todos os meios (família escolhe)',
+        'BOLETO' => 'Boleto',
+        'PIX' => 'Pix',
+        'CREDIT_CARD' => 'Cartão de crédito',
     ];
 
     public function empresa(): BelongsTo

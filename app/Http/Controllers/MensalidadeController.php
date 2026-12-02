@@ -76,11 +76,11 @@ class MensalidadeController extends BaseController implements FiltroInterface
         $perPages = [5, 10, 15, 25, 50, 100];
         $nomeFiltro = $this->nomeFiltro;
 
-        return view('mensalidade.index', compact(
+        return view('mensalidade.index', array_merge(compact(
             'mensalidades', 'breadcrumb', 'filters', 'itensFiltered',
             'additionalFilters', 'perPages', 'perPage', 'nomeFiltro', 'totalInadimplente',
             'resumo', 'alunosPicker', 'alunoSel'
-        ))->with('titulo', $this->titulo);
+        ), ['metodosCobranca' => Mensalidade::METODOS_COBRANCA]))->with('titulo', $this->titulo);
     }
 
     public function create()
@@ -287,15 +287,17 @@ class MensalidadeController extends BaseController implements FiltroInterface
         ];
     }
 
-    /** Gera boleto ou Pix no gateway configurado (Asaas). */
+    /** Gera cobranca no gateway configurado (boleto, Pix, cartao ou todos os meios). */
     public function gerarCobranca(Request $request, int $id, \App\Services\Pagamentos\MensalidadeCobrancaService $service)
     {
         $mensalidade = Mensalidade::findOrFail($id);
+        $metodo = strtoupper((string) $request->input('metodo', 'UNDEFINED'));
+        abort_unless(array_key_exists($metodo, Mensalidade::METODOS_COBRANCA), 422, 'Método de cobrança inválido.');
 
         try {
-            $service->gerar($mensalidade, $request->input('metodo', 'BOLETO'));
+            $service->gerar($mensalidade, $metodo);
 
-            return back()->with('success', 'Cobrança gerada no gateway — o boleto/Pix já está disponível.');
+            return back()->with('success', 'Cobrança gerada no gateway — já está disponível para a família no portal.');
         } catch (\Throwable $e) {
             return back()->with('error', 'Não foi possível gerar a cobrança: '.$e->getMessage());
         }

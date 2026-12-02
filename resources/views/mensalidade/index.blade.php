@@ -155,15 +155,17 @@
                                             <button type="submit" class="btn btn-xs btn-success" title="Baixar (receber) — registra Pix"><i class="fa fa-check"></i></button>
                                         </form>
                                         @if(! $mensalidade->gateway_payment_id)
-                                            <form method="POST" action="{{ route('mensalidade.cobranca', $mensalidade->id) }}" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-xs btn-outline-primary" title="Gerar cobrança no gateway (boleto)"><i class="fa fa-barcode"></i></button>
-                                            </form>
-                                            <form method="POST" action="{{ route('mensalidade.cobranca', $mensalidade->id) }}" class="d-inline">
-                                                @csrf
-                                                <input type="hidden" name="metodo" value="PIX">
-                                                <button type="submit" class="btn btn-xs btn-outline-info" title="Gerar Pix no gateway"><i class="fa fa-qrcode"></i></button>
-                                            </form>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-xs btn-outline-primary dropdown-toggle" data-toggle="dropdown" title="Gerar cobrança no gateway"><i class="fa fa-barcode"></i></button>
+                                                <div class="dropdown-menu dropdown-menu-right">
+                                                    <form method="POST" action="{{ route('mensalidade.cobranca', $mensalidade->id) }}">
+                                                        @csrf
+                                                        @foreach($metodosCobranca as $valorMetodo => $rotuloMetodo)
+                                                            <button type="submit" name="metodo" value="{{ $valorMetodo }}" class="dropdown-item">{{ $rotuloMetodo }}</button>
+                                                        @endforeach
+                                                    </form>
+                                                </div>
+                                            </div>
                                         @else
                                             <form method="POST" action="{{ route('mensalidade.sincronizar', $mensalidade->id) }}" class="d-inline">
                                                 @csrf
@@ -251,15 +253,17 @@
                                             <button type="submit" class="btn btn-xs btn-success" title="Baixar (receber) — registra Pix"><i class="fa fa-check"></i></button>
                                         </form>
                                         @if(! $mensalidade->gateway_payment_id)
-                                            <form method="POST" action="{{ route('mensalidade.cobranca', $mensalidade->id) }}" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-xs btn-outline-primary" title="Gerar cobrança no gateway (boleto)"><i class="fa fa-barcode"></i></button>
-                                            </form>
-                                            <form method="POST" action="{{ route('mensalidade.cobranca', $mensalidade->id) }}" class="d-inline">
-                                                @csrf
-                                                <input type="hidden" name="metodo" value="PIX">
-                                                <button type="submit" class="btn btn-xs btn-outline-info" title="Gerar Pix no gateway"><i class="fa fa-qrcode"></i></button>
-                                            </form>
+                                            <div class="btn-group">
+                                                <button type="button" class="btn btn-xs btn-outline-primary dropdown-toggle" data-toggle="dropdown" title="Gerar cobrança no gateway"><i class="fa fa-barcode"></i></button>
+                                                <div class="dropdown-menu dropdown-menu-right">
+                                                    <form method="POST" action="{{ route('mensalidade.cobranca', $mensalidade->id) }}">
+                                                        @csrf
+                                                        @foreach($metodosCobranca as $valorMetodo => $rotuloMetodo)
+                                                            <button type="submit" name="metodo" value="{{ $valorMetodo }}" class="dropdown-item">{{ $rotuloMetodo }}</button>
+                                                        @endforeach
+                                                    </form>
+                                                </div>
+                                            </div>
                                         @else
                                             <form method="POST" action="{{ route('mensalidade.sincronizar', $mensalidade->id) }}" class="d-inline">
                                                 @csrf
