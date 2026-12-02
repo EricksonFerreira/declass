@@ -206,8 +206,6 @@
         .plan-demo-link:hover{background:rgba(245,158,11,.28);color:#fde68a}
         .plan-demo-link i{font-size:.6rem}
         .plan-grid-3{grid-template-columns:repeat(3,1fr);max-width:1100px}
-        .plan.free{background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.45)}
-        .plan.free .price b{color:#34d399}
         .plan .em-breve{display:inline-block;background:rgba(148,163,184,.18);color:#cbd5e1;font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;margin-left:.35rem;text-transform:uppercase;letter-spacing:.05em}
         .plan .storage-pill{display:inline-flex;align-items:center;gap:.4rem;font-size:.75rem;font-weight:700;color:#93c5fd;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.35);border-radius:999px;padding:.3rem .8rem;margin-top:.6rem}
 
@@ -229,7 +227,6 @@
         .sim-result{display:grid;grid-template-columns:1.25fr 1fr 1fr .9fr;gap:1rem;margin-top:1.7rem}
         .sim-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:1.1rem 1.2rem}
         .sim-box.main{background:linear-gradient(150deg,rgba(245,158,11,.2),rgba(245,158,11,.07));border-color:rgba(245,158,11,.5)}
-        .sim-box.free-win{background:linear-gradient(150deg,rgba(16,185,129,.22),rgba(16,185,129,.07));border-color:rgba(16,185,129,.55)}
         .sim-box .lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:.07em;color:#94a3b8;font-weight:700;margin-bottom:.3rem}
         .sim-box .val{font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
         .sim-box .val small{font-size:.85rem;font-weight:600;color:#cbd5e1}
@@ -333,7 +330,7 @@
                 <a href="#modulos" class="btn btn-ghost-light btn-lg">Ver módulos</a>
             </div>
             <div class="trust">
-                <span><i class="fas fa-check-circle"></i> Grátis até 30 alunos</span>
+                <span><i class="fas fa-check-circle"></i> Preço público e transparente</span>
                 <span><i class="fas fa-check-circle"></i> Migração e treinamento inclusos</span>
                 <span><i class="fas fa-check-circle"></i> Sem fidelidade</span>
                 <span><i class="fas fa-check-circle"></i> Suporte incluso</span>
@@ -558,7 +555,7 @@
     <div class="wrap center">
         <span class="eyebrow" style="background:rgba(245,158,11,.15);color:#fbbf24"><i class="fas fa-tag"></i> Planos e preços</span>
         <h2>Preço público, <span class="hl">sem letra miúda</span></h2>
-        <p class="lead">Você paga por aluno ativo, com tudo incluso. Implantação simples e transparente, sem fidelidade, sem surpresa na hora de cancelar.</p>
+        <p class="lead">Um sistema completo de gestão escolar a um preço acessível: você paga por aluno ativo, com tudo incluso. Implantação simples e transparente, sem fidelidade, sem surpresa na hora de cancelar.</p>
 
         {{-- ===== SIMULADOR ===== --}}
         <div class="sim" id="simulador">
@@ -595,8 +592,7 @@
                     <div class="obs">documentos e fotos</div>
                 </div>
             </div>
-            <div class="sim-msg" id="simMsgFree"><i class="fas fa-gift"></i> Escolas de até 30 alunos <strong>usam de graça, para sempre</strong> — sem cartão, sem pegadinha.</div>
-            <div class="sim-msg" id="simMsgMin"><i class="fas fa-info-circle"></i> Abaixo de 66 alunos vale o mínimo de R$ 99/mês.</div>
+            <div class="sim-msg" id="simMsgMin"><i class="fas fa-info-circle"></i> Até 99 alunos vale o mínimo de R$ 150/mês — a partir de 100 alunos, R$ 1,50 por aluno.</div>
             <div class="sim-msg" id="simMsgRede"><i class="fas fa-building"></i> Escola grande ou rede com mais de uma unidade? Fale com a gente — temos condição por volume.</div>
             <div class="sim-incl">
                 <span><i class="fas fa-check"></i> Usuários ilimitados (alunos, famílias, professores e equipe)</span>
@@ -607,29 +603,14 @@
         </div>
 
         {{-- ===== CARDS DE PLANO ===== --}}
-        <div class="plan-grid plan-grid-3">
-            <div class="plan free">
-                <h3>Grátis</h3>
-                <div class="price"><b>R$ 0</b> <span>para sempre</span></div>
-                <div class="storage-pill"><i class="fas fa-database"></i> 1 GB de armazenamento</div>
-                <ul>
-                    <li><i class="fas fa-check"></i> Para escolas de <strong>até 30 alunos</strong></li>
-                    <li><i class="fas fa-check"></i> Sistema completo: secretaria, diário, notas e boletim</li>
-                    <li><i class="fas fa-check"></i> Portal da família 24 horas</li>
-                    <li><i class="fas fa-check"></i> Usuários ilimitados</li>
-                    <li><i class="fas fa-check"></i> Você mesmo configura, com guias passo a passo</li>
-                    <li><i class="fas fa-check"></i> Suporte pela central de ajuda</li>
-                    <li><i class="fas fa-check"></i> Sem cartão de crédito</li>
-                </ul>
-                <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-outline">Criar conta grátis</a>
-            </div>
+        <div class="plan-grid">
             <div class="plan hot">
                 <span class="tag">Mais escolhido</span>
                 <h3>Escola</h3>
-                <div class="price"><b>R$ 1,50</b> <span>por aluno/mês · mínimo R$ 99</span></div>
+                <div class="price"><b>R$ 1,50</b> <span>por aluno/mês · mínimo R$ 150</span></div>
                 <div class="storage-pill"><i class="fas fa-database"></i> 10 GB de armazenamento</div>
                 <ul>
-                    <li><i class="fas fa-check"></i> <strong>Tudo do plano Grátis</strong>, sem limite de alunos</li>
+                    <li><i class="fas fa-check"></i> <strong>O sistema completo</strong>, sem limite de alunos</li>
                     <li><i class="fas fa-check"></i> Financeiro completo: mensalidades, cobrança integrada, fluxo de caixa e DRE</li>
                     <li><i class="fas fa-check"></i> Biblioteca, transporte, alimentação, estoque, saúde e inclusão</li>
                     <li><i class="fas fa-check"></i> <strong>Site de apresentação da escola</strong> com sua identidade
@@ -639,7 +620,7 @@
                     <li><i class="fas fa-check"></i> Suporte humano prioritário</li>
                     <li><i class="fas fa-check"></i> Implantação única de 2 mensalidades — com migração dos dados e treinamento da equipe inclusos</li>
                 </ul>
-                <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-amber">Começar agora</a>
+                <a href="https://wa.me/5511999999999?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Escola%20do%20DeClass%20%28R%24%201%2C50%20por%20aluno/m%C3%AAs%29.%20Podem%20me%20ajudar%3F" target="_blank" rel="noopener" class="btn btn-amber"><i class="fab fa-whatsapp"></i> Falar no WhatsApp</a>
             </div>
             <div class="plan">
                 <h3>Rede</h3>
@@ -653,7 +634,7 @@
                     <li><i class="fas fa-check"></i> Condição especial por volume de alunos</li>
                     <li><i class="fas fa-check"></i> Implantação assistida dedicada</li>
                 </ul>
-                <a href="{{ route('cadastro.empresa.create') }}" class="btn btn-outline">Falar com a gente</a>
+                <a href="https://wa.me/5511999999999?text=Ol%C3%A1%21%20Tenho%20interesse%20no%20plano%20Rede%20do%20DeClass%2C%20para%20um%20grupo%20de%20ensino%20com%20mais%20de%20uma%20unidade.%20Podemos%20conversar%3F" target="_blank" rel="noopener" class="btn btn-outline"><i class="fab fa-whatsapp"></i> Falar no WhatsApp</a>
             </div>
         </div>
 
@@ -709,11 +690,11 @@
         </details>
         <details>
             <summary>Como funciona a cobrança?</summary>
-            <div class="ans">Simples: R$ 1,50 por aluno ativo por mês (mínimo de R$ 99), calculada automaticamente pelo número de matrículas — a escola não precisa declarar nada. Escolas de até 30 alunos usam de graça, para sempre. No plano anual, você paga 10 meses e usa 12. Use o simulador na seção de planos para ver o valor exato da sua escola.</div>
+            <div class="ans">Simples: R$ 1,50 por aluno ativo por mês (mínimo de R$ 150), calculada automaticamente pelo número de matrículas — a escola não precisa declarar nada. No plano anual, você paga 10 meses e usa 12. Use o simulador na seção de planos para ver o valor exato da sua escola.</div>
         </details>
         <details>
             <summary>Como funciona a implantação?</summary>
-            <div class="ans">O primeiro pagamento é de 3 mensalidades e já inclui o 1º mês de uso — as outras 2 mensalidades cobrem a implantação completa: migração dos seus dados (alunos, responsáveis, turmas e financeiro), configuração da escola e treinamento da equipe por perfil. Do 2º mês em diante, você paga apenas a mensalidade normal. No plano grátis não há implantação: você mesmo configura com nossos guias passo a passo.</div>
+            <div class="ans">O primeiro pagamento é de 3 mensalidades e já inclui o 1º mês de uso — as outras 2 mensalidades cobrem a implantação completa: migração dos seus dados (alunos, responsáveis, turmas e financeiro), configuração da escola e treinamento da equipe por perfil. Do 2º mês em diante, você paga apenas a mensalidade normal.</div>
         </details>
         <details>
             <summary>Tem fidelidade ou multa de cancelamento?</summary>
@@ -725,7 +706,7 @@
         </details>
         <details>
             <summary>O que é o armazenamento incluso?</summary>
-            <div class="ans">É o espaço para documentos, fotos de tarefas, atestados e materiais: 1 GB no plano Grátis e 10 GB no plano Escola. As fotos são comprimidas automaticamente no upload, então 10 GB costumam durar anos. Se precisar de mais, cada pacote de +10 GB custa R$ 9,90/mês.</div>
+            <div class="ans">É o espaço para documentos, fotos de tarefas, atestados e materiais: 10 GB inclusos no plano Escola. As fotos são comprimidas automaticamente no upload, então 10 GB costumam durar anos. Se precisar de mais, cada pacote de +10 GB custa R$ 9,90/mês.</div>
         </details>
         <details>
             <summary>Posso começar a usar agora?</summary>
@@ -825,8 +806,7 @@
     if (!range || !input) return;
 
     var POR_ALUNO = 1.50;
-    var MINIMO = 99;
-    var GRATIS_ATE = 30;
+    var MINIMO = 150;
 
     var elMes = document.getElementById('simMes');
     var elMesObs = document.getElementById('simMesObs');
@@ -835,7 +815,6 @@
     var elAno = document.getElementById('simAno');
     var elGb = document.getElementById('simGb');
     var boxMes = document.getElementById('simBoxMes');
-    var msgFree = document.getElementById('simMsgFree');
     var msgMin = document.getElementById('simMsgMin');
     var msgRede = document.getElementById('simMsgRede');
 
@@ -849,37 +828,27 @@
     function calcular(alunos) {
         alunos = Math.max(0, Math.min(9999, parseInt(alunos, 10) || 0));
 
-        var gratis = alunos <= GRATIS_ATE;
-        var mes = gratis ? 0 : Math.max(MINIMO, alunos * POR_ALUNO);
+        var mes = Math.max(MINIMO, alunos * POR_ALUNO);
         var ano = mes * 10;
         var primeiro = mes * 3; // implantacao (2x) + primeiro mes (1x)
 
         // primeiro pagamento
         elPrimeiro.textContent = brl(primeiro);
-        elPrimeiroObs.textContent = gratis
-            ? 'sem implantação — você mesmo configura'
-            : 'implantação + 1º mês já inclusos';
+        elPrimeiroObs.textContent = 'implantação + 1º mês já inclusos';
 
         // mensal
-        if (gratis) {
-            elMes.innerHTML = 'R$ 0<small>/mês</small>';
-            elMesObs.textContent = 'grátis até ' + GRATIS_ATE + ' alunos';
-        } else {
-            elMes.innerHTML = brl(mes) + '<small>/mês</small>';
-            var efetivo = mes / Math.max(alunos, 1);
-            elMesObs.textContent = mes === MINIMO ? 'mínimo do plano Escola' : brl2(efetivo) + ' por aluno';
-        }
-        boxMes.classList.toggle('free-win', gratis);
+        elMes.innerHTML = brl(mes) + '<small>/mês</small>';
+        var efetivo = mes / Math.max(alunos, 1);
+        elMesObs.textContent = mes === MINIMO ? 'mínimo do plano Escola' : brl2(efetivo) + ' por aluno';
 
         // anual
-        elAno.innerHTML = gratis ? 'R$ 0<small>/ano</small>' : brl(ano) + '<small>/ano</small>';
+        elAno.innerHTML = brl(ano) + '<small>/ano</small>';
 
         // storage
-        elGb.textContent = gratis ? '1 GB' : '10 GB';
+        elGb.textContent = '10 GB';
 
         // mensagens
-        msgFree.classList.toggle('on', gratis);
-        msgMin.classList.toggle('on', !gratis && mes === MINIMO);
+        msgMin.classList.toggle('on', mes === MINIMO);
         msgRede.classList.toggle('on', alunos >= 800);
 
         // preenchimento do slider
