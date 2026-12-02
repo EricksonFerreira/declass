@@ -71,14 +71,15 @@ class DeclaracaoIrService
     /** Anos com pagamentos do aluno — opcoes do seletor da declaracao. */
     public function anosComPagamento(Aluno $aluno): array
     {
+        // Anos extraidos em PHP: volume por aluno e pequeno e evita
+        // YEAR() do MySQL, inexistente no SQLite dos testes.
         $anos = Mensalidade::query()
             ->where('status', 'paga')
             ->whereHas('matricula', fn ($q) => $q->where('aluno_id', $aluno->id))
             ->whereNotNull('data_pagamento')
-            ->selectRaw('YEAR(data_pagamento) as ano')
-            ->distinct()
-            ->pluck('ano')
-            ->map(fn ($a) => (int) $a)
+            ->pluck('data_pagamento')
+            ->map(fn ($data) => (int) \Illuminate\Support\Carbon::parse($data)->year)
+            ->unique()
             ->sortDesc()
             ->values()
             ->all();
