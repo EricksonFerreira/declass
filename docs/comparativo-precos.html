@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Análise Competitiva de Preços — DeClass</title>
+<style>
+    @page { size: A4; margin: 0; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; color: #1e293b; font-size: 10pt; line-height: 1.45; }
+    .page { width: 210mm; height: 297mm; padding: 15mm 14mm 14mm; page-break-after: always; position: relative; overflow: hidden; }
+    .page:last-child { page-break-after: avoid; }
+
+    /* ---------- capa ---------- */
+    .cover { background: linear-gradient(160deg, #0b1530 0%, #101d42 55%, #1e3a8a 100%); color: #fff; display: flex; flex-direction: column; }
+    .cover .band { background: #f59e0b; color: #0b1530; font-weight: 700; font-size: 9pt; letter-spacing: .12em; text-transform: uppercase; display: inline-block; padding: 4px 14px; border-radius: 3px; width: fit-content; }
+    .cover h1 { font-size: 30pt; font-weight: 800; line-height: 1.15; margin-top: 22mm; letter-spacing: -0.5px; }
+    .cover h1 span { color: #f59e0b; }
+    .cover .sub { font-size: 13pt; color: #b6c2dd; margin-top: 6mm; max-width: 150mm; }
+    .cover .meta { margin-top: auto; display: flex; justify-content: space-between; color: #94a3b8; font-size: 9pt; border-top: 1px solid rgba(255,255,255,.2); padding-top: 5mm; }
+    .resumo-box { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.25); border-radius: 10px; padding: 7mm; margin-top: 14mm; }
+    .resumo-box h3 { color: #f59e0b; font-size: 11pt; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4mm; }
+    .resumo-box table { width: 100%; border-collapse: collapse; font-size: 10pt; }
+    .resumo-box td { padding: 2.2mm 0; border-bottom: 1px solid rgba(255,255,255,.12); vertical-align: top; }
+    .resumo-box tr:last-child td { border-bottom: 0; }
+    .resumo-box td:first-child { color: #94a3b8; width: 52mm; font-weight: 600; }
+    .resumo-box td b { color: #fff; }
+
+    /* ---------- conteúdo ---------- */
+    h2 { font-size: 13.5pt; font-weight: 800; color: #0b1530; margin-bottom: 1.5mm; }
+    h2 .n { display: inline-block; background: #0b1530; color: #f59e0b; width: 7mm; height: 7mm; border-radius: 2mm; text-align: center; line-height: 7mm; font-size: 10pt; margin-right: 2.5mm; vertical-align: 1px; }
+    .intro { color: #64748b; font-size: 8.8pt; margin-bottom: 2.8mm; }
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 7.8pt; line-height: 1.3; }
+    table.cmp th { background: #0b1530; color: #fff; text-align: left; padding: 1.5mm 2mm; font-size: 7.3pt; text-transform: uppercase; letter-spacing: .03em; }
+    table.cmp td { padding: 1.3mm 2mm; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+    table.cmp tr:nth-child(even) td { background: #f8fafc; }
+    table.cmp td b { color: #0b1530; }
+    table.cmp .hl td { background: #fef3c7 !important; }
+    table.cmp .hl td b { color: #b45309; }
+    .pill { display: inline-block; font-size: 6.8pt; font-weight: 700; padding: .6mm 2mm; border-radius: 999px; white-space: nowrap; }
+    .pill.consulta { background: #fee2e2; color: #b91c1c; }
+    .pill.publico { background: #dcfce7; color: #15803d; }
+    .pill.misto { background: #e0e7ff; color: #3730a3; }
+    .pill.gratis { background: #d1fae5; color: #065f46; }
+    .note { font-size: 7.4pt; color: #64748b; margin-top: 2mm; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2.8mm; margin: 2.8mm 0; }
+    .card { border: 1px solid #e2e8f0; border-radius: 2.5mm; padding: 2.8mm; }
+    .card h4 { font-size: 9.2pt; color: #0b1530; margin-bottom: 1mm; }
+    .card p, .card li { font-size: 8.1pt; color: #475569; }
+    .card ul { margin-left: 4mm; }
+    .card li { margin-bottom: .8mm; }
+    .sec { margin-bottom: 4.5mm; }
+    .footer { position: absolute; bottom: 7mm; left: 14mm; right: 14mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: #94a3b8; border-top: 1px solid #e2e8f0; padding-top: 2mm; }
+
+    /* proposta */
+    .planos { display: grid; grid-template-columns: 1.2fr 1fr; gap: 3.5mm; margin: 4mm 0 4mm; }
+    .plano { border: 1.5px solid #e2e8f0; border-radius: 3mm; padding: 3.5mm; }
+    .plano.hot { border-color: #f59e0b; background: #fffbeb; position: relative; }
+    .plano .tag { position: absolute; top: -3mm; left: 50%; transform: translateX(-50%); background: #f59e0b; color: #0b1530; font-size: 7pt; font-weight: 800; padding: 1mm 3mm; border-radius: 999px; text-transform: uppercase; white-space: nowrap; }
+    .plano h4 { font-size: 10pt; color: #0b1530; }
+    .plano .pr { font-size: 13pt; font-weight: 800; color: #0b1530; margin: 1.2mm 0 .5mm; }
+    .plano .pr small { font-size: 7.5pt; font-weight: 600; color: #64748b; }
+    .plano ul { margin: 2mm 0 0 4mm; }
+    .plano li { font-size: 8pt; color: #475569; margin-bottom: .9mm; }
+    .impl { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 2.5mm; padding: 3.5mm; margin-bottom: 4mm; }
+    .impl h4 { color: #1e3a8a; font-size: 9.5pt; margin-bottom: 1.2mm; }
+    .impl p, .impl li { font-size: 8.2pt; color: #334155; }
+    .impl ul { margin-left: 4.5mm; }
+    .decisao { background: #fef3c7; border: 1.5px solid #f59e0b; border-radius: 2.5mm; padding: 4mm; }
+    .decisao h4 { color: #b45309; font-size: 10pt; margin-bottom: 1.8mm; }
+    .decisao ul { columns: 2; column-gap: 6mm; }
+    .decisao li { font-size: 7.9pt; color: #334155; margin-bottom: 1.5mm; margin-left: 4mm; break-inside: avoid; }
+    .decisao .q { font-weight: 700; color: #0b1530; }
+    .simtbl td, .simtbl th { text-align: center !important; }
+    .simtbl td:first-child, .simtbl th:first-child { text-align: left !important; }
+    .verde { color: #15803d; font-weight: 700; }
+    .regras { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+</style>
+</head>
+<body>
+
+<!-- ================= CAPA / RESUMO ================= -->
+<div class="page cover">
+    <span class="band">Documento interno — discussão de sócios</span>
+    <h1>Análise competitiva de preços<br>e proposta de precificação <span>DeClass</span></h1>
+    <p class="sub">Levantamento de 16 sistemas brasileiros de gestão escolar, comparativo de funcionalidades e a proposta comercial completa para validação.</p>
+
+    <div class="resumo-box">
+        <h3>Resumo da proposta</h3>
+        <table>
+            <tr><td>Posicionamento</td><td><b>Sistema completo a preço acessível</b> — não somos o mais barato; competimos por valor, transparência e abrangência, não por desconto</td></tr>
+            <tr><td>Plano Escola</td><td><b>R$ 1,50 por aluno/mês</b> — mínimo R$ 150, 10 GB inclusos, usuários ilimitados</td></tr>
+            <tr><td>Plano Rede</td><td><b>Sob consulta</b> — 2+ unidades ou 800+ alunos, painel consolidado, condição por volume</td></tr>
+            <tr><td>Implantação</td><td><b>2 mensalidades, cobrança única</b> — migração e treinamento inclusos; <b>isenta no plano anual</b></td></tr>
+            <tr><td>Plano anual</td><td><b>12 meses pelo preço de 10 + implantação isenta</b> — principal alavanca de caixa</td></tr>
+            <tr><td>Compromissos</td><td><b>Sem fidelidade, sem multa</b> — dados exportáveis a qualquer momento</td></tr>
+            <tr><td>Add-ons</td><td>+10 GB por <b>R$ 9,90/mês</b> · WhatsApp <b>R$ 67/mês</b> (em breve) · Assinatura eletrônica <b>R$ 39/mês</b> (em breve)</td></tr>
+        </table>
+    </div>
+
+    <div class="meta">
+        <span>DECLASS — Gestão Escolar</span>
+        <span>Dezembro de 2026 · Confidencial</span>
+    </div>
+</div>
+
+<!-- ================= MERCADO + TABELA ================= -->
+<div class="page">
+    <div class="sec">
+        <h2><span class="n">1</span>Como o mercado brasileiro cobra</h2>
+        <p class="intro">Quatro modelos dominam o setor. A escolha do modelo é tão estratégica quanto o preço — define quem compra e quanto custa adquirir cada cliente.</p>
+        <div class="cards">
+            <div class="card">
+                <h4>1 · Por aluno, sob consulta — os incumbentes</h4>
+                <p>Sponte, Proesc, Escolaweb, Activesoft, iScholar, Toth, WPensar, Galileu, Academicum, CBK. Preço escondido, venda por demonstração, implantação de R$ 1.500–6.500 e fidelidade de 12 meses. Âncora: <b>R$ 1,55–3,00 por aluno/mês</b>.</p>
+            </div>
+            <div class="card">
+                <h4>2 · Preço público por faixa — os challengers</h4>
+                <p>Skedavo (R$ 59,90–189,90/mês flat), CIF (a partir de R$ 199/mês), Lumied (R$ 690–990/mês). Tabela no site, venda self-service, sem fidelidade. Atacam o preço escondido dos incumbentes.</p>
+            </div>
+            <div class="card">
+                <h4>3 · Misto — base + por aluno</h4>
+                <p>Sistema Quality (R$ 99–199/mês + valor por aluno). Segundo a Toth, formato comum do mercado: base de ~R$ 99/mês + R$ 5–7 por aluno conforme módulos.</p>
+            </div>
+            <div class="card">
+                <h4>4 · Freemium — aquisição pelo grátis</h4>
+                <p>Sineta (grátis até 50 alunos, depois R$ 1,78→0,99/aluno) e Skedavo (grátis até 15 turmas). A escola entra pequena, aprende o sistema e nunca sai — máquina de aquisição.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="sec">
+        <h2><span class="n">2</span>Tabela comparativa de preços — 16 sistemas</h2>
+        <p class="intro">Valores coletados de sites oficiais e comparativos publicados (out–nov/2026). "Sob consulta" = preço não publicado.</p>
+        <table class="cmp">
+            <tr>
+                <th style="width:15%">Sistema</th>
+                <th style="width:14%">Modelo</th>
+                <th style="width:37%">Preço conhecido</th>
+                <th style="width:20%">Implantação / setup</th>
+                <th style="width:14%">Fidelidade</th>
+            </tr>
+            <tr><td><b>Sponte</b> (TOTVS)</td><td><span class="pill consulta">por aluno · consulta</span></td><td>Promo Black: R$ 1,99/aluno. Ref.: R$ 1.290–2.100/mês p/ 300 alunos</td><td>R$ 4.800–6.500 (ref.)</td><td>12 meses (ref.)</td></tr>
+            <tr><td><b>Proesc</b></td><td><span class="pill consulta">por aluno · consulta</span></td><td>R$ 2–3/aluno p/ escolas pequenas (CEO, PEGN) — 100 alunos ≈ R$ 300/mês</td><td>não divulgada</td><td>não divulgada</td></tr>
+            <tr><td><b>Escolaweb</b></td><td><span class="pill consulta">por aluno × licença</span></td><td>Ref.: R$ 915–1.665/mês p/ 300 alunos</td><td>≈ R$ 4.500 (ref.)</td><td>não divulgada</td></tr>
+            <tr><td><b>Toth</b></td><td><span class="pill consulta">por aluno + módulos</span></td><td>Black Friday: R$ 1,55/aluno c/ agenda inclusa — normal sob consulta</td><td>grátis na promo; migração à parte</td><td>não divulgada</td></tr>
+            <tr><td><b>Activesoft</b> (Arco)</td><td><span class="pill consulta">plano × nº alunos</span></td><td>Planos Básico/Padrão/Avançado — valores sob consulta</td><td>setup único cobrado</td><td>não divulgada</td></tr>
+            <tr><td><b>iScholar</b></td><td><span class="pill consulta">por aluno · consulta</span></td><td>sob consulta — foco em instituições +200 alunos</td><td>prevista em contrato</td><td>contrato SaaS c/ anexo</td></tr>
+            <tr><td><b>WPensar</b></td><td><span class="pill consulta">por aluno · consulta</span></td><td>histórico R$ 2,00/aluno — hoje sob consulta</td><td>não divulgada</td><td>não divulgada</td></tr>
+            <tr><td><b>Galileu</b></td><td><span class="pill consulta">por aluno · consulta</span></td><td>sob consulta + monetização: R$ 1,99/boleto liquidado</td><td>migração gratuita (marketing)</td><td>sem fidelidade obrigatória</td></tr>
+            <tr><td><b>Academicum</b></td><td><span class="pill consulta">consulta</span></td><td>sob consulta — vende por demonstração</td><td>inclusa (marketing)</td><td>não divulgada</td></tr>
+            <tr><td><b>CBK</b></td><td><span class="pill consulta">assinatura · consulta</span></td><td>mensalidade por porte/módulos/integrações — nada público</td><td>na proposta</td><td>na proposta</td></tr>
+            <tr><td><b>Skedavo</b></td><td><span class="pill gratis">freemium flat</span></td><td><b>Público:</b> grátis até 15 turmas · R$ 59,90–189,90/mês flat por faixa</td><td>não cobra</td><td>sem fidelidade</td></tr>
+            <tr><td><b>Sineta</b></td><td><span class="pill gratis">freemium por aluno</span></td><td><b>Público:</b> grátis até 50 alunos · depois R$ 1,78→0,99/aluno</td><td>não cobra — self-service</td><td>sem fidelidade</td></tr>
+            <tr><td><b>CIF Escolas</b></td><td><span class="pill publico">flat público</span></td><td>a partir de R$ 199/mês</td><td>não informada</td><td>sem fidelidade</td></tr>
+            <tr><td><b>Quality/Eduxe</b></td><td><span class="pill misto">misto</span></td><td>Básico R$ 99/mês ou Completo R$ 199/mês, ambos + valor por aluno</td><td>não informada</td><td>não informada</td></tr>
+            <tr><td><b>Emusys</b> (nicho)</td><td><span class="pill publico">flat por faixa</span></td><td>R$ 184–622/mês conforme nº de alunos</td><td>R$ 289</td><td>sem fidelidade</td></tr>
+            <tr><td><b>Lumied</b></td><td><span class="pill publico">flat público</span></td><td>a partir de R$ 690/mês (500 alunos) · R$ 990/mês (1.000 alunos) + add-ons</td><td>R$ 1.490–1.990</td><td>anual</td></tr>
+            <tr class="hl"><td><b>DECLASS</b></td><td><span class="pill gratis">freemium por aluno</span></td><td><b>Público:</b> R$ 1,50/aluno/mês (mín. R$ 150)</td><td><b>2 mensalidades</b> — migração e treinamento inclusos</td><td><b>sem fidelidade</b></td></tr>
+        </table>
+        <p class="note">Fontes: sites oficiais, comparativos publicados (Lumied, Skedavo, Gennera, CIF, Toth) e PEGN/Globo. Refs. p/ 300 alunos podem variar.</p>
+    </div>
+
+    <div class="footer"><span>DECLASS — Análise competitiva de preços</span><span>2</span></div>
+</div>
+
+<!-- ================= CENÁRIOS ================= -->
+<div class="page">
+    <div class="sec">
+        <h2><span class="n">3</span>O que cada escola paga — simulação por porte</h2>
+        <p class="intro">Custo mensal efetivo por tamanho de escola. Valores com "≈" são estimativas de referência (ver tabela anterior).</p>
+        <table class="cmp simtbl">
+            <tr>
+                <th>Sistema</th><th>30 alunos</th><th>100 alunos</th><th>200 alunos</th><th>300 alunos</th><th>500 alunos</th>
+            </tr>
+            <tr><td><b>DeClass</b></td><td><b>R$ 150</b></td><td><b>R$ 150</b></td><td><b>R$ 300</b></td><td><b>R$ 450</b></td><td><b>R$ 750</b></td></tr>
+            <tr><td>Sineta</td><td class="verde">R$ 0</td><td>≈ R$ 89–178</td><td>≈ R$ 260–356</td><td>≈ R$ 390–534</td><td>≈ R$ 495–890</td></tr>
+            <tr><td>Skedavo</td><td class="verde">R$ 0*</td><td>R$ 99,90</td><td>R$ 99,90</td><td>R$ 99,90</td><td>R$ 189,90</td></tr>
+            <tr><td>CIF Escolas</td><td>R$ 199</td><td>R$ 199+</td><td>R$ 199+</td><td>R$ 199+</td><td>R$ 199+</td></tr>
+            <tr><td>Proesc</td><td>≈ R$ 90</td><td>≈ R$ 250–300</td><td>≈ R$ 500–600</td><td>≈ R$ 750–900</td><td>≈ R$ 1.250–1.500</td></tr>
+            <tr><td>Toth (promo)</td><td>≈ R$ 47</td><td>≈ R$ 155</td><td>≈ R$ 310</td><td>≈ R$ 465</td><td>≈ R$ 775</td></tr>
+            <tr><td>Sponte</td><td>—</td><td>—</td><td>≈ R$ 1.290</td><td>≈ R$ 1.290–2.100</td><td>≈ R$ 2.100+</td></tr>
+            <tr><td>Escolaweb</td><td>—</td><td>—</td><td>≈ R$ 915+</td><td>≈ R$ 1.665</td><td>≈ R$ 1.665+</td></tr>
+            <tr><td>Lumied</td><td>R$ 690</td><td>R$ 690</td><td>R$ 690</td><td>R$ 690</td><td>R$ 990</td></tr>
+        </table>
+        <p class="note"><b>DeClass:</b> escolas de até 99 alunos pagam o mínimo de R$ 150/mês; a partir de 100 alunos vale R$ 1,50 × alunos. * Skedavo grátis cobre só o gerador de grade até 15 turmas; gestão completa começa no plano de R$ 99,90. O grátis do Sineta cobre o sistema completo até o limite de alunos — o DeClass não tem plano grátis: todo cliente é pagante desde o primeiro aluno. "—" = sem referência pública confiável para o porte.</p>
+    </div>
+
+    <div class="sec">
+        <h2><span class="n">4</span>Custo de entrada — implantação comparada</h2>
+        <table class="cmp simtbl">
+            <tr><th style="width:22%">Sistema</th><th style="width:42%">Custo de implantação/setup</th><th>Observações</th></tr>
+            <tr class="hl"><td><b>DeClass</b></td><td><b>2 mensalidades</b> (escola de 200 alunos = R$ 600) — <b>isenta no plano anual</b></td><td>migração de dados + treinamento da equipe inclusos</td></tr>
+            <tr><td>Lumied</td><td>R$ 1.490–1.990</td><td>migração inclusa</td></tr>
+            <tr><td>Sponte</td><td>≈ R$ 4.800–6.500</td><td>migração cobrada à parte</td></tr>
+            <tr><td>Escolaweb</td><td>≈ R$ 4.500</td><td>migração inclusa em alguns planos</td></tr>
+            <tr><td>Activesoft</td><td>setup único (valor sob consulta)</td><td>migração + onboarding</td></tr>
+            <tr><td>Skedavo / Sineta</td><td>R$ 0</td><td>self-service — a escola se vira</td></tr>
+        </table>
+        <p class="note">Ponto estratégico: o posicionamento não é ser o mais barato — é ser completo e acessível. Ainda assim, mesmo cobrando implantação, o DeClass fica de 3× a 10× abaixo dos incumbentes — e entrega mais que os challengers, que não oferecem migração assistida. A implantação paga o custo real do onboarding (tempo humano) e filtra clientes não-comprometidos.</p>
+    </div>
+
+    <div class="sec">
+        <h2><span class="n">5</span>Extras e monetização além da mensalidade</h2>
+        <table class="cmp">
+            <tr><th style="width:20%">Item</th><th style="width:44%">Mercado</th><th>DeClass (proposta)</th></tr>
+            <tr><td><b>Cobrança/pagamentos</b></td><td>Galileu lucra R$ 1,99 por boleto liquidado; Sponte Pay e Proesc Bank monetizam o fluxo</td><td>estudo futuro: split/markup via Asaas quando houver volume</td></tr>
+            <tr><td><b>WhatsApp</b></td><td>Lumied inclui 1.000 msgs no plano de R$ 990; Toth cobra como adicional</td><td>add-on R$ 67/mês (em breve) — se autopaga pelo custo de API</td></tr>
+            <tr><td><b>Assinatura eletrônica</b></td><td>Escolaweb só no plano Enterprise; Toth vende como módulo T4sign</td><td>add-on R$ 39/mês (em breve)</td></tr>
+            <tr><td><b>Armazenamento</b></td><td>nenhum concorrente publica cota — nenhum fala de custo de arquivos</td><td>10 GB inclusos; +10 GB por R$ 9,90/mês</td></tr>
+        </table>
+    </div>
+
+    <div class="footer"><span>DECLASS — Análise competitiva de preços</span><span>3</span></div>
+</div>
+
+<!-- ================= FEATURES + CUSTOS ================= -->
+<div class="page">
+    <div class="sec">
+        <h2><span class="n">6</span>O produto — onde o DeClass está na briga de features</h2>
+        <p class="intro">Inventário técnico do sistema comparado com o que os concorrentes anunciam. Define quanto podemos cobrar e o que falta para subir de faixa.</p>
+        <div class="cards">
+            <div class="card">
+                <h4>O que o DeClass JÁ TEM (e vende caro no mercado)</h4>
+                <ul>
+                    <li>Secretaria completa + matrícula/rematrícula online pública</li>
+                    <li>Diário, notas, avaliações, boletim, frequência, justificativas</li>
+                    <li><b>Tarefas online com correção automática</b> (gabarito) — Escolaweb cobra como diferencial</li>
+                    <li>Financeiro completo: mensalidades, contas a pagar/receber, fluxo de caixa, DRE, integração Asaas com webhook</li>
+                    <li>Biblioteca, transporte (rotas/veículos), cardápio, estoque</li>
+                    <li>Saúde do aluno + planos de atendimento (AEE/PEI)</li>
+                    <li>Fórum, materiais, pesquisas de satisfação, avisos</li>
+                    <li>Multi-tenant real: rede/empresa/escola com painel consolidado</li>
+                    <li>Permissões granulares (19 perfis) + auditoria</li>
+                    <li>Site público de apresentação da escola incluso</li>
+                </ul>
+            </div>
+            <div class="card">
+                <h4>O que falta vs. concorrentes (gap)</h4>
+                <ul>
+                    <li><b>App mobile</b> para pais/professores — todos os grandes têm</li>
+                    <li><b>Régua de cobrança automática multicanal</b> — principal argumento de venda do mercado</li>
+                    <li><b>WhatsApp integrado</b> — canal que a família realmente lê</li>
+                    <li><b>Assinatura eletrônica</b> de contratos de matrícula</li>
+                    <li><b>CRM/funil de captação</b> de alunos</li>
+                    <li>Confirmação de leitura em comunicados</li>
+                    <li>NFS-e no financeiro</li>
+                    <li>Educacenso/INEP (obrigatório para toda escola)</li>
+                    <li>IA/agentes — hype dos grandes, não prioritário</li>
+                </ul>
+                <p style="margin-top:2mm"><b>Leitura:</b> o produto sustenta o preço de R$ 1,50/aluno hoje. Cada gap fechado vira add-on pago ou argumento para subir o preço base no futuro.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="sec">
+        <h2><span class="n">7</span>Custos reais — por que o preço fecha a conta</h2>
+        <div class="cards">
+            <div class="card">
+                <h4>Custo de infraestrutura por escola (200 alunos)</h4>
+                <ul>
+                    <li>Servidor (rateio): R$ 3–6/mês</li>
+                    <li>Armazenamento (~2,5 GB/ano com compressão): R$ 1–2/mês</li>
+                    <li>E-mails transacionais: ~R$ 0,50/mês</li>
+                </ul>
+                <p style="margin-top:1.8mm"><b>Margem bruta de infraestrutura: ~97%</b> sobre a mensalidade de R$ 300. Sessões de usuários custam centavos — sistema CRUD não exige máquina grande.</p>
+            </div>
+            <div class="card">
+                <h4>⚠ Premissas que sustentam a margem</h4>
+                <ul>
+                    <li><b>Compressão de imagens no upload</b> — sem ela, uma escola gera ~24 GB/ano em vez de ~2,5 GB (tarefas fotografadas pelos alunos)</li>
+                    <li><b>Cota de storage por plano</b> — protege contra o outlier que usaria 100 GB pagando R$ 300</li>
+                    <li><b>Todo cliente é pagante</b> — sem plano grátis, não há suporte não-remunerado drenando a margem</li>
+                </ul>
+                <p style="margin-top:1.8mm"><b>Risco se não implementar:</b> a margem de infraestrutura desaba.</p>
+            </div>
+        </div>
+        <table class="cmp simtbl">
+            <tr><th>Projeção de MRR</th><th>20 escolas</th><th>50 escolas</th><th>100 escolas</th></tr>
+            <tr><td>Cenário conservador (média 120 alunos → R$ 180/mês)</td><td>R$ 3.600</td><td>R$ 9.000</td><td>R$ 18.000</td></tr>
+            <tr><td>Cenário base (média 200 alunos → R$ 300/mês)</td><td>R$ 6.000</td><td>R$ 15.000</td><td>R$ 30.000</td></tr>
+            <tr><td>Cenário base + add-ons (30% adesão)</td><td>R$ 6.900</td><td>R$ 17.200</td><td>R$ 34.500</td></tr>
+        </table>
+        <p class="note">Projeções brutas, sem churn. Add-ons considerados: WhatsApp ou assinatura a ~R$ 50/mês médio.</p>
+    </div>
+
+    <div class="footer"><span>DECLASS — Análise competitiva de preços</span><span>4</span></div>
+</div>
+
+<!-- ================= PROPOSTA + DECISÕES ================= -->
+<div class="page">
+    <div class="sec">
+        <h2><span class="n">8</span>Proposta completa DeClass</h2>
+        <div class="planos">
+            <div class="plano hot">
+                <span class="tag">Recomendado</span>
+                <h4>Escola</h4>
+                <div class="pr">R$ 1,50 <small>por aluno/mês · mín. R$ 150</small></div>
+                <ul>
+                    <li>O sistema completo, sem limite de alunos</li>
+                    <li>10 GB inclusos + compressão automática de fotos</li>
+                    <li>Suporte humano prioritário</li>
+                    <li>Financeiro completo com cobrança Asaas</li>
+                    <li>Site de apresentação da escola incluso</li>
+                    <li>Anual: 12 meses por 10</li>
+                </ul>
+            </div>
+            <div class="plano">
+                <h4>Rede</h4>
+                <div class="pr">Sob consulta</div>
+                <ul>
+                    <li>2+ unidades ou 800+ alunos</li>
+                    <li>Painel consolidado da rede</li>
+                    <li>Permissões centralizadas</li>
+                    <li>Condição por volume</li>
+                    <li>Implantação dedicada</li>
+                </ul>
+            </div>
+        </div>
+        <div class="impl">
+            <h4>Implantação — cobrança única</h4>
+            <p><b>Implantação = 2 mensalidades, cobradas uma única vez</b> no início do contrato. Cobre:</p>
+            <ul>
+                <li>Migração dos dados (alunos, responsáveis, turmas, financeiro)</li>
+                <li>Configuração completa da escola no sistema</li>
+                <li>Treinamento da equipe por perfil (secretaria, professores, financeiro)</li>
+            </ul>
+            <p style="margin-top:1.5mm">Os demais meses são apenas a mensalidade normal. <b>No plano anual a implantação é isenta</b> — é o incentivo central para a contratação anual, que por sua vez garante caixa e retenção. <b>Referência: incumbentes cobram R$ 1.500–6.500 pelo mesmo serviço; a implantação DeClass custa R$ 200–600 para a escola típica (ou zero no anual).</b></p>
+        </div>
+    </div>
+
+    <div class="sec">
+        <div class="decisao">
+            <h4>⚑ Pontos de decisão — o que validar com os sócios</h4>
+            <ul>
+                
+                
+                
+                <li><span class="q">1. Implantação de 2 mensalidades, isenta no anual:</span> cobramos o onboarding real no mensal e usamos a isenção como alavanca do anual. Validar se o incentivo combinado (12 por 10 + isenção) não está generoso demais — ou se é exatamente essa a aposta.</li>
+                <li><span class="q">2. Site público já reflete este modelo:</span> preços, simulador e isenção do anual publicados. Se algo mudar na reunião, site e este documento precisam ser atualizados juntos.</li>
+                <li><span class="q">3. Publicar preço de add-ons não construídos</span> (WhatsApp R$ 67, assinatura R$ 39): cria compromisso público antes da hora. Publicar já ou só "em breve"?</li>
+                <li><span class="q">4. Grandfathering:</span> travar preço para sempre para as primeiras 20 escolas (gatilho de urgência) ou permitir revisão anual?</li>
+                <li><span class="q">5. Monetização no financeiro</span> (modelo Galileu: taxa por boleto via Asaas): incluir no lançamento ou deixar para fase 2?</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="sec">
+        <h2><span class="n">9</span>Regras de disciplina comercial propostas</h2>
+        <div class="regras">
+            <div class="card">
+                <h4>1 · Preço nunca é negociado individualmente</h4>
+                <p>Quem pechinchar recebe o anual (12 por 10). Desconto individual vaza e destrói o preço público — a principal arma contra os incumbentes.</p>
+            </div>
+            <div class="card">
+                <h4>2 · Reajuste só para clientes novos</h4>
+                <p>Base antiga mantém o preço contratado (grandfathering). Gestores conversam entre si — reputação de "nunca mudou o preço" vira venda.</p>
+            </div>
+            <div class="card">
+                <h4>3 · Revisão em 6 meses com dados reais</h4>
+                <p>Conversão trial→pago acima de 30% = está barato. Escolas que fecham e somem no onboarding = problema de percepção de valor, não de preço.</p>
+            </div>
+            <div class="card">
+                <h4>4 · Não construir o que não paga conta agora</h4>
+                <p>IA, catraca, reconhecimento facial, RH e mensalidade garantida são jogos dos grandes. Foco em régua de cobrança, WhatsApp e assinatura eletrônica.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer"><span>DECLASS — Análise competitiva de preços</span><span>5</span></div>
+</div>
+
+</body>
+</html>
