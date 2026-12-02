@@ -66,36 +66,16 @@
     </div>
 @endif
 
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header font-weight-bold">Gerar mensalidades de uma competência</div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('mensalidade.gerar') }}" class="form-inline">
-                    @csrf
-                    <div class="form-group mr-2">
-                        <label class="mr-1">Competência</label>
-                        <input type="month" name="competencia" class="form-control" value="{{ now()->format('Y-m') }}" required>
-                    </div>
-                    <div class="form-group mr-2">
-                        <label class="mr-1">Vencimento</label>
-                        <input type="date" name="vencimento" class="form-control" required>
-                    </div>
-                    @can('mensalidade.gerar')
-                        <button type="submit" class="btn btn-primary">Gerar</button>
-                    @endcan
-                </form>
-                <small class="text-muted">Gera cobranças para matrículas ativas com plano de mensalidade. Competências já existentes são ignoradas.</small>
-            </div>
-        </div>
-    </div>
-</div>
-
 <div class="card">
     <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem;">
         <div class="flex-grow-1">
             <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
         </div>
+        @can('mensalidade.gerar')
+            <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#modalGerarCompetencia">
+                <i class="fa fa-calendar-plus mr-1"></i> Gerar competência
+            </button>
+        @endcan
         <button type="button" class="btn btn-sm btn-outline-primary" id="btnExtratoAluno">
             <i class="fa fa-user-graduate mr-1"></i> Extrato do aluno
         </button>
@@ -112,25 +92,22 @@
                     <div class="ux-card__head">
                         <div class="ux-card__avatar"><i class="fas fa-money-bill-wave"></i></div>
                         <div class="ux-card__head-info">
+                            <div class="ux-card__id">{{ \Carbon\Carbon::createFromFormat('Y-m', $mensalidade->competencia)->format('m/Y') }}</div>
                             <div class="ux-card__title">{{ $mensalidade->matricula->aluno->pessoa->nome ?? '—' }}</div>
                             <div class="ux-card__sub">{{ $mensalidade->matricula->turma->nome ?? '—' }}</div>
                         </div>
                         <div class="ux-card__badges">
-                            @php $cor = ['pendente' => 'warning', 'vencida' => 'danger', 'paga' => 'success', 'cancelada' => 'secondary'][$situacao] ?? 'secondary'; @endphp
-                                <span class="badge badge-{{ $cor }}">{{ ucfirst($situacao) }}</span>
+                            @php $corUx = ['pendente' => 'amber', 'vencida' => 'red', 'paga' => 'green', 'cancelada' => 'gray'][$situacao] ?? 'gray'; @endphp
+                                <span class="ux-card__badge ux-card__badge--{{ $corUx }}">{{ ucfirst($situacao) }}</span>
                                 @if($mensalidade->gateway_status)
-                                    @php $corGw = ['pendente' => 'secondary', 'recebida' => 'info', 'vencida' => 'danger', 'cancelada' => 'dark'][$mensalidade->gateway_status] ?? 'secondary'; @endphp
-                                    <span class="badge badge-{{ $corGw }}" title="Status no gateway ({{ strtoupper($mensalidade->gateway) }}){{ $mensalidade->gateway_synced_at ? ' — '. $mensalidade->gateway_synced_at->format('d/m H:i') : '' }}">
+                                    @php $corUxGw = ['pendente' => 'gray', 'recebida' => 'blue', 'vencida' => 'red', 'cancelada' => 'gray'][$mensalidade->gateway_status] ?? 'gray'; @endphp
+                                    <span class="ux-card__badge ux-card__badge--{{ $corUxGw }}" title="Status no gateway ({{ strtoupper($mensalidade->gateway) }}){{ $mensalidade->gateway_synced_at ? ' — '. $mensalidade->gateway_synced_at->format('d/m H:i') : '' }}">
                                         <i class="fas fa-plug"></i> {{ ucfirst($mensalidade->gateway_status) }}
                                     </span>
                                 @endif
                         </div>
                     </div>
                     <div class="ux-card__meta">
-                        <div class="ux-card__meta-row">
-                            <span class="ux-card__meta-label">Competência</span>
-                            <span class="ux-card__meta-value">{{ \Carbon\Carbon::createFromFormat('Y-m', $mensalidade->competencia)->format('m/Y') }}</span>
-                        </div>
                         <div class="ux-card__meta-row">
                             <span class="ux-card__meta-label">Plano</span>
                             <span class="ux-card__meta-value">{{ $mensalidade->planoMensalidade->nome ?? '—' }}</span>
@@ -318,6 +295,42 @@
         </div>
     @endif
 </div>
+
+@can('mensalidade.gerar')
+<div class="modal fade" id="modalGerarCompetencia" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ route('mensalidade.gerar') }}">
+                @csrf
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fa fa-calendar-plus mr-1"></i> Gerar mensalidades da competência</h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6 form-group">
+                            <label>Competência</label>
+                            <input type="month" name="competencia" class="form-control" value="{{ now()->format('Y-m') }}" required>
+                        </div>
+                        <div class="col-md-6 form-group">
+                            <label>Vencimento</label>
+                            <input type="date" name="vencimento" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="alert alert-info small mb-0">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Gera cobranças para matrículas ativas com plano de mensalidade. Competências já existentes são ignoradas.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-check mr-1"></i> Gerar mensalidades</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endcan
 
 @include('partials.entity-picker')
 @stop
