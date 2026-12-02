@@ -32,6 +32,11 @@ class Aviso extends Model
         'data_publicacao' => 'date',
     ];
 
+    public function leituras()
+    {
+        return $this->hasMany(AvisoLeitura::class, 'aviso_id');
+    }
+
     public const TIPOS = [
         'info' => 'Informativo',
         'urgente' => 'Urgente',

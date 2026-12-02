@@ -27,7 +27,7 @@ class AvisoController extends BaseController implements FiltroInterface, Resourc
         $this->titulo = 'Avisos';
         $this->nomeFiltro = 'aviso';
 
-        $this->middleware('can:aviso.index')->only('index');
+        $this->middleware('can:aviso.index')->only(['index', 'leituras']);
         $this->middleware('can:aviso.create')->only('create');
         $this->middleware('can:aviso.store')->only('store');
         $this->middleware('can:aviso.edit')->only('edit');
@@ -65,6 +65,23 @@ class AvisoController extends BaseController implements FiltroInterface, Resourc
             'avisos', 'breadcrumb', 'filters', 'itensFiltered',
             'additionalFilters', 'perPages', 'perPage', 'nomeFiltro'
         ))->with('titulo', $this->titulo);
+    }
+
+    /** Quem confirmou leitura do comunicado (usuarios do portal). */
+    public function leituras($id)
+    {
+        $aviso = \App\Models\Aviso::query()->with(['escola', 'turma'])->findOrFail($id);
+
+        $leituras = \App\Models\AvisoLeitura::query()
+            ->with('user:id,name,email')
+            ->where('aviso_id', $aviso->id)
+            ->orderBy('lido_em')
+            ->get();
+
+        $breadcrumb = $this->breadcrumbService->prepararBreadcrumbShow('Avisos', 'aviso.index', 'Leituras — '.$aviso->titulo);
+
+        return view('aviso.leituras', compact('aviso', 'leituras', 'breadcrumb'))
+            ->with('titulo', 'Leituras — '.$aviso->titulo);
     }
 
     public function create()

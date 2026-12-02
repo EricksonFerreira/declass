@@ -95,6 +95,7 @@
                             </td>
                             <td class="text-right" onclick="event.stopPropagation()">
                                 @can('aviso.edit')
+                                    <a href="{{ route('aviso.leituras', $aviso->id) }}" class="btn btn-xs btn-info" title="Quem leu"><i class="fa fa-check-double"></i></a>
                                     <a href="{{ route('aviso.edit', $aviso->id) }}" class="btn btn-xs btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
                                 @endcan
                                 @can('aviso.destroy')

@@ -46,6 +46,17 @@
         <div class="card-body py-2">
             <p class="mb-0" style="white-space: pre-line;"><small>{{ $aviso->mensagem }}</small></p>
         </div>
+        <div class="card-footer py-1 d-flex align-items-center" style="gap:.5rem;">
+            @php $lidoEm = $lidos[$aviso->id] ?? null; @endphp
+            @if($lidoEm)
+                <small class="text-success"><i class="fas fa-check-double"></i> Leitura confirmada em {{ $lidoEm->format('d/m/Y \à\s H:i') }}</small>
+            @else
+                <form method="POST" action="{{ route('portal.avisos.confirmar', $aviso->id) }}" class="mb-0">
+                    @csrf
+                    <button type="submit" class="btn btn-xs btn-outline-success"><i class="fas fa-check"></i> Confirmar leitura</button>
+                </form>
+            @endif
+        </div>
     </div>
 @empty
     <div class="card">

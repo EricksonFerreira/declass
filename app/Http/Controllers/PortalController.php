@@ -1025,6 +1025,26 @@ class PortalController extends Controller
     }
 
     /**
+     * Confirma leitura de um aviso: registra usuario e data/hora
+     * uma unica vez — a escola acompanha quem leu o comunicado.
+     */
+    public function confirmarLeituraAviso($avisoId)
+    {
+        $alunos = $this->alunosDoUsuario(auth()->user());
+        abort_if($alunos->isEmpty(), 403);
+
+        $aviso = $this->avisoService->avisosParaAlunos($alunos)->firstWhere('id', (int) $avisoId);
+        abort_if(! $aviso, 404, 'Aviso não encontrado.');
+
+        \App\Models\AvisoLeitura::firstOrCreate(
+            ['aviso_id' => $aviso->id, 'user_id' => auth()->id()],
+            ['lido_em' => now()]
+        );
+
+        return redirect()->route('portal.avisos')->with('success', 'Leitura confirmada.');
+    }
+
+    /**
      * Pedidos de bolsa/desconto da familia: lista os ja feitos e
      * formulario para novo pedido por aluno vinculado.
      */
@@ -1173,6 +1193,11 @@ class PortalController extends Controller
                 ->filter(fn ($a) => $a->data_publicacao?->toDateString() === $v))
             ->values();
 
+        $lidos = \App\Models\AvisoLeitura::query()
+            ->where('user_id', auth()->id())
+            ->whereIn('aviso_id', $avisos->pluck('id'))
+            ->pluck('lido_em', 'aviso_id');
+
         return view('portal.avisos', [
             'titulo' => 'Avisos',
             'breadcrumb' => $this->breadcrumbPortal([['Avisos', null]]),
@@ -1182,6 +1207,7 @@ class PortalController extends Controller
             'additionalFilters' => $additionalFilters,
             'itensFiltered' => $itensFiltered,
             'nomeFiltro' => $nomeFiltro,
+            'lidos' => $lidos,
         ]);
     }
 

@@ -53,6 +53,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('/portal/bolsas', [PortalController::class, 'solicitarBolsa'])->name('portal.bolsas.store');
 Route::get('/portal/declaracao-ir/{alunoId}', [PortalController::class, 'declaracaoIr'])->name('portal.declaracao_ir');
     Route::get('/portal/avisos', [PortalController::class, 'avisos'])->name('portal.avisos');
+    Route::post('/portal/avisos/{aviso}/confirmar-leitura', [PortalController::class, 'confirmarLeituraAviso'])->name('portal.avisos.confirmar');
     Route::get('/portal/transporte', [PortalController::class, 'transporte'])->name('portal.transporte');
     Route::get('/portal/cardapio', [PortalController::class, 'cardapio'])->name('portal.cardapio');
     Route::get('/portal/tarefas', [PortalController::class, 'tarefas'])->name('portal.tarefas');
