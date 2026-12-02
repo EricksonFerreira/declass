@@ -60,8 +60,9 @@ class StorageQuotaService
             return;
         }
 
+        // CASE em vez de GREATEST — SQLite (testes) nao tem GREATEST.
         DB::table('empresas')->where('id', $empresaId)
-            ->update(['storage_bytes_usados' => DB::raw('GREATEST(0, storage_bytes_usados - '.(int) $bytes.')')]);
+            ->update(['storage_bytes_usados' => DB::raw('CASE WHEN storage_bytes_usados - '.(int) $bytes.' < 0 THEN 0 ELSE storage_bytes_usados - '.(int) $bytes.' END')]);
     }
 
     /** Percentual de uso (0-100+) para o widget do dashboard. */

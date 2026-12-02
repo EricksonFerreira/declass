@@ -40,6 +40,15 @@ Route::get('/sobre', function () {
     return view('sobre');
 })->name('site.sobre');
 
+// Paginas legais (LGPD) — referenciadas no rodape da pagina inicial.
+Route::get('/privacidade', function () {
+    return view('legal.privacidade');
+})->name('legal.privacidade');
+
+Route::get('/termos', function () {
+    return view('legal.termos');
+})->name('legal.termos');
+
 // Formulario publico de solicitacao de matricula (visitante, sem login).
 require __DIR__.'/publicas.php';
 

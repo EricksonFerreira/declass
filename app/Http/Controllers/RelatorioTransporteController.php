@@ -107,4 +107,3 @@ class RelatorioTransporteController extends BaseController
         return $export->pdfDownload('Relatório de Transporte', $cabecalhos, $linhas, 'relatorio-transporte.pdf');
     }
 }
-

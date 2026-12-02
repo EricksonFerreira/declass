@@ -8,7 +8,6 @@ use App\Services\BreadcrumbService;
 use App\Services\EmpresaService;
 use App\Services\SiteEmpresaService;
 use App\Support\UploadStorage;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Configuracao do site publico da empresa ("rede de escolas"):

@@ -13,7 +13,9 @@ use Illuminate\Support\Facades\Http;
 class AsaasGateway implements GatewayPagamento
 {
     private const STATUS_PAGOS = ['RECEIVED', 'CONFIRMED', 'RECEIVED_IN_CASH'];
+
     private const STATUS_VENCIDOS = ['OVERDUE'];
+
     private const STATUS_CANCELADOS = ['DELETED', 'REFUNDED', 'REFUND_REQUESTED'];
 
     public function __construct(

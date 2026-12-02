@@ -302,7 +302,7 @@ class MensalidadeService extends AbstractBaseService
             return;
         }
 
-        Storage::disk('public')->delete($mensalidade->boleto_path);
+        \App\Support\UploadStorage::deleteFile($mensalidade->boleto_path, 'public');
         $mensalidade->update(['boleto_path' => null, 'boleto_nome' => null]);
     }
 

@@ -33,4 +33,13 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+
+    /*
+    | Analytics da pagina de vendas (welcome): so renderizam quando
+    | configurados no .env — em branco, nenhum script e injetado.
+    */
+    'analytics' => [
+        'ga_measurement_id' => env('GA_MEASUREMENT_ID'),
+        'meta_pixel_id' => env('META_PIXEL_ID'),
+    ],
 ];

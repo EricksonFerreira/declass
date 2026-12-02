@@ -254,8 +254,8 @@ class JustificativaService extends AbstractBaseService
             $arquivo = $justificativa->arquivo_path;
             $excluida = (bool) $justificativa->delete();
 
-            if ($excluida && $arquivo && Storage::disk('public')->exists($arquivo)) {
-                Storage::disk('public')->delete($arquivo);
+            if ($excluida && $arquivo) {
+                UploadStorage::deleteFile($arquivo, 'public');
             }
 
             return $excluida;

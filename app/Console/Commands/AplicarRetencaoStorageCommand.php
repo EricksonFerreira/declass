@@ -31,6 +31,7 @@ class AplicarRetencaoStorageCommand extends Command
         foreach ($empresas as $empresa) {
             if (! $empresa->retencao_entregas) {
                 $this->line("{$empresa->nome}: retencao desligada — pulando.");
+
                 continue;
             }
 

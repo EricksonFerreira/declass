@@ -122,7 +122,7 @@ class RenegociacaoService
                     'valor' => $valor,
                     'vencimento' => $vencimento->toDateString(),
                     'status' => 'pendente',
-                    'observacoes' => "Parcela ".($i + 1)."/{$parcelas} do acordo #{$renegociacao->id}",
+                    'observacoes' => 'Parcela '.($i + 1)."/{$parcelas} do acordo #{$renegociacao->id}",
                 ]);
 
                 $renegociacao->itens()->create([

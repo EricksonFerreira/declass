@@ -83,7 +83,7 @@ class EscolaController extends BaseController implements FiltroInterface, Resour
         if ($logo) {
             $data['logo_path'] = UploadStorage::putImage(
                 $logo,
-                'empresas/'.($data['empresa_id'] ?? tenant_id()).'/escolas/logo',
+                'empresas/'.($data['empresa_id'] ?? app(\App\Support\EmpresaContext::class)->empresaId()).'/escolas/logo',
                 null,
                 'public'
             );

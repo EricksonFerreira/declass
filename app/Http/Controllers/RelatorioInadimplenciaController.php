@@ -193,4 +193,3 @@ class RelatorioInadimplenciaController extends BaseController implements FiltroI
         return $export->pdfDownload('Relatório de Inadimplência', $cabecalhos, $linhas, 'relatorio-inadimplencia.pdf');
     }
 }
-

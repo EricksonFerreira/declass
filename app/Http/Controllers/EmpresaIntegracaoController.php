@@ -14,8 +14,8 @@ class EmpresaIntegracaoController extends Controller
 {
     public function edit()
     {
-        $empresa = Empresa::withoutGlobalScopes()->findOrFail(tenant_id());
-        $webhookUrl = route('webhook.asaas') . ($empresa->gateway_webhook_token ? '?token='.$empresa->gateway_webhook_token : '');
+        $empresa = Empresa::withoutGlobalScopes()->findOrFail(app(AppSupportmpresaContext::class)->empresaId());
+        $webhookUrl = route('webhook.asaas').($empresa->gateway_webhook_token ? '?token='.$empresa->gateway_webhook_token : '');
 
         return view('empresa.integracoes', compact('empresa', 'webhookUrl'));
     }
@@ -40,7 +40,7 @@ class EmpresaIntegracaoController extends Controller
             'cobranca_juros_mes_percentual.max' => 'Os juros não podem passar de 1% ao mês (limite legal).',
         ]);
 
-        $empresa = Empresa::withoutGlobalScopes()->findOrFail(tenant_id());
+        $empresa = Empresa::withoutGlobalScopes()->findOrFail(app(AppSupportmpresaContext::class)->empresaId());
         $empresa->update([
             'nfse_provedor' => $dados['nfse_provedor'] ?? 'nenhum',
             'nfse_api_url' => $dados['nfse_api_url'] ?? null,

@@ -13,6 +13,7 @@ use Illuminate\Console\Command;
 class SincronizarCobrancasGateway extends Command
 {
     protected $signature = 'cobrancas:sincronizar {--empresa= : Restringe a um tenant}';
+
     protected $description = 'Sincroniza o status das cobranças de mensalidades com o gateway de pagamento';
 
     public function handle(MensalidadeCobrancaService $service): int

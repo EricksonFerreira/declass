@@ -119,4 +119,3 @@ class RelatorioAproveitamentoController extends BaseController
         return $export->pdfDownload('Relatório de Aproveitamento', $cabecalhos, $linhas, 'relatorio-aproveitamento.pdf');
     }
 }
-

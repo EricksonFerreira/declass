@@ -50,7 +50,7 @@ class AlunoDocumentoService extends AbstractBaseService
     {
         if ($arquivo) {
             if ($documento->arquivo_path) {
-                Storage::delete($documento->arquivo_path);
+                UploadStorage::deleteFile($documento->arquivo_path, null);
             }
             $data['arquivo_path'] = $this->guardarArquivo($documento->aluno, $arquivo);
         }

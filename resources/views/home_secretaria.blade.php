@@ -100,6 +100,24 @@
     @endforeach
 </div>
 
+<div class="card card-outline card-{{ $storageCor }} mb-3">
+    <div class="card-body py-2 px-3">
+        <div class="d-flex justify-content-between align-items-center mb-1">
+            <span><i class="fas fa-database mr-1"></i> <strong>Armazenamento</strong></span>
+            <small class="text-muted">{{ $storageUsado }} de {{ $storageCota }} ({{ $storagePercentual }}%)</small>
+        </div>
+        <div class="progress" style="height:10px;">
+            <div class="progress-bar bg-{{ $storageCor }}" role="progressbar" style="width: {{ min(100, $storagePercentual) }}%"></div>
+        </div>
+        @if($storageAviso)
+            <small class="text-{{ $storageCor }} d-block mt-1">
+                <i class="fas fa-exclamation-triangle"></i>
+                {{ $storagePercentual >= 100 ? 'Limite atingido — novos uploads estão bloqueados. Exclua anexos antigos ou fale com o suporte.' : 'Espaço quase cheio — considere limpar anexos antigos.' }}
+            </small>
+        @endif
+    </div>
+</div>
+
 <div class="hs-sec"><i class="fa fa-bolt mr-1"></i> Ações rápidas</div>
 <div class="hs-chips">
     @foreach($acoes as $a)

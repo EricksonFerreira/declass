@@ -10,7 +10,7 @@ class DeleteDocumentoAction
     public function handle(EmpresaDocumento $documento): void
     {
         if ($documento->arquivo_path) {
-            Storage::delete($documento->arquivo_path);
+            \App\Support\UploadStorage::deleteFile($documento->arquivo_path, null);
         }
 
         $documento->delete();

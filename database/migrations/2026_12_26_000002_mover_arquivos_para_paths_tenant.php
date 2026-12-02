@@ -158,6 +158,7 @@ return new class extends Migration
                 if (! $storage->exists($destino)) {
                     if (! $storage->move($origem, $destino)) {
                         Log::warning("Migracao paths tenant: falha ao mover {$origem}");
+
                         return;
                     }
                 } else {

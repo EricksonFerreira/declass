@@ -241,9 +241,7 @@ class TurmaConteudoController extends BaseController
     private function removerMaterial(Turma $turma, $materialId): void
     {
         $material = TurmaMaterial::where('turma_id', $turma->id)->findOrFail($materialId);
-        if ($material->arquivo_path) {
-            Storage::disk('public')->delete($material->arquivo_path);
-        }
+        // O evento deleting do model apaga o arquivo e abate a cota.
         $material->delete();
     }
 

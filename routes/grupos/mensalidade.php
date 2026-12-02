@@ -20,5 +20,5 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('mensalidade/gerar', [MensalidadeController::class, 'gerar'])->name('mensalidade.gerar');
     Route::get('mensalidade/declaracao-ir/{alunoId}', [MensalidadeController::class, 'declaracaoIr'])->name('mensalidade.declaracao_ir');
 });
-    Route::post('mensalidade/{id}/cobranca', [MensalidadeController::class, 'gerarCobranca'])->name('mensalidade.cobranca');
-    Route::post('mensalidade/{id}/sincronizar', [MensalidadeController::class, 'sincronizarCobranca'])->name('mensalidade.sincronizar');
+Route::post('mensalidade/{id}/cobranca', [MensalidadeController::class, 'gerarCobranca'])->name('mensalidade.cobranca');
+Route::post('mensalidade/{id}/sincronizar', [MensalidadeController::class, 'sincronizarCobranca'])->name('mensalidade.sincronizar');

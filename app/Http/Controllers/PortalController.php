@@ -839,6 +839,7 @@ class PortalController extends Controller
         foreach ($tipo->campos ?? [] as $i => $campo) {
             if (($campo['tipo'] ?? '') === 'anexo') {
                 $regras["campos.$i"] = \App\Support\UploadRules::contexto('documento_solicitado', [($campo['obrigatoria'] ?? false) ? 'required' : 'nullable']);
+
                 continue;
             }
 

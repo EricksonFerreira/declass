@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\WhatsappMensagem;
 use App\Services\BreadcrumbService;
-use Illuminate\Http\Request;
 
 /**
  * Fila de cobrancas por WhatsApp: as mensagens geradas pela regua

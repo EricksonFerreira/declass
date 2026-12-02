@@ -185,4 +185,3 @@ class RelatorioFrequenciaController extends BaseController implements FiltroInte
         return $export->pdfDownload('Relatório de Frequência', $cabecalhos, $linhas, 'relatorio-frequencia.pdf');
     }
 }
-
