@@ -42,7 +42,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'slug' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'string', 'max:255'],
             'password' => ['required', 'string'],
         ];
@@ -88,6 +88,15 @@ class LoginRequest extends FormRequest
             return;
         }
 
+        // Dominio central da plataforma (ex.: declass.com.br): o slug
+        // e o do proprio sistema e nao aparece no formulario — o
+        // contexto e resolvido pelo e-mail/usuario informado.
+        if (trim((string) $this->input('slug', '')) === '') {
+            $this->authenticateWithoutSlug();
+
+            return;
+        }
+
         $empresa = $this->resolveEmpresa();
         $user = $empresa ? $this->resolveUserForEmpresa($empresa->id) : null;
 
@@ -112,6 +121,80 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
+    }
+
+    /**
+     * Login no dominio central, sem slug: superadmin entra na plataforma;
+     * usuarios de tenant entram na empresa a que pertencem (o e-mail e
+     * unico em toda a base). O contexto da empresa vai para a sessao
+     * como no login com slug explicito.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    private function authenticateWithoutSlug(): void
+    {
+        $user = $this->resolveSuperadmin();
+        $empresa = null;
+
+        if (! $user) {
+            [$user, $empresa] = $this->resolveUserAcrossTenants();
+        }
+
+        if (! $user || ! Hash::check((string) $this->input('password'), (string) $user->password)) {
+            RateLimiter::hit($this->throttleKey());
+
+            throw ValidationException::withMessages([
+                'email' => trans('auth.failed'),
+            ]);
+        }
+
+        Auth::login($user, $this->boolean('remember'));
+
+        if ($empresa) {
+            $this->session()->put('empresa_context_id', (int) $empresa->id);
+        }
+
+        RateLimiter::clear($this->throttleKey());
+    }
+
+    /**
+     * Usuario de tenant localizado pelo login sem slug: tenta primeiro o
+     * e-mail (unico em toda a base) e depois o username alternativo —
+     * que pode se repetir entre tenants; vale o primeiro encontrado em
+     * empresa ativa. Retorna [usuario, empresa] ou [null, null].
+     *
+     * @return array{0: ?User, 1: ?Empresa}
+     */
+    private function resolveUserAcrossTenants(): array
+    {
+        $login = Str::lower(trim((string) $this->input('email', '')));
+        if ($login === '' || ! SchemaCache::hasTable('users') || ! SchemaCache::hasTable('empresas')) {
+            return [null, null];
+        }
+
+        $user = User::query()
+            ->where('email', $login)
+            ->whereNotNull('empresa_id')
+            ->first();
+
+        if (! $user && SchemaCache::hasColumn('users', 'usuario')) {
+            $user = User::query()
+                ->where('usuario', $login)
+                ->whereNotNull('empresa_id')
+                ->first();
+        }
+
+        if (! $user) {
+            return [null, null];
+        }
+
+        $empresa = Empresa::query()
+            ->withoutGlobalScopes()
+            ->where('id', (int) $user->empresa_id)
+            ->where('ativo', 'S')
+            ->first();
+
+        return $empresa ? [$user, $empresa] : [null, null];
     }
 
     /**

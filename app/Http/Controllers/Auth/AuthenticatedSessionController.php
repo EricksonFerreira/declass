@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Models\User;
+use App\Support\EmpresaDominio;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,9 +16,15 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.login');
+        // Empresa dona do host (dominio personalizado do tenant) define a
+        // identidade visual e o slug embutido no formulario. No dominio
+        // central da plataforma nao ha campo de slug: o sistema resolve
+        // o contexto pelo proprio e-mail/usuario no LoginRequest.
+        return view('auth.login', [
+            'loginEmpresa' => EmpresaDominio::porHost($request->getHost()),
+        ]);
     }
 
     /**

@@ -4,6 +4,59 @@ test('login screen can be rendered', function () {
     $this->get('/login')->assertOk();
 });
 
+test('login screen does not ask for company slug', function () {
+    $this->get('/login')
+        ->assertOk()
+        ->assertDontSee('name="slug"', false);
+});
+
+test('tenant user can authenticate on central domain with only email and password', function () {
+    $empresa = tenant();
+    $user = usuarioTenant($empresa, 'administrador');
+
+    $response = $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($user);
+    $response->assertRedirect(route('home'));
+    $response->assertSessionHas('empresa_context_id', $empresa->id);
+});
+
+test('superadmin can authenticate on central domain with only email and password', function () {
+    $admin = superadmin(['email' => 'admin@declass.test']);
+
+    $response = $this->post('/login', [
+        'email' => 'admin@declass.test',
+        'password' => 'password',
+    ]);
+
+    $this->assertAuthenticatedAs($admin);
+    $response->assertRedirect(route('home'));
+});
+
+test('user of inactive tenant cannot authenticate on central domain without slug', function () {
+    $empresa = tenant(['ativo' => 'N']);
+    $user = usuarioTenant($empresa, 'administrador');
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+});
+
+test('unknown email without slug rejects login', function () {
+    $this->post('/login', [
+        'email' => 'ninguem@test.com',
+        'password' => 'password',
+    ]);
+
+    $this->assertGuest();
+});
+
 test('tenant user can authenticate with slug, email and password', function () {
     $empresa = tenant();
     $user = usuarioTenant($empresa, 'administrador');
