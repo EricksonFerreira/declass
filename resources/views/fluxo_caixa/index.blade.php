@@ -14,40 +14,40 @@
 @endphp
 
 <div class="row">
-    <div class="col-md-3 col-sm-6">
-        <div class="small-box bg-info">
-            <div class="inner">
-                <h3>R$ {{ number_format($totais['rec_realizado'], 0, ',', '.') }}</h3>
-                <p>Receitas recebidas</p>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--azul">
+            <span class="fin-stat__icone"><i class="fas fa-arrow-down"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Receitas recebidas</div>
+                <div class="fin-stat__valor">R$ {{ number_format($totais['rec_realizado'], 0, ',', '.') }}</div>
             </div>
-            <div class="icon"><i class="fas fa-arrow-down"></i></div>
         </div>
     </div>
-    <div class="col-md-3 col-sm-6">
-        <div class="small-box bg-warning">
-            <div class="inner">
-                <h3>R$ {{ number_format($totais['rec_previsto'], 0, ',', '.') }}</h3>
-                <p>A receber (pendente)</p>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--ambar">
+            <span class="fin-stat__icone"><i class="fas fa-hourglass-half"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">A receber (pendente)</div>
+                <div class="fin-stat__valor">R$ {{ number_format($totais['rec_previsto'], 0, ',', '.') }}</div>
             </div>
-            <div class="icon"><i class="fas fa-hourglass-half"></i></div>
         </div>
     </div>
-    <div class="col-md-3 col-sm-6">
-        <div class="small-box bg-danger">
-            <div class="inner">
-                <h3>R$ {{ number_format($totais['des_realizado'], 0, ',', '.') }}</h3>
-                <p>Despesas pagas</p>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--vermelho">
+            <span class="fin-stat__icone"><i class="fas fa-arrow-up"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Despesas pagas</div>
+                <div class="fin-stat__valor">R$ {{ number_format($totais['des_realizado'], 0, ',', '.') }}</div>
             </div>
-            <div class="icon"><i class="fas fa-arrow-up"></i></div>
         </div>
     </div>
-    <div class="col-md-3 col-sm-6">
-        <div class="small-box {{ $totais['saldo_projetado'] >= 0 ? 'bg-success' : 'bg-dark' }}">
-            <div class="inner">
-                <h3>R$ {{ number_format($totais['saldo_projetado'], 0, ',', '.') }}</h3>
-                <p>Saldo projetado do ano</p>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--{{ $totais['saldo_projetado'] >= 0 ? 'verde' : 'escuro' }}">
+            <span class="fin-stat__icone"><i class="fas fa-balance-scale"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Saldo projetado do ano</div>
+                <div class="fin-stat__valor {{ $totais['saldo_projetado'] >= 0 ? '' : 'fin-stat__valor--perigo' }}">R$ {{ number_format($totais['saldo_projetado'], 0, ',', '.') }}</div>
             </div>
-            <div class="icon"><i class="fas fa-balance-scale"></i></div>
         </div>
     </div>
 </div>

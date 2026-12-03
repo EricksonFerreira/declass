@@ -19,14 +19,25 @@
     @include('partials.ux-index-styles')
 @endpush
 
-@php $corStat = ['em_custodia' => 'info', 'depositado' => 'warning', 'liquidado' => 'success', 'devolvido' => 'danger']; @endphp
+@php
+    $statConfig = [
+        'em_custodia' => ['variante' => 'azul', 'icone' => 'fas fa-vault'],
+        'depositado' => ['variante' => 'ambar', 'icone' => 'fas fa-university'],
+        'liquidado' => ['variante' => 'verde', 'icone' => 'fas fa-check-circle'],
+        'devolvido' => ['variante' => 'vermelho', 'icone' => 'fas fa-undo'],
+    ];
+@endphp
 <div class="row">
     @foreach($statusLista as $chave => $rotulo)
         <div class="col-md-3 col-6 mb-2">
-            <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-                <div class="h4 mb-0 text-{{ $corStat[$chave] ?? 'secondary' }}">R$ {{ number_format((float) ($totais[$chave] ?? 0), 2, ',', '.') }}</div>
-                <small class="text-muted">{{ $rotulo }} ({{ $quantidades[$chave] ?? 0 }})</small>
-            </div></div>
+            <div class="fin-stat fin-stat--{{ $statConfig[$chave]['variante'] ?? 'cinza' }}">
+                <span class="fin-stat__icone"><i class="{{ $statConfig[$chave]['icone'] ?? 'fas fa-money-check' }}"></i></span>
+                <div>
+                    <div class="fin-stat__rotulo">{{ $rotulo }}</div>
+                    <div class="fin-stat__valor">R$ {{ number_format((float) ($totais[$chave] ?? 0), 2, ',', '.') }}</div>
+                    <div class="fin-stat__sub">{{ $quantidades[$chave] ?? 0 }} cheque(s)</div>
+                </div>
+            </div>
         </div>
     @endforeach
 </div>

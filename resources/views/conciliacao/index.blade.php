@@ -27,28 +27,44 @@
 
 <div class="row">
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mb-0 text-warning">{{ $totais['pendente'] ?? 0 }}</div>
-            <small class="text-muted">Pendentes</small>
-        </div></div>
+        <div class="fin-stat fin-stat--ambar">
+            <span class="fin-stat__icone"><i class="fas fa-hourglass-half"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Pendentes</div>
+                <div class="fin-stat__valor">{{ $totais['pendente'] ?? 0 }}</div>
+                <div class="fin-stat__sub">lançamentos na fila</div>
+            </div>
+        </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mb-0 text-info">R$ {{ number_format((float) $creditoPendente, 2, ',', '.') }}</div>
-            <small class="text-muted">Créditos a casar</small>
-        </div></div>
+        <div class="fin-stat fin-stat--azul">
+            <span class="fin-stat__icone"><i class="fas fa-arrow-down"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Créditos a casar</div>
+                <div class="fin-stat__valor">R$ {{ number_format((float) $creditoPendente, 2, ',', '.') }}</div>
+                <div class="fin-stat__sub">entradas sem destino</div>
+            </div>
+        </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mb-0 text-success">{{ $totais['conciliado'] ?? 0 }}</div>
-            <small class="text-muted">Conciliados</small>
-        </div></div>
+        <div class="fin-stat fin-stat--verde">
+            <span class="fin-stat__icone"><i class="fas fa-link"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Conciliados</div>
+                <div class="fin-stat__valor">{{ $totais['conciliado'] ?? 0 }}</div>
+                <div class="fin-stat__sub">lançamentos casados</div>
+            </div>
+        </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mb-0 text-secondary">{{ $totais['ignorado'] ?? 0 }}</div>
-            <small class="text-muted">Ignorados</small>
-        </div></div>
+        <div class="fin-stat fin-stat--cinza">
+            <span class="fin-stat__icone"><i class="fas fa-eye-slash"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Ignorados</div>
+                <div class="fin-stat__valor">{{ $totais['ignorado'] ?? 0 }}</div>
+                <div class="fin-stat__sub">fora do caixa da escola</div>
+            </div>
+        </div>
     </div>
 </div>
 

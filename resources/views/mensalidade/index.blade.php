@@ -18,49 +18,11 @@
 @php $din = fn ($v) => 'R$ '.number_format((float) $v, 2, ',', '.'); @endphp
 @push('css')
     @include('partials.ux-index-styles')
-<style>
-    /* Stat cards financeiros — hierarquia clara: rotulo pequeno em
-       caixa alta, valor grande em destaque, icone em circulo suave
-       e acento lateral na cor semantica da metrica. */
-    .fin-stat {
-        display: flex; align-items: center; gap: .8rem;
-        background: #fff; border: 1px solid #e5e9f0; border-radius: 12px;
-        padding: .85rem 1rem; height: 100%; position: relative; overflow: hidden;
-    }
-    .fin-stat::before {
-        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-        background: var(--fin-cor, #94a3b8);
-    }
-    .fin-stat__icone {
-        width: 42px; height: 42px; border-radius: 50%; flex: none;
-        display: inline-flex; align-items: center; justify-content: center;
-        font-size: 1.05rem; color: var(--fin-cor, #64748b);
-        background: var(--fin-fundo, #f1f5f9);
-    }
-    .fin-stat__rotulo {
-        font-size: .68rem; font-weight: 700; letter-spacing: .05em;
-        text-transform: uppercase; color: #64748b; line-height: 1.2;
-    }
-    .fin-stat__valor {
-        font-size: 1.3rem; font-weight: 800; color: #0f172a; line-height: 1.25;
-        white-space: nowrap;
-    }
-    .fin-stat__valor--perigo { color: #b91c1c; }
-    .fin-stat--recebido { --fin-cor: #16a34a; --fin-fundo: #dcfce7; }
-    .fin-stat--areceber { --fin-cor: #0284c7; --fin-fundo: #e0f2fe; }
-    .fin-stat--vencido { --fin-cor: #dc2626; --fin-fundo: #fee2e2; }
-    .fin-stat--inadimplente { --fin-cor: #b45309; --fin-fundo: #fef3c7; }
-    @media (max-width: 575.98px) {
-        .fin-stat { gap: .55rem; padding: .7rem .75rem; }
-        .fin-stat__icone { width: 34px; height: 34px; font-size: .9rem; }
-        .fin-stat__valor { font-size: 1rem; }
-        .fin-stat__rotulo { font-size: .58rem; }
-    }
-</style>
+
 @endpush
 <div class="row">
     <div class="col-md-3 col-6 mb-2">
-        <div class="fin-stat fin-stat--recebido">
+        <div class="fin-stat fin-stat--verde">
             <span class="fin-stat__icone"><i class="fas fa-check-circle"></i></span>
             <div>
                 <div class="fin-stat__rotulo">Recebido</div>
@@ -69,7 +31,7 @@
         </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="fin-stat fin-stat--areceber">
+        <div class="fin-stat fin-stat--azul">
             <span class="fin-stat__icone"><i class="fas fa-hourglass-half"></i></span>
             <div>
                 <div class="fin-stat__rotulo">A receber</div>
@@ -78,7 +40,7 @@
         </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="fin-stat fin-stat--vencido">
+        <div class="fin-stat fin-stat--vermelho">
             <span class="fin-stat__icone"><i class="fas fa-exclamation-triangle"></i></span>
             <div>
                 <div class="fin-stat__rotulo">Vencido</div>
@@ -87,7 +49,7 @@
         </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="fin-stat fin-stat--inadimplente">
+        <div class="fin-stat fin-stat--ambar">
             <span class="fin-stat__icone"><i class="fas fa-user-clock"></i></span>
             <div>
                 <div class="fin-stat__rotulo">Cobranças vencidas</div>

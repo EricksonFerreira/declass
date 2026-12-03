@@ -36,39 +36,39 @@
 </form>
 
 <div class="row">
-    <div class="col-md-3 col-sm-6">
-        <div class="info-box">
-            <span class="info-box-icon bg-danger"><i class="fas fa-arrow-trend-down"></i></span>
-            <div class="info-box-content">
-                <span class="info-box-text">Saídas no ano</span>
-                <span class="info-box-number">R$ {{ number_format($dados['saidas_ano'], 2, ',', '.') }}</span>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--vermelho">
+            <span class="fin-stat__icone"><i class="fas fa-arrow-trend-down"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Saídas no ano</div>
+                <div class="fin-stat__valor">R$ {{ number_format($dados['saidas_ano'], 2, ',', '.') }}</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3 col-sm-6">
-        <div class="info-box">
-            <span class="info-box-icon bg-info"><i class="fas fa-calendar-check"></i></span>
-            <div class="info-box-content">
-                <span class="info-box-text">A receber no ano</span>
-                <span class="info-box-number">R$ {{ number_format($dados['a_receber_ano'], 2, ',', '.') }}</span>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--azul">
+            <span class="fin-stat__icone"><i class="fas fa-calendar-check"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">A receber no ano</div>
+                <div class="fin-stat__valor">R$ {{ number_format($dados['a_receber_ano'], 2, ',', '.') }}</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3 col-sm-6">
-        <div class="info-box">
-            <span class="info-box-icon bg-success"><i class="fas fa-circle-check"></i></span>
-            <div class="info-box-content">
-                <span class="info-box-text">Recebido hoje</span>
-                <span class="info-box-number">R$ {{ number_format($dados['recebido_hoje'], 2, ',', '.') }}</span>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--verde">
+            <span class="fin-stat__icone"><i class="fas fa-circle-check"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Recebido hoje</div>
+                <div class="fin-stat__valor">R$ {{ number_format($dados['recebido_hoje'], 2, ',', '.') }}</div>
             </div>
         </div>
     </div>
-    <div class="col-md-3 col-sm-6">
-        <div class="info-box">
-            <span class="info-box-icon bg-warning"><i class="fas fa-exclamation-triangle"></i></span>
-            <div class="info-box-content">
-                <span class="info-box-text">Em atraso</span>
-                <span class="info-box-number text-danger">R$ {{ number_format($dados['inadimplencia_total'], 2, ',', '.') }}</span>
+    <div class="col-md-3 col-6 mb-2">
+        <div class="fin-stat fin-stat--ambar">
+            <span class="fin-stat__icone"><i class="fas fa-exclamation-triangle"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Em atraso</div>
+                <div class="fin-stat__valor fin-stat__valor--perigo">R$ {{ number_format($dados['inadimplencia_total'], 2, ',', '.') }}</div>
             </div>
         </div>
     </div>
