@@ -2,26 +2,148 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Interfaces\FiltroInterface;
 use App\Models\Aluno;
 use App\Models\Competencia;
 use App\Models\CompetenciaAvaliacao;
+use App\Services\BreadcrumbService;
+use App\Traits\AtualizaFiltrosTrait;
+use App\Traits\FiltroTrait;
 use Illuminate\Http\Request;
 
 /**
  * Avaliacao por competencias (BNCC): catalogo da empresa, marcacao
  * dos niveis por aluno e relatorio descritivo individual.
  */
-class CompetenciaController extends Controller
+class CompetenciaController extends BaseController implements FiltroInterface
 {
+    use AtualizaFiltrosTrait;
+    use FiltroTrait;
+
+    public function __construct(
+        protected BreadcrumbService $breadcrumbService,
+    ) {
+        $this->titulo = 'Competências e habilidades';
+        $this->nomeFiltro = 'competencia';
+
+        $this->middleware('can:competencia.index')->only('index');
+        $this->middleware('can:competencia.create')->only('create');
+        $this->middleware('can:competencia.store')->only('store');
+        $this->middleware('can:competencia.destroy')->only('destroy');
+        $this->middleware('can:competencia.avaliar')->only(['avaliar', 'salvarAvaliacao']);
+        $this->middleware('can:competencia.relatorio')->only('relatorio');
+        $this->middleware('can:competencia.filtro')->only('filtro');
+        $this->middleware('can:competencia.removerFiltro')->only('removerFiltro');
+    }
+
     /** Catalogo de competencias da empresa. */
     public function index()
     {
+        $this->configurarSessao();
+
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+
+        $query = Competencia::query()
+            ->with(['disciplina', 'etapa'])
+            ->orderBy('codigo')
+            ->orderBy('descricao');
+
+        $competencias = $this->aplicarFiltros($query, $itensFiltered)
+            ->paginate(20)
+            ->withQueryString();
+
+        $filters = $this->obterFiltrosPrincipais();
+        $additionalFilters = $this->obterFiltrosSecundarios();
+
+        $this->atualizarFiltros($itensFiltered, $filters);
+        $this->atualizarFiltros($itensFiltered, $additionalFilters);
+
         return view('competencia.index', [
-            'titulo' => 'Competências e habilidades',
-            'competencias' => Competencia::query()->with(['disciplina', 'etapa'])->orderBy('codigo')->orderBy('descricao')->paginate(30),
+            'titulo' => $this->titulo,
+            'breadcrumb' => $this->breadcrumbService->prepararBreadcrumbIndex('Competências', 'Vida Acadêmica'),
+            'competencias' => $competencias,
+            'niveis' => CompetenciaAvaliacao::NIVEIS,
+            'filters' => $filters,
+            'itensFiltered' => $itensFiltered,
+            'additionalFilters' => $additionalFilters,
+            'nomeFiltro' => $this->nomeFiltro,
+        ]);
+    }
+
+    public function filtro(Request $request)
+    {
+        $this->criarFiltros($request, $this->nomeFiltro);
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function removerFiltro(Request $request)
+    {
+        $this->removeSessao($this->nomeFiltro, $request->input('atributo'));
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function configurarSessao()
+    {
+        session()->put("$this->nomeFiltro.urlPadrao", 'competencias');
+        session()->put("$this->nomeFiltro.rotaRedirect", 'competencia.index');
+    }
+
+    public function obterFiltrosPrincipais(): array
+    {
+        return [
+            ['name' => 'descricao', 'label' => 'Descrição', 'type' => 'text', 'typeWhere' => 'like'],
+        ];
+    }
+
+    public function obterFiltrosSecundarios(): array
+    {
+        return [
+            ['name' => 'codigo', 'label' => 'Código BNCC', 'type' => 'text', 'typeWhere' => 'like'],
+            [
+                'name' => 'disciplina_id', 'label' => 'Disciplina', 'type' => 'select',
+                'typeWhere' => 'where',
+                'options' => \App\Models\Disciplina::query()->orderBy('nome')->get(['id', 'nome'])
+                    ->map(fn ($d) => ['value' => $d->id, 'label' => $d->nome, 'selected' => false])->values()->all(),
+            ],
+            [
+                'name' => 'etapa_id', 'label' => 'Etapa', 'type' => 'select',
+                'typeWhere' => 'where',
+                'options' => \App\Models\Etapa::query()->orderBy('nome')->get(['id', 'nome'])
+                    ->map(fn ($e) => ['value' => $e->id, 'label' => $e->nome, 'selected' => false])->values()->all(),
+            ],
+        ];
+    }
+
+    /** Aplica os filtros de sessao — colunas diretas da competencia. */
+    private function aplicarFiltros($query, array $filters)
+    {
+        foreach ($filters as $field => $value) {
+            if (! is_array($value) || ! array_key_exists('valor', $value)) {
+                continue;
+            }
+
+            $typeWhere = $value['typeWhere'] ?? 'where';
+            $val = $value['valor'];
+
+            if ($typeWhere === 'like') {
+                $query->where($field, 'like', '%'.$val.'%');
+            } else {
+                $query->where($field, $val);
+            }
+        }
+
+        return $query;
+    }
+
+    public function create()
+    {
+        return view('competencia.add-edit', [
+            'titulo' => $this->titulo,
+            'breadcrumb' => $this->breadcrumbService->prepararBreadcrumbCreate('Competências', 'competencia.index', 'Nova competência', 'Vida Acadêmica'),
             'disciplinas' => \App\Models\Disciplina::query()->orderBy('nome')->get(['id', 'nome']),
             'etapas' => \App\Models\Etapa::query()->orderBy('nome')->get(['id', 'nome']),
-            'niveis' => CompetenciaAvaliacao::NIVEIS,
         ]);
     }
 
@@ -36,7 +158,7 @@ class CompetenciaController extends Controller
 
         Competencia::create($dados);
 
-        return back()->with('success', 'Competência cadastrada.');
+        return redirect()->route('competencia.index')->with('success', 'Competência cadastrada.');
     }
 
     public function destroy(Competencia $competencia)

@@ -3,7 +3,7 @@
 @section('title', $titulo)
 
 @section('content_header')
-    <h1>{{ $titulo }}</h1>
+    <x-page-title :title="$titulo" subtitle="Catálogo de competências e habilidades avaliadas por aluno" :create-url="auth()->user()->hasPermissao('competencia.create') ? route('competencia.create') : null" :create-can="'competencia.create'" />
 @stop
 
 @section('content')
@@ -14,72 +14,80 @@
         <div class="alert alert-danger">{{ session('error') }}</div>
     @endif
 
-    <div class="card card-outline card-primary collapsed-card">
-        <div class="card-header">
-            <h3 class="card-title font-weight-bold"><i class="fas fa-plus mr-1"></i> Nova competência</h3>
-            <div class="card-tools"><button type="button" class="btn btn-tool" data-card-widget="collapse"><i class="fas fa-plus"></i></button></div>
-        </div>
-        <div class="card-body">
-            <form method="POST" action="{{ route('competencia.store') }}">
-                @csrf
-                <div class="row">
-                    <div class="col-md-2 form-group">
-                        <label>Código (ex.: BNCC)</label>
-                        <input type="text" name="codigo" class="form-control" maxlength="20" placeholder="EF01MA01">
-                    </div>
-                    <div class="col-md-6 form-group">
-                        <label>Descrição *</label>
-                        <input type="text" name="descricao" class="form-control" required maxlength="400" placeholder="Habilidade ou competência a desenvolver">
-                    </div>
-                    <div class="col-md-2 form-group">
-                        <label>Disciplina</label>
-                        <select name="disciplina_id" class="form-control">
-                            <option value="">Todas</option>
-                            @foreach($disciplinas as $disciplina)
-                                <option value="{{ $disciplina->id }}">{{ $disciplina->nome }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2 form-group">
-                        <label>Etapa</label>
-                        <select name="etapa_id" class="form-control">
-                            <option value="">Todas</option>
-                            @foreach($etapas as $etapa)
-                                <option value="{{ $etapa->id }}">{{ $etapa->nome }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                </div>
-                <button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Cadastrar</button>
-                <small class="text-muted ml-2">Competências sem etapa valem para todos os alunos; com etapa, só para alunos dela.</small>
-            </form>
-        </div>
-    </div>
-
     <div class="card">
-        <div class="card-body table-responsive p-0">
-            <table class="table table-hover table-striped mb-0">
-                <thead><tr><th>Código</th><th>Descrição</th><th>Disciplina</th><th>Etapa</th><th class="text-right">Ações</th></tr></thead>
-                <tbody>
-                    @forelse($competencias as $competencia)
-                        <tr>
-                            <td><code>{{ $competencia->codigo ?? '—' }}</code></td>
-                            <td>{{ $competencia->descricao }}</td>
-                            <td>{{ $competencia->disciplina->nome ?? 'Todas' }}</td>
-                            <td>{{ $competencia->etapa->nome ?? 'Todas' }}</td>
-                            <td class="text-right">
-                                <form method="POST" action="{{ route('competencia.destroy', $competencia) }}" class="d-inline" onsubmit="return confirm('Remover esta competência?')">
-                                    @csrf @method('DELETE')
-                                    <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">Nenhuma competência cadastrada.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
+        <div class="card-header d-flex flex-wrap align-items-center" style="gap:.5rem;">
+            <div class="flex-grow-1">
+                <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
+            </div>
+            @include('partials.ux-view-toggle', ['viewKey' => 'competencia_index_view'])
         </div>
+
+        <div class="card-body p-0 ux-index-body" data-view="cards">
+            <div class="ux-cards">
+                @forelse($competencias as $competencia)
+                    <article class="ux-card">
+                        <div class="ux-card__accent"></div>
+                        <div class="ux-card__head">
+                            <div class="ux-card__avatar"><i class="fas fa-star-half-alt"></i></div>
+                            <div class="ux-card__head-info">
+                                <div class="ux-card__id">{{ $competencia->codigo ?? 'sem código' }}</div>
+                                <div class="ux-card__title">{{ \Illuminate\Support\Str::limit($competencia->descricao, 90) }}</div>
+                                <div class="ux-card__sub">{{ $competencia->disciplina->nome ?? 'Todas as disciplinas' }}</div>
+                            </div>
+                            <div class="ux-card__badges">
+                                @if($competencia->etapa)
+                                    <span class="ux-card__badge ux-card__badge--blue">{{ $competencia->etapa->nome }}</span>
+                                @else
+                                    <span class="ux-card__badge ux-card__badge--gray">todas as etapas</span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="ux-card__foot">
+                            @can('competencia.destroy')
+                                <x-delete-button :action="route('competencia.destroy', $competencia)" titulo="Excluir" mensagem="Remover a competência &quot;{{ \Illuminate\Support\Str::limit($competencia->descricao, 60) }}&quot;?" />
+                            @endcan
+                        </div>
+                    </article>
+                @empty
+                    <div class="text-center text-muted py-4" style="grid-column:1/-1;">
+                        <i class="fas fa-star-half-alt fa-2x mb-2 d-block"></i>
+                        Nenhuma competência encontrada.
+                    </div>
+                @endforelse
+            </div>
+
+            <div class="ux-table table-responsive">
+                <table class="table table-hover table-sm mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Descrição</th>
+                            <th>Disciplina</th>
+                            <th>Etapa</th>
+                            <th class="text-right">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($competencias as $competencia)
+                            <tr>
+                                <td><code>{{ $competencia->codigo ?? '—' }}</code></td>
+                                <td>{{ $competencia->descricao }}</td>
+                                <td>{{ $competencia->disciplina->nome ?? 'Todas' }}</td>
+                                <td>{{ $competencia->etapa->nome ?? 'Todas' }}</td>
+                                <td class="text-right">
+                                    @can('competencia.destroy')
+                                        <x-delete-button :action="route('competencia.destroy', $competencia)" titulo="Excluir" mensagem="Remover esta competência?" />
+                                    @endcan
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center text-muted py-4">Nenhuma competência encontrada.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
         @if($competencias->hasPages())
             <div class="card-footer">{{ $competencias->links() }}</div>
         @endif
@@ -89,3 +97,7 @@
         <i class="fas fa-info-circle mr-1"></i> A avaliação dos alunos é feita na tela do aluno — acesse o boletim do aluno e clique em <strong>Competências</strong>. Níveis: {{ implode(', ', $niveis) }}.
     </div>
 @stop
+
+@push('css')
+    @include('partials.ux-index-styles')
+@endpush

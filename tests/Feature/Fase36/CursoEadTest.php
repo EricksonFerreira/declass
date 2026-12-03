@@ -101,3 +101,48 @@ test('embed do youtube e derivado de links comuns', function () {
 
     expect($aula->embed_url)->toBe('https://www.youtube.com/embed/xyz789');
 });
+
+test('filtro de curso por nome e visibilidade funciona', function () {
+    $empresa = tenant();
+    $ids = setupPortal($empresa);
+    $user = usuarioTenant($empresa, 'coordenador_pedagogico');
+
+    Curso::create(['empresa_id' => $empresa->id, 'nome' => 'Reforço de Matemática', 'ativo' => true]);
+    Curso::create(['empresa_id' => $empresa->id, 'nome' => 'Clube de Leitura', 'ativo' => true]);
+
+    // filtro por nome contem
+    $this->actingAs($user)->get(route('curso.filtro', ['nome_like' => 'Matemática']));
+    $this->actingAs($user)->get(route('curso.index'))
+        ->assertSee('Reforço de Matemática')
+        ->assertDontSee('Clube de Leitura');
+
+    // filtro sem turma — os dois criados aqui nao tem turma vinculada
+    $this->actingAs($user)->get(route('curso.removerFiltro', ['atributo' => 'nome']));
+    $this->actingAs($user)->get(route('curso.filtro', ['visibilidade_where' => 'sem_turma']));
+    $this->actingAs($user)->get(route('curso.index'))
+        ->assertSee('Clube de Leitura');
+
+    // filtro com turma — nenhum dos dois tem turma: lista vazia
+    $this->actingAs($user)->get(route('curso.removerFiltro', ['atributo' => 'visibilidade']));
+    $this->actingAs($user)->get(route('curso.filtro', ['visibilidade_where' => 'com_turma']));
+    $this->actingAs($user)->get(route('curso.index'))
+        ->assertDontSee('Reforço de Matemática')
+        ->assertDontSee('Clube de Leitura');
+});
+
+test('tela de criacao de curso renderiza e adicionar redireciona a trilha', function () {
+    $empresa = tenant();
+    setupPortal($empresa);
+    $user = usuarioTenant($empresa, 'coordenador_pedagogico');
+
+    $this->actingAs($user)->get(route('curso.create'))->assertOk();
+
+    $response = $this->actingAs($user)->post(route('curso.store'), [
+        'nome' => 'Curso de Redação',
+        'descricao' => 'Trilha de escrita',
+    ]);
+
+    $curso = Curso::withoutGlobalScopes()->where('nome', 'Curso de Redação')->first();
+    expect($curso)->not->toBeNull();
+    $response->assertRedirect(route('curso.show', $curso));
+});

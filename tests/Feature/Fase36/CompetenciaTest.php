@@ -116,3 +116,36 @@ test('competencia avaliada nao pode ser excluida', function () {
     $this->actingAs($user)->delete(route('competencia.destroy', $ids['competencia']));
     expect(Competencia::withoutGlobalScopes()->whereNull('deleted_at')->find($ids['competencia']->id))->not->toBeNull();
 });
+
+test('filtro de competencia por descricao e disciplina funciona', function () {
+    $empresa = tenant();
+    $ids = setupPortal($empresa);
+    $user = usuarioTenant($empresa, 'coordenador_pedagogico');
+
+    Competencia::create(['empresa_id' => $empresa->id, 'codigo' => 'EF01MA01', 'descricao' => 'Resolver problemas de adição', 'ativo' => true]);
+    Competencia::create(['empresa_id' => $empresa->id, 'codigo' => 'EF01LP01', 'descricao' => 'Ler textos simples', 'ativo' => true]);
+
+    $this->actingAs($user)->get(route('competencia.filtro', ['descricao_like' => 'adição']));
+    $this->actingAs($user)->get(route('competencia.index'))
+        ->assertSee('Resolver problemas de adição')
+        ->assertDontSee('Ler textos simples');
+
+    $this->actingAs($user)->get(route('competencia.removerFiltro', ['atributo' => 'descricao']));
+    $this->actingAs($user)->get(route('competencia.filtro', ['codigo_like' => 'LP01']));
+    $this->actingAs($user)->get(route('competencia.index'))
+        ->assertSee('Ler textos simples')
+        ->assertDontSee('Resolver problemas de adição');
+});
+
+test('tela de criacao de competencia renderiza e cadastro volta ao index', function () {
+    $empresa = tenant();
+    setupPortal($empresa);
+    $user = usuarioTenant($empresa, 'coordenador_pedagogico');
+
+    $this->actingAs($user)->get(route('competencia.create'))->assertOk();
+
+    $this->actingAs($user)->post(route('competencia.store'), [
+        'codigo' => 'EF02CI01',
+        'descricao' => 'Observar o ambiente',
+    ])->assertRedirect(route('competencia.index'));
+});
