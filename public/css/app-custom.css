@@ -442,3 +442,20 @@ th.th-sort.th-sort-desc::after {
     opacity: 1;
     color: #4f46e5;
 }
+
+/* Cabecalho de secao dentro de formularios — label pequeno em caixa
+   alta com icone, separando grupos de campos (padrao dos forms). */
+.frm-sec {
+    font-size: .72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #94a3b8;
+    margin: 1.1rem 0 .6rem;
+}
+.frm-sec:first-child {
+    margin-top: 0;
+}
+.frm-sec i {
+    margin-right: .4rem;
+}

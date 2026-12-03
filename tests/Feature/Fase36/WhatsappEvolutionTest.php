@@ -91,11 +91,16 @@ test('config de integracao persiste campos de whatsapp e nfse', function () {
 
     $rota = route('empresa.integracoes.atualizar');
 
+    // cada aba grava a propria secao — o hidden _secao decide o que persiste
     $this->actingAs($user)->put($rota, [
-        'gateway_ambiente' => 'sandbox',
+        '_secao' => 'whatsapp',
         'whatsapp_provedor' => 'evolution',
         'evolution_api_url' => 'https://evo.teste.com',
         'evolution_instancia' => 'minha-escola',
+    ]);
+
+    $this->actingAs($user)->put($rota, [
+        '_secao' => 'nfse',
         'nfse_provedor' => 'manual',
         'nfse_inscricao_municipal' => '123456',
     ]);

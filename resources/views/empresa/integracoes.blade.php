@@ -10,24 +10,61 @@
 
     <div class="row">
         <div class="col-lg-8">
-            <div class="card card-outline card-primary">
-                <div class="card-header p-0 pt-1 border-bottom-0">
-                    <ul class="nav nav-tabs" id="integ-tabs" role="tablist">
-                        <li class="nav-item"><a class="nav-link" id="tab-cobranca" data-toggle="pill" href="#secao-cobranca" role="tab"><i class="fas fa-plug mr-1"></i> Cobrança</a></li>
-                        <li class="nav-item"><a class="nav-link" id="tab-nfse" data-toggle="pill" href="#secao-nfse" role="tab"><i class="fas fa-file-invoice mr-1"></i> NFS-e</a></li>
-                        <li class="nav-item"><a class="nav-link" id="tab-whatsapp" data-toggle="pill" href="#secao-whatsapp" role="tab"><i class="fab fa-whatsapp mr-1"></i> WhatsApp</a></li>
-                        <li class="nav-item"><a class="nav-link" id="tab-ia" data-toggle="pill" href="#secao-ia" role="tab"><i class="fas fa-robot mr-1"></i> IA</a></li>
-                        <li class="nav-item"><a class="nav-link" id="tab-preferencias" data-toggle="pill" href="#secao-preferencias" role="tab"><i class="fas fa-sliders-h mr-1"></i> Preferências</a></li>
-                    </ul>
-                </div>
-                <div class="tab-content">
+            <div class="integ">
+                {{-- Navegacao em passos — cada integracao com status de configuracao --}}
+                <aside class="integ__nav">
+                    <button type="button" class="integ-step" data-alvo="secao-cobranca">
+                        <span class="integ-step__icone integ-step__icone--cobranca"><i class="fas fa-plug"></i></span>
+                        <span class="integ-step__texto">
+                            <span class="integ-step__titulo">Cobrança</span>
+                            <span class="integ-step__resumo">{{ $statusSecoes['cobranca']['resumo'] }}</span>
+                        </span>
+                        <span class="integ-step__dot {{ $statusSecoes['cobranca']['configurado'] ? 'integ-step__dot--ok' : '' }}" title="{{ $statusSecoes['cobranca']['configurado'] ? 'Configurado' : 'Não configurado' }}"></span>
+                    </button>
+                    <button type="button" class="integ-step" data-alvo="secao-nfse">
+                        <span class="integ-step__icone integ-step__icone--nfse"><i class="fas fa-file-invoice"></i></span>
+                        <span class="integ-step__texto">
+                            <span class="integ-step__titulo">NFS-e</span>
+                            <span class="integ-step__resumo">{{ $statusSecoes['nfse']['resumo'] }}</span>
+                        </span>
+                        <span class="integ-step__dot {{ $statusSecoes['nfse']['configurado'] ? 'integ-step__dot--ok' : '' }}" title="{{ $statusSecoes['nfse']['configurado'] ? 'Configurado' : 'Não configurado' }}"></span>
+                    </button>
+                    <button type="button" class="integ-step" data-alvo="secao-whatsapp">
+                        <span class="integ-step__icone integ-step__icone--whatsapp"><i class="fab fa-whatsapp"></i></span>
+                        <span class="integ-step__texto">
+                            <span class="integ-step__titulo">WhatsApp</span>
+                            <span class="integ-step__resumo">{{ $statusSecoes['whatsapp']['resumo'] }}</span>
+                        </span>
+                        <span class="integ-step__dot {{ $statusSecoes['whatsapp']['configurado'] ? 'integ-step__dot--ok' : '' }}" title="{{ $statusSecoes['whatsapp']['configurado'] ? 'Configurado' : 'Não configurado' }}"></span>
+                    </button>
+                    <button type="button" class="integ-step" data-alvo="secao-ia">
+                        <span class="integ-step__icone integ-step__icone--ia"><i class="fas fa-robot"></i></span>
+                        <span class="integ-step__texto">
+                            <span class="integ-step__titulo">IA</span>
+                            <span class="integ-step__resumo">{{ $statusSecoes['ia']['resumo'] }}</span>
+                        </span>
+                        <span class="integ-step__dot {{ $statusSecoes['ia']['configurado'] ? 'integ-step__dot--ok' : '' }}" title="{{ $statusSecoes['ia']['configurado'] ? 'Configurado' : 'Não configurado' }}"></span>
+                    </button>
+                    <button type="button" class="integ-step" data-alvo="secao-preferencias">
+                        <span class="integ-step__icone integ-step__icone--preferencias"><i class="fas fa-sliders-h"></i></span>
+                        <span class="integ-step__texto">
+                            <span class="integ-step__titulo">Preferências</span>
+                            <span class="integ-step__resumo">{{ $statusSecoes['preferencias']['resumo'] }}</span>
+                        </span>
+                        <span class="integ-step__dot integ-step__dot--ok"></span>
+                    </button>
+                </aside>
+
+                {{-- Paineis das secoes --}}
+                <div class="integ__panels">
 
                     {{-- ================= COBRANCA ================= --}}
-                    <div class="tab-pane fade" id="secao-cobranca" role="tabpanel">
+                    <section class="integ-panel" id="secao-cobranca">
                         <form method="POST" action="{{ $rotaUpdate }}">
                             @csrf @method('PUT')
                             <input type="hidden" name="_secao" value="cobranca">
-                            <div class="card-body">
+                            <div class="integ-panel__body">
+                                <div class="frm-sec"><i class="fa fa-plug"></i>Gateway de pagamento</div>
                                 <div class="row">
                                     <div class="col-md-4 form-group">
                                         <label>Provedor</label>
@@ -54,8 +91,8 @@
                                     <input type="checkbox" class="custom-control-input" id="regerar_webhook" name="regerar_webhook" value="1">
                                     <label class="custom-control-label" for="regerar_webhook">Gerar novo token do webhook</label>
                                 </div>
-                                <hr>
-                                <p class="small font-weight-bold mb-2"><i class="fas fa-percentage mr-1"></i> Encargos por atraso <small class="text-muted font-weight-normal">(aplicados pelo gateway após o vencimento)</small></p>
+
+                                <div class="frm-sec"><i class="fa fa-percentage"></i>Encargos por atraso <small class="text-muted font-weight-normal ml-1">(aplicados pelo gateway após o vencimento)</small></div>
                                 <div class="row">
                                     <div class="col-sm-6">
                                         <div class="form-group">
@@ -76,16 +113,17 @@
                                 </div>
                                 <small class="text-muted d-block">Valem para as cobranças geradas daqui em diante — cobranças já emitidas mantêm as condições originais. Em branco = sem encargos.</small>
                             </div>
-                            <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar cobrança</button></div>
+                            <div class="integ-panel__footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar cobrança</button></div>
                         </form>
-                    </div>
+                    </section>
 
                     {{-- ================= NFSE ================= --}}
-                    <div class="tab-pane fade" id="secao-nfse" role="tabpanel">
+                    <section class="integ-panel" id="secao-nfse">
                         <form method="POST" action="{{ $rotaUpdate }}">
                             @csrf @method('PUT')
                             <input type="hidden" name="_secao" value="nfse">
-                            <div class="card-body">
+                            <div class="integ-panel__body">
+                                <div class="frm-sec"><i class="fa fa-file-invoice"></i>Emissão de nota fiscal de serviço</div>
                                 <div class="row">
                                     <div class="col-md-6 form-group">
                                         <label>Provedor de emissão</label>
@@ -119,16 +157,17 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar NFS-e</button></div>
+                            <div class="integ-panel__footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar NFS-e</button></div>
                         </form>
-                    </div>
+                    </section>
 
                     {{-- ================= WHATSAPP ================= --}}
-                    <div class="tab-pane fade" id="secao-whatsapp" role="tabpanel">
+                    <section class="integ-panel" id="secao-whatsapp">
                         <form method="POST" action="{{ $rotaUpdate }}">
                             @csrf @method('PUT')
                             <input type="hidden" name="_secao" value="whatsapp">
-                            <div class="card-body">
+                            <div class="integ-panel__body">
+                                <div class="frm-sec"><i class="fab fa-whatsapp"></i>Envio de mensagens</div>
                                 <div class="row">
                                     <div class="col-md-4 form-group">
                                         <label>Modo de envio</label>
@@ -155,16 +194,17 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar WhatsApp</button></div>
+                            <div class="integ-panel__footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar WhatsApp</button></div>
                         </form>
-                    </div>
+                    </section>
 
                     {{-- ================= IA ================= --}}
-                    <div class="tab-pane fade" id="secao-ia" role="tabpanel">
+                    <section class="integ-panel" id="secao-ia">
                         <form method="POST" action="{{ $rotaUpdate }}">
                             @csrf @method('PUT')
                             <input type="hidden" name="_secao" value="ia">
-                            <div class="card-body">
+                            <div class="integ-panel__body">
+                                <div class="frm-sec"><i class="fa fa-robot"></i>Inteligência artificial</div>
                                 <div class="row">
                                     <div class="col-md-5 form-group">
                                         <label>Endpoint OpenAI-compatible</label>
@@ -189,17 +229,17 @@
                                     <label class="form-check-label" for="iaAtiva">Ativar recursos de IA (parecer descritivo do aluno no boletim)</label>
                                 </div>
                             </div>
-                            <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar IA</button></div>
+                            <div class="integ-panel__footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar IA</button></div>
                         </form>
-                    </div>
+                    </section>
 
                     {{-- ================= PREFERENCIAS ================= --}}
-                    <div class="tab-pane fade" id="secao-preferencias" role="tabpanel">
+                    <section class="integ-panel" id="secao-preferencias">
                         <form method="POST" action="{{ $rotaUpdate }}">
                             @csrf @method('PUT')
                             <input type="hidden" name="_secao" value="preferencias">
-                            <div class="card-body">
-                                <h6 class="font-weight-bold"><i class="fas fa-lock mr-1"></i> Bloqueio por inadimplência no portal da família</h6>
+                            <div class="integ-panel__body">
+                                <div class="frm-sec"><i class="fa fa-lock"></i>Bloqueio por inadimplência no portal da família</div>
                                 <div class="row">
                                     <div class="col-md-8 form-group">
                                         <label>Áreas suspensas quando há mensalidade em atraso</label>
@@ -221,8 +261,8 @@
                                         <small class="text-muted">0 = bloqueia no dia seguinte ao vencimento.</small>
                                     </div>
                                 </div>
-                                <hr>
-                                <h6 class="font-weight-bold"><i class="fas fa-shopping-cart mr-1"></i> Checkout da matrícula — taxa paga na hora</h6>
+
+                                <div class="frm-sec"><i class="fa fa-shopping-cart"></i>Checkout da matrícula — taxa paga na hora</div>
                                 <div class="row">
                                     <div class="col-md-4 form-group">
                                         <label>Valor da taxa de matrícula (R$)</label>
@@ -232,9 +272,9 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar preferências</button></div>
+                            <div class="integ-panel__footer"><button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Salvar preferências</button></div>
                         </form>
-                    </div>
+                    </section>
 
                 </div>
             </div>
@@ -271,16 +311,101 @@
 @push('js')
 <script>
 $(function () {
-    // abre a aba indicada no hash (#secao-x) e mantem o hash ao trocar
-    var hash = window.location.hash;
-    if (hash && $('#integ-tabs a[href="' + hash + '"]').length) {
-        $('#integ-tabs a[href="' + hash + '"]').tab('show');
-    } else {
-        $('#integ-tabs a:first').tab('show');
+    var $steps = $('.integ-step');
+    var $panels = $('.integ-panel');
+
+    function abrir(alvo, gravarHash) {
+        $steps.removeClass('integ-step--ativo');
+        $panels.removeClass('integ-panel--ativo');
+        $steps.filter('[data-alvo="' + alvo + '"]').addClass('integ-step--ativo');
+        $('#' + alvo).addClass('integ-panel--ativo');
+        if (gravarHash !== false) {
+            history.replaceState(null, '', '#' + alvo);
+        }
     }
-    $('#integ-tabs a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-        history.replaceState(null, '', e.target.getAttribute('href'));
+
+    $steps.on('click', function () {
+        abrir($(this).data('alvo'));
     });
+
+    var hash = window.location.hash.replace('#', '');
+    if (hash && $('#' + hash).length) {
+        abrir(hash, false);
+    } else {
+        abrir('secao-cobranca', false);
+    }
 });
 </script>
+@endpush
+
+@push('css')
+<style>
+    /* Layout de configuracoes em passos — navegacao vertical com
+       status de cada integracao e painel de formulario ao lado. */
+    .integ {
+        display: flex; align-items: stretch; background: #fff;
+        border: 1px solid #e5e9f0; border-radius: 12px; overflow: hidden;
+        min-height: 480px;
+    }
+    .integ__nav {
+        flex: 0 0 240px; background: #f8fafc; border-right: 1px solid #e5e9f0;
+        padding: .75rem .6rem; display: flex; flex-direction: column; gap: .25rem;
+    }
+    .integ-step {
+        display: flex; align-items: center; gap: .65rem; width: 100%;
+        background: transparent; border: 1px solid transparent; border-radius: 10px;
+        padding: .6rem .65rem; text-align: left; cursor: pointer;
+        transition: background .15s, border-color .15s;
+    }
+    .integ-step:hover { background: #eef2f7; }
+    .integ-step--ativo {
+        background: #fff; border-color: #dbe3ee;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .07);
+    }
+    .integ-step__icone {
+        width: 34px; height: 34px; border-radius: 9px; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: .95rem; color: #fff;
+    }
+    .integ-step__icone--cobranca { background: #2563eb; }
+    .integ-step__icone--nfse { background: #7c3aed; }
+    .integ-step__icone--whatsapp { background: #16a34a; }
+    .integ-step__icone--ia { background: #db2777; }
+    .integ-step__icone--preferencias { background: #475569; }
+    .integ-step__texto { flex: 1; min-width: 0; }
+    .integ-step__titulo {
+        display: block; font-weight: 700; font-size: .85rem; color: #1f2937; line-height: 1.2;
+    }
+    .integ-step__resumo {
+        display: block; font-size: .68rem; color: #64748b; line-height: 1.25;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .integ-step__dot {
+        width: 9px; height: 9px; border-radius: 50%; flex: none;
+        background: #cbd5e1;
+    }
+    .integ-step__dot--ok { background: #22c55e; box-shadow: 0 0 0 3px #dcfce7; }
+
+    .integ__panels { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .integ-panel { display: none; flex: 1; }
+    .integ-panel--ativo { display: flex; flex-direction: column; }
+    .integ-panel form { display: flex; flex-direction: column; flex: 1; }
+    .integ-panel__body { padding: 1.1rem 1.25rem .5rem; flex: 1; }
+    .integ-panel__footer {
+        padding: .8rem 1.25rem; border-top: 1px solid #eef1f6; background: #fbfcfe;
+        border-radius: 0 0 12px 0;
+    }
+
+    /* No celular os passos viram trilho horizontal rolavel em cima. */
+    @media (max-width: 991.98px) {
+        .integ { flex-direction: column; min-height: 0; }
+        .integ__nav {
+            flex: none; flex-direction: row; overflow-x: auto;
+            border-right: 0; border-bottom: 1px solid #e5e9f0;
+            padding: .6rem; gap: .5rem;
+        }
+        .integ-step { flex: none; width: auto; padding: .5rem .6rem; }
+        .integ-step__resumo { display: none; }
+    }
+</style>
 @endpush

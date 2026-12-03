@@ -55,7 +55,47 @@ class EmpresaIntegracaoController extends Controller
         $webhookUrl = route('webhook.asaas').($empresa->gateway_webhook_token ? '?token='.$empresa->gateway_webhook_token : '');
         $servicosBloqueaveis = \App\Services\BloqueioInadimplenciaService::SERVICOS;
 
-        return view('empresa.integracoes', compact('empresa', 'webhookUrl', 'servicosBloqueaveis', 'rotaUpdate'));
+        // Status de cada secao para o navegador em passos — a view
+        // recebe pronto (regra de exibicao fora do blade).
+        $cobrancaOk = ! empty($empresa->gateway_pagamento) && ! empty($empresa->gateway_api_key);
+        $nfseOk = ! empty($empresa->nfse_api_url) && ! empty($empresa->nfse_api_token);
+        $whatsappAuto = ($empresa->whatsapp_provedor ?? 'manual') === 'evolution';
+        $whatsappOk = ! $whatsappAuto
+            || (! empty($empresa->evolution_api_url) && ! empty($empresa->evolution_api_key) && ! empty($empresa->evolution_instancia));
+        $iaOk = ! empty($empresa->ia_ativa) && ! empty($empresa->ia_api_key);
+
+        $bloqueios = count((array) ($empresa->bloqueio_inadimplencia ?? []));
+
+        $statusSecoes = [
+            'cobranca' => [
+                'configurado' => $cobrancaOk,
+                'resumo' => $cobrancaOk
+                    ? 'Asaas · '.($empresa->gateway_ambiente === 'producao' ? 'produção' : 'sandbox')
+                    : 'Nenhum provedor ativo',
+            ],
+            'nfse' => [
+                'configurado' => $nfseOk,
+                'resumo' => $nfseOk
+                    ? ($empresa->nfse_emitir_automatico ? 'Emissão automática na baixa' : 'Emissão manual')
+                    : 'Agregador não configurado',
+            ],
+            'whatsapp' => [
+                'configurado' => $whatsappOk,
+                'resumo' => $whatsappAuto
+                    ? ($whatsappOk ? 'Evolution API automática' : 'Evolution incompleta')
+                    : 'Envio assistido (fila wa.me)',
+            ],
+            'ia' => [
+                'configurado' => $iaOk,
+                'resumo' => $iaOk ? 'Ativa · '.($empresa->ia_modelo ?: 'modelo padrão') : 'Desativada',
+            ],
+            'preferencias' => [
+                'configurado' => true,
+                'resumo' => $bloqueios.' área(s) bloqueadas · tolerância de '.(int) ($empresa->bloqueio_tolerancia_dias ?? 0).' dia(s)',
+            ],
+        ];
+
+        return view('empresa.integracoes', compact('empresa', 'webhookUrl', 'servicosBloqueaveis', 'rotaUpdate', 'statusSecoes'));
     }
 
     /**
