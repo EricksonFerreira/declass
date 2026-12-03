@@ -24,7 +24,7 @@ class LivroExemplar extends Model
 
     protected $fillable = [
         'empresa_id', 'livro_id', 'tombo', 'situacao', 'origem',
-        'conservacao', 'data_aquisicao', 'observacoes', 'motivo_baixa',
+        'conservacao', 'localizacao', 'data_aquisicao', 'observacoes', 'motivo_baixa',
         'usuinc', 'datainc', 'usuatu', 'datatu',
     ];
 

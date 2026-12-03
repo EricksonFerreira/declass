@@ -45,7 +45,7 @@ class EmprestimoLivroController extends BaseController implements FiltroInterfac
         $perPage = session()->get("$this->nomeFiltro.perPage", 10);
 
         $emprestimos = $this->emprestimoService->getAllWithFiltersAndPagination(
-            $this->filtrosParaConsulta($itensFiltered), $perPage, ['livro', 'aluno.pessoa', 'anexos'], 'data_emprestimo', 'desc'
+            $this->filtrosParaConsulta($itensFiltered), $perPage, ['livro', 'aluno.pessoa', 'anexos', 'exemplar'], 'data_emprestimo', 'desc'
         );
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Empréstimos', 'Biblioteca');
@@ -192,7 +192,28 @@ class EmprestimoLivroController extends BaseController implements FiltroInterfac
             'alunos' => $this->alunosOpcoes(),
             'livros' => $this->livrosOpcoes(),
             'situacoes' => EmprestimoLivro::SITUACOES,
+            'exemplaresPorLivro' => $this->exemplaresPorLivro(),
         ];
+    }
+
+    /**
+     * Copias disponiveis agrupadas por livro para o seletor de
+     * exemplar do formulario — o bibliotecario confere o tombo
+     * na etiqueta da copia fisica que esta entregando.
+     */
+    private function exemplaresPorLivro(): array
+    {
+        return \App\Models\LivroExemplar::query()
+            ->where('situacao', 'disponivel')
+            ->orderBy('tombo')
+            ->get(['id', 'livro_id', 'tombo', 'localizacao'])
+            ->groupBy('livro_id')
+            ->map(fn ($copias) => $copias->map(fn ($ex) => [
+                'id' => $ex->id,
+                'tombo' => $ex->tombo,
+                'localizacao' => $ex->localizacao,
+            ])->values())
+            ->all();
     }
 
     private function alunosOpcoes(): array

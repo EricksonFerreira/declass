@@ -23,6 +23,14 @@
                 </div>
             </div>
 
+            <div class="row" id="rowExemplar" style="display:none;">
+                <div class="col-md-6">
+                    <label class="form-label">Exemplar (código de tombo)</label>
+                    <select name="exemplar_id" id="selectExemplar" class="form-control"></select>
+                    <small class="text-muted">Confira o código na etiqueta da cópia física que está sendo entregue. Se vazio, o sistema pega o primeiro disponível.</small>
+                </div>
+            </div>
+
             <div class="row">
                 <div class="col-md-4">
                     <x-form-input name="data_emprestimo" type="date" label="Data do empréstimo" :value="old('data_emprestimo', now()->toDateString())" required />
@@ -47,3 +55,46 @@
     </div>
 </div>
 @stop
+
+@push('js')
+<script>
+$(function () {
+    // Copias disponiveis por livro — o select de exemplar so
+    // mostra os tombos do titulo escolhido.
+    var EXEMPLARES = @json($exemplaresPorLivro ?? []);
+    var $livro = $('#livro_id');
+    var $row = $('#rowExemplar');
+    var $select = $('#selectExemplar');
+
+    function atualizarExemplares() {
+        var livroId = $livro.val();
+        var copias = EXEMPLARES[livroId] || [];
+        $select.empty();
+
+        if (!copias.length) {
+            $row.hide();
+            return;
+        }
+
+        $select.append($('<option>', { value: '', text: copias.length === 1
+            ? 'Usar a única cópia disponível (automático)'
+            : 'Primeira disponível (automático)' }));
+
+        copias.forEach(function (copia) {
+            var rotulo = 'Tombo ' + copia.tombo + (copia.localizacao ? ' — ' + copia.localizacao : '');
+            $select.append($('<option>', { value: copia.id, text: rotulo }));
+        });
+
+        // Uma unica copia disponivel: pre-seleciona para agilizar.
+        if (copias.length === 1) {
+            $select.val(String(copias[0].id));
+        }
+
+        $row.show();
+    }
+
+    $livro.on('change', atualizarExemplares);
+    atualizarExemplares();
+});
+</script>
+@endpush

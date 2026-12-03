@@ -274,3 +274,123 @@ test('portal mostra emprestimos apenas dos alunos vinculados', function () {
         ->get(route('portal.emprestimos'))
         ->assertForbidden();
 });
+
+test('criar livro gera exemplares com tombos sequenciais', function () {
+    $empresa = tenant();
+    $ids = setupBiblioteca($empresa);
+    $ids['empresa'] = $empresa;
+
+    $livro = livroDemo($ids, ['exemplares' => 3]);
+
+    $copias = $livro->exemplares()->orderBy('tombo')->get();
+    expect($copias)->toHaveCount(3)
+        ->and($copias->pluck('situacao')->unique()->all())->toBe(['disponivel'])
+        ->and($copias->pluck('tombo')->unique()->count())->toBe(3);
+
+    // proximo livro continua a sequencia de tombo da empresa
+    $livro2 = livroDemo($ids, ['exemplares' => 1, 'titulo' => 'Outro']);
+    $todos = \App\Models\LivroExemplar::withoutGlobalScopes()->pluck('tombo')->unique();
+    expect($todos->count())->toBe(4);
+});
+
+test('emprestimo pelo store consome exemplar fisico e devolucao libera', function () {
+    $empresa = tenant();
+    $ids = setupBiblioteca($empresa);
+    $ids['empresa'] = $empresa;
+    $livro = livroDemo($ids, ['exemplares' => 1]);
+    $user = usuarioTenant($empresa, 'bibliotecario');
+
+    $this->actingAs($user)->post(route('emprestimo.store'), [
+        'aluno_id' => $ids['aluno']->id,
+        'livro_id' => $livro->id,
+        'data_emprestimo' => now()->toDateString(),
+        'data_devolucao_prevista' => now()->addDays(15)->toDateString(),
+    ])->assertRedirect();
+
+    $copia = $livro->exemplares()->first();
+    expect($copia->fresh()->situacao)->toBe('emprestado')
+        ->and($livro->fresh()->disponiveis())->toBe(0);
+
+    // sem copias livres: novo emprestimo e recusado
+    $outro = setupBiblioteca($empresa);
+    $this->actingAs($user)->post(route('emprestimo.store'), [
+        'aluno_id' => $outro['aluno']->id,
+        'livro_id' => $livro->id,
+        'data_emprestimo' => now()->toDateString(),
+        'data_devolucao_prevista' => now()->addDays(15)->toDateString(),
+    ])->assertSessionHasErrors();
+
+    // devolucao libera a copia
+    $emprestimo = EmprestimoLivro::withoutGlobalScopes()->first();
+    $this->actingAs($user)->post(route('emprestimo.devolver', $emprestimo->id));
+    expect($copia->fresh()->situacao)->toBe('disponivel');
+});
+
+test('entrada de exemplar com tombo manual valida unicidade', function () {
+    $empresa = tenant();
+    $ids = setupBiblioteca($empresa);
+    $ids['empresa'] = $empresa;
+    $livro = livroDemo($ids, ['exemplares' => 1]);
+    $user = usuarioTenant($empresa, 'bibliotecario');
+    $tomboExistente = $livro->exemplares()->first()->tombo;
+
+    // tombo duplicado e recusado
+    $this->actingAs($user)->post(route('livro.exemplares.store', $livro->id), [
+        'tombo' => $tomboExistente,
+        'origem' => 'compra',
+        'conservacao' => 'bom',
+    ])->assertSessionHasErrors('tombo');
+
+    // tombo automatico sequencial e aceito
+    $this->actingAs($user)->post(route('livro.exemplares.store', $livro->id), [
+        'origem' => 'doacao',
+        'conservacao' => 'novo',
+    ])->assertSessionHas('success');
+
+    expect($livro->exemplares()->count())->toBe(2)
+        ->and($livro->fresh()->exemplares)->toBe(2);
+});
+
+test('baixa de exemplar exige motivo e bloqueia quando emprestado', function () {
+    $empresa = tenant();
+    $ids = setupBiblioteca($empresa);
+    $ids['empresa'] = $empresa;
+    $livro = livroDemo($ids, ['exemplares' => 2]);
+    $user = usuarioTenant($empresa, 'bibliotecario');
+
+    $copiaEmprestada = $livro->exemplaresDisponiveis()->first();
+    emprestimoDemo($ids, $livro);
+
+    // exemplar emprestado nao pode ser baixado
+    $this->actingAs($user)->post(route('livro.exemplar.baixar', $copiaEmprestada->id), [
+        'motivo_baixa' => 'Extraviado conforme ata 01/2026',
+    ])->assertSessionHas('error');
+
+    // sem motivo nao baixa
+    $copiaLivre = $livro->exemplaresDisponiveis()->first();
+    $this->actingAs($user)->post(route('livro.exemplar.baixar', $copiaLivre->id), [
+        'motivo_baixa' => '',
+    ])->assertSessionHasErrors('motivo_baixa');
+
+    // com motivo baixa e desconta do acervo
+    $this->actingAs($user)->post(route('livro.exemplar.baixar', $copiaLivre->id), [
+        'motivo_baixa' => 'Dano irreversivel - miolo solto, ata 02/2026',
+    ])->assertSessionHas('success');
+
+    expect($copiaLivre->fresh()->situacao)->toBe('baixado')
+        ->and($livro->fresh()->exemplares)->toBe(1);
+});
+
+test('index de livros mostra historico e exemplares no detalhe', function () {
+    $empresa = tenant();
+    $ids = setupBiblioteca($empresa);
+    $ids['empresa'] = $empresa;
+    $livro = livroDemo($ids);
+    emprestimoDemo($ids, $livro);
+    $user = usuarioTenant($empresa, 'bibliotecario');
+
+    $this->actingAs($user)->get(route('livro.index'))
+        ->assertOk()
+        ->assertSee('livMHistorico')
+        ->assertSee('livMExemplares');
+});

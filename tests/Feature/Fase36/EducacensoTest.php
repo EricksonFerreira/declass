@@ -1,7 +1,5 @@
 <?php
 
-use App\Models\Escola;
-use App\Models\Pessoa;
 use App\Services\EducacensoService;
 
 require_once __DIR__.'/../Fase3/PortalTest.php';

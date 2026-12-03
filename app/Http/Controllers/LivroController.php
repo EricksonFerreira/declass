@@ -51,9 +51,35 @@ class LivroController extends BaseController implements FiltroInterface, Resourc
         unset($itensConsulta['busca']);
 
         $livros = $this->livroService->getAllWithFiltersAndPagination(
-            $itensConsulta, $perPage, ['escola', 'emprestimosAtivos.aluno.pessoa'], 'titulo', 'asc',
+            $itensConsulta, $perPage,
+            ['escola', 'emprestimosAtivos.aluno.pessoa', 'exemplares', 'emprestimos.aluno.pessoa', 'emprestimos.exemplar'],
+            'titulo', 'asc',
             fn ($q) => $this->livroService->buscaProfunda($q, $busca)
         );
+
+        // Detalhe do modal: copias fisicas (tombo/situacao/local) e
+        // historico de circulacao (quem pegou, quando, devolucao).
+        // Atencao: `exemplares` e coluna E relacao — o acesso em
+        // propriedade traz a coluna (int), por isso a chamada de
+        // metodo explicita (a relacao ja esta eager-loaded).
+        $livrosJson = $livros->keyBy('id')->map(fn ($livro) => [
+            'exemplares' => $livro->exemplares()->get()->sortBy('tombo')->map(fn ($ex) => [
+                'tombo' => $ex->tombo,
+                'situacao' => $ex->situacao_label,
+                'situacaoCor' => $ex->situacao_cor,
+                'localizacao' => $ex->localizacao,
+                'conservacao' => $ex->conservacao_label,
+            ])->values(),
+            'historico' => $livro->emprestimos->sortByDesc('id')->take(15)->map(fn ($emp) => [
+                'aluno' => $emp->aluno->pessoa->nome ?? ('Aluno #'.$emp->aluno_id),
+                'tombo' => $emp->exemplar->tombo ?? null,
+                'retirada' => $emp->data_emprestimo?->format('d/m/Y'),
+                'prevista' => $emp->data_devolucao_prevista?->format('d/m/Y'),
+                'devolucao' => $emp->data_devolucao?->format('d/m/Y'),
+                'situacao' => \App\Models\EmprestimoLivro::SITUACOES[$emp->situacao] ?? $emp->situacao,
+                'situacaoCor' => ['ativo' => 'green', 'atrasado' => 'red', 'devolvido' => 'gray'][$emp->situacao] ?? 'gray',
+            ])->values(),
+        ]);
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Livros', 'Biblioteca');
         $filters = $this->obterFiltrosPrincipais();
@@ -66,7 +92,7 @@ class LivroController extends BaseController implements FiltroInterface, Resourc
         $nomeFiltro = $this->nomeFiltro;
 
         return view('livro.index', compact(
-            'livros', 'breadcrumb', 'filters', 'itensFiltered',
+            'livros', 'livrosJson', 'breadcrumb', 'filters', 'itensFiltered',
             'additionalFilters', 'perPages', 'perPage', 'nomeFiltro'
         ))->with('titulo', $this->titulo);
     }
@@ -93,8 +119,30 @@ class LivroController extends BaseController implements FiltroInterface, Resourc
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbEdit('Livros', 'livro.index', "Editar: {$livro->titulo}", 'Biblioteca');
 
-        return view('livro.add-edit', array_merge(compact('livro', 'breadcrumb'), $this->opcoesFormulario()))
-            ->with('titulo', $this->titulo);
+        // Painel das copias fisicas com tudo pre-formatado para a view.
+        $exemplares = $livro->exemplares()->with('emprestimoAtivo')->orderBy('tombo')->get()
+            ->map(fn ($ex) => [
+                'id' => $ex->id,
+                'tombo' => $ex->tombo,
+                'situacao' => $ex->situacao,
+                'situacaoLabel' => $ex->situacao_label,
+                'situacaoCor' => $ex->situacao_cor,
+                'origemLabel' => $ex->origem_label,
+                'conservacaoLabel' => $ex->conservacao_label,
+                'localizacao' => $ex->localizacao,
+                'motivoBaixa' => $ex->motivo_baixa,
+                'aquisicao' => $ex->data_aquisicao?->format('d/m/Y'),
+                'emprestado' => $ex->emprestimoAtivo->isNotEmpty(),
+                'baixado' => $ex->estaBaixado(),
+                'situacaoUrl' => route('livro.exemplar.situacao', $ex->id),
+                'baixarUrl' => route('livro.exemplar.baixar', $ex->id),
+            ]);
+
+        return view('livro.add-edit', array_merge(compact('livro', 'breadcrumb', 'exemplares'), $this->opcoesFormulario(), [
+            'origensExemplar' => \App\Models\LivroExemplar::ORIGENS,
+            'conservacoesExemplar' => \App\Models\LivroExemplar::CONSERVACOES,
+            'proximoTombo' => \App\Models\LivroExemplar::proximoTombo($livro->empresa_id),
+        ]))->with('titulo', $this->titulo);
     }
 
     public function update(UpdateLivroRequest $request, $id)

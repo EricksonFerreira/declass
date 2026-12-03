@@ -23,6 +23,28 @@ class ImportacaoAlunosController extends Controller
         ]);
     }
 
+    /**
+     * Planilha modelo em CSV (compativel com Excel): cabecalho na
+     * ordem esperada + duas linhas de exemplo (irmaos dividindo o
+     * mesmo responsavel pelo CPF).
+     */
+    public function modelo()
+    {
+        $cabecalho = implode(';', ImportacaoAlunosService::COLUNAS);
+        $exemplos = [
+            'Maria da Silva;15/03/2012;Ana da Silva;123.456.789-00;(11) 99999-0001;ana.silva@email.com;mae',
+            'Joao da Silva;22/07/2014;Ana da Silva;123.456.789-00;(11) 99999-0001;ana.silva@email.com;mae',
+        ];
+
+        // BOM utf-8 para o Excel abrir os acentos corretamente.
+        $conteudo = "\xEF\xBB\xBF".$cabecalho."\r\n".implode("\r\n", $exemplos)."\r\n";
+
+        return response($conteudo, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="modelo-importacao-alunos.csv"',
+        ]);
+    }
+
     /** Passo 1: le o arquivo e mostra o preview com erros por linha. */
     public function preview(Request $request)
     {

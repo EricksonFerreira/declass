@@ -163,5 +163,4 @@ class EducacensoService
             'parda' => '3', 'amarela' => '4', 'indigena' => '5',
         ][$valor] ?? '';
     }
-
 }

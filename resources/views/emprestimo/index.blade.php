@@ -39,6 +39,9 @@
                         </div>
                         <div class="ux-card__head-info">
                             <div class="ux-card__title">{{ $emp->livro->titulo ?? 'Livro #'.$emp->livro_id }}</div>
+                            @if($emp->exemplar)
+                                <div class="small text-muted"><i class="fas fa-barcode mr-1"></i>Tombo {{ $emp->exemplar->tombo }}</div>
+                            @endif
                             <div class="ux-card__sub">{{ $emp->aluno->pessoa->nome ?? 'Aluno #'.$emp->aluno_id }}</div>
                         </div>
                         <div class="ux-card__badges">
@@ -121,6 +124,9 @@
                             <td class="font-weight-bold">{{ $emp->aluno->pessoa->nome ?? 'Aluno #'.$emp->aluno_id }}</td>
                             <td>
                                 <div>{{ $emp->livro->titulo ?? 'Livro #'.$emp->livro_id }}</div>
+                                @if($emp->exemplar)
+                                    <div class="text-muted" style="font-size:.75rem;"><i class="fas fa-barcode mr-1"></i>Tombo {{ $emp->exemplar->tombo }}</div>
+                                @endif
                                 @if($emp->livro?->autor)
                                     <div class="text-muted" style="font-size:.8rem;">{{ $emp->livro->autor }}</div>
                                 @endif

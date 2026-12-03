@@ -52,7 +52,7 @@
         <div class="ux-cards liv-cards">
             @forelse($livros as $livro)
                 @php $disp = $livro->disponiveis; @endphp
-                <article class="ux-card liv-item"
+                <article class="ux-card liv-item" data-livro-id="{{ $livro->id }}"
                     data-titulo="{{ $livro->titulo }}"
                     data-autor="{{ $livro->autor ?? '' }}"
                     data-editora="{{ $livro->editora ?? '' }}"
@@ -85,6 +85,9 @@
                                 <span class="ux-card__badge ux-card__badge--green">{{ $disp }}/{{ $livro->exemplares }} disp.</span>
                             @else
                                 <span class="ux-card__badge ux-card__badge--red">esgotado</span>
+                            @endif
+                            @if($livro->exemplar_unico)
+                                <span class="ux-card__badge ux-card__badge--amber" title="Existe uma unica copia fisica deste titulo">exemplar unico</span>
                             @endif
                         </div>
                     </div>
@@ -142,7 +145,7 @@
                 <tbody>
                     @forelse($livros as $livro)
                         @php $disp = $livro->disponiveis; @endphp
-                        <tr class="liv-item"
+                        <tr class="liv-item" data-livro-id="{{ $livro->id }}"
                             data-titulo="{{ $livro->titulo }}"
                             data-autor="{{ $livro->autor ?? '' }}"
                             data-editora="{{ $livro->editora ?? '' }}"
@@ -226,7 +229,7 @@
 
 {{-- Modal de detalhes do livro --}}
 <div class="modal fade liv-modal" id="modalLivro" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" style="font-size:.95rem;"><i class="fas fa-book-open mr-1"></i> Detalhes do livro</h5>
@@ -260,6 +263,18 @@
                     <div class="liv-lbl">Emprestado para</div>
                     <div class="liv-bloco liv-bloco--com" id="livMCom"></div>
                 </div>
+                <div id="livMWrapExemplares" style="display:none;">
+                    <div class="liv-lbl">Exemplares físicos <span class="text-muted font-weight-normal">(código de tombo · situação · localização)</span></div>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-2" id="livMExemplares"></table>
+                    </div>
+                </div>
+                <div id="livMWrapHistorico" style="display:none;">
+                    <div class="liv-lbl">Histórico de circulação <span class="text-muted font-weight-normal">(quem pegou · retirada · devolução)</span></div>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0" id="livMHistorico"></table>
+                    </div>
+                </div>
             </div>
             <div class="modal-footer">
                 <a href="#" class="btn btn-sm btn-warning mr-auto" id="livMBtnEdit" style="display:none;"><i class="fa fa-edit mr-1"></i> Editar</a>
@@ -274,11 +289,56 @@
 <script>
 $(function () {
     var $modal = $('#modalLivro');
+    var LIVROS = @json($livrosJson);
+
+    function esc(txt) {
+        return $('<div>').text(txt == null ? '' : txt).html();
+    }
+
+    function badge(cor, rotulo) {
+        return '<span class="ux-card__badge ux-card__badge--' + cor + '">' + esc(rotulo) + '</span>';
+    }
+
+    function preencherExemplares(exemplares) {
+        var wrap = $('#livMWrapExemplares');
+        if (!exemplares || !exemplares.length) { wrap.hide(); return; }
+
+        var html = '<thead><tr><th>Tombo</th><th>Situação</th><th>Conservação</th><th>Localização</th></tr></thead><tbody>';
+        exemplares.forEach(function (ex) {
+            html += '<tr><td class="font-weight-bold text-nowrap"><i class="fas fa-barcode mr-1 text-muted"></i>' + esc(ex.tombo) + '</td>' +
+                '<td>' + badge(ex.situacaoCor, ex.situacao) + '</td>' +
+                '<td>' + esc(ex.conservacao) + '</td>' +
+                '<td>' + (ex.localizacao ? '<span class="liv-loc"><i class="fa fa-map-marker-alt"></i>' + esc(ex.localizacao) + '</span>' : '<span class="text-muted">—</span>') + '</td></tr>';
+        });
+        $('#livMExemplares').html(html + '</tbody>');
+        wrap.show();
+    }
+
+    function preencherHistorico(historico) {
+        var wrap = $('#livMWrapHistorico');
+        if (!historico || !historico.length) { wrap.hide(); return; }
+
+        var html = '<thead><tr><th>Aluno</th><th>Tombo</th><th>Retirada</th><th>Prevista</th><th>Devolução</th><th>Situação</th></tr></thead><tbody>';
+        historico.forEach(function (h) {
+            html += '<tr><td>' + esc(h.aluno) + '</td>' +
+                '<td class="text-nowrap">' + (h.tombo ? esc(h.tombo) : '<span class="text-muted" title="Emprestimo anterior ao controle de exemplares">—</span>') + '</td>' +
+                '<td class="text-nowrap">' + esc(h.retirada) + '</td>' +
+                '<td class="text-nowrap">' + esc(h.prevista) + '</td>' +
+                '<td class="text-nowrap">' + (h.devolucao || '<span class="text-muted">—</span>') + '</td>' +
+                '<td>' + badge(h.situacaoCor, h.situacao) + '</td></tr>';
+        });
+        $('#livMHistorico').html(html + '</tbody>');
+        wrap.show();
+    }
+
     $(document).on('click', '.liv-item', function (e) {
         // acoes internas (editar, excluir) nao abrem o modal
         if ($(e.target).closest('a, button, form').length) return;
 
         var d = this.dataset;
+        var detalhe = LIVROS[d.livroId] || {};
+        preencherExemplares(detalhe.exemplares);
+        preencherHistorico(detalhe.historico);
         $('#livMTitulo').text(d.titulo || '');
         $('#livMSub').text([d.autor, d.editora].filter(Boolean).join(' · ') || '—');
         $('#livMCat').text(d.categoria || '');

@@ -8,7 +8,6 @@ use App\Models\TurmaForumPost;
 use App\Models\TurmaMaterial;
 use App\Services\TurmaService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Conteudo da turma postado por professor/coordenacao: materiais

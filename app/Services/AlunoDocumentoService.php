@@ -7,7 +7,6 @@ use App\Models\AlunoDocumento;
 use App\Support\UploadStorage;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class AlunoDocumentoService extends AbstractBaseService
 {

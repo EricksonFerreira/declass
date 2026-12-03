@@ -2087,7 +2087,6 @@ class PortalController extends Controller
         return back()->with('success', 'Agendamento cancelado.');
     }
 
-
     /**
      * EAD/AVA: cursos atribuidos as turmas dos alunos vinculados,
      * com o progresso de cada aluno.
