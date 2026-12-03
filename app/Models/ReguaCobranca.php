@@ -67,6 +67,9 @@ class ReguaCobranca extends Model
         if ($this->canal_email) {
             $canais[] = 'E-mail';
         }
+        if ($this->canal_whatsapp) {
+            $canais[] = 'WhatsApp';
+        }
 
         return $canais ? implode(' + ', $canais) : 'Nenhum';
     }
