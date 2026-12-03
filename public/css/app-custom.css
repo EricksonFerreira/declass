@@ -150,6 +150,121 @@
     background: #fff;
 }
 
+/* Busca de itens do menu lateral — input com icone embutido e botao de
+   limpar; as cores finais vem do tema da empresa (navbar.blade.php) */
+.main-sidebar .menu-busca {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: .5rem .6rem .15rem;
+}
+
+.main-sidebar .menu-busca__icone {
+    position: absolute;
+    top: 50%;
+    left: .7rem;
+    transform: translateY(-50%);
+    font-size: .72rem;
+    color: rgba(15, 23, 42, .4);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.main-sidebar .menu-busca__input {
+    width: 100%;
+    height: 34px;
+    padding: 4px 30px 4px 30px;
+    font-size: .82rem;
+    line-height: 1.4;
+    color: #1f2d3d;
+    background: #fff;
+    border: 1px solid #d5d9e0;
+    border-radius: .55rem;
+    outline: none;
+    box-shadow: none;
+    box-sizing: border-box;
+    transition: border-color .15s, box-shadow .15s, background .15s;
+}
+
+.main-sidebar .menu-busca__input::placeholder {
+    color: rgba(15, 23, 42, .38);
+}
+
+.main-sidebar .menu-busca__input:focus {
+    border-color: #8fb3e8;
+    box-shadow: 0 0 0 2px rgba(11, 61, 145, .15);
+}
+
+.main-sidebar .menu-busca__limpar {
+    position: absolute;
+    top: 50%;
+    right: .35rem;
+    transform: translateY(-50%);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    font-size: .68rem;
+    color: rgba(15, 23, 42, .45);
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+}
+
+.main-sidebar .menu-busca__limpar.is-visivel {
+    display: flex;
+}
+
+.main-sidebar .menu-busca__limpar:hover {
+    background: rgba(15, 23, 42, .08);
+    color: rgba(15, 23, 42, .75);
+}
+
+.main-sidebar .menu-busca__vazio {
+    padding: .9rem 1rem;
+    font-size: .78rem;
+    line-height: 1.5;
+    text-align: center;
+    color: rgba(15, 23, 42, .45);
+}
+
+/* Dark mode */
+.dark-mode .main-sidebar .menu-busca__icone {
+    color: rgba(255, 255, 255, .5);
+}
+
+.dark-mode .main-sidebar .menu-busca__input {
+    background: rgba(255, 255, 255, .09);
+    border-color: rgba(255, 255, 255, .2);
+    color: #fff;
+}
+
+.dark-mode .main-sidebar .menu-busca__input::placeholder {
+    color: rgba(255, 255, 255, .4);
+}
+
+.dark-mode .main-sidebar .menu-busca__input:focus {
+    border-color: rgba(255, 255, 255, .45);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, .12);
+}
+
+.dark-mode .main-sidebar .menu-busca__limpar {
+    color: rgba(255, 255, 255, .55);
+}
+
+.dark-mode .main-sidebar .menu-busca__limpar:hover {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+}
+
+.dark-mode .main-sidebar .menu-busca__vazio {
+    color: rgba(255, 255, 255, .45);
+}
+
 /* =====================================================================
    Abas de conteúdo (nav-tabs-app) — visual de controle segmentado
    ===================================================================== */

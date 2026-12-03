@@ -15,14 +15,14 @@
 
         {{-- Busca de itens do menu: filtra os links pelo texto digitado,
              expandindo os grupos que contem o item encontrado --}}
-        <div class="px-2 pt-2" id="menuBuscaWrap">
-            <div class="input-group input-group-sm">
-                <div class="input-group-prepend">
-                    <span class="input-group-text bg-transparent border-right-0 text-muted"><i class="fas fa-search"></i></span>
-                </div>
-                <input type="text" id="menuBusca" class="form-control border-left-0 bg-transparent text-white"
-                       placeholder="Buscar no menu…" autocomplete="off" style="box-shadow:none;">
-            </div>
+        <div class="menu-busca" id="menuBuscaWrap">
+            <i class="fas fa-search menu-busca__icone" aria-hidden="true"></i>
+            <input type="text" id="menuBusca" class="menu-busca__input"
+                   placeholder="Buscar no menu…" autocomplete="off">
+            <button type="button" class="menu-busca__limpar" id="menuBuscaLimpar"
+                    aria-label="Limpar busca" tabindex="-1">
+                <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
         </div>
 
         <nav class="pt-2">
@@ -37,6 +37,9 @@
                 {{-- Configured sidebar links --}}
                 @each('adminlte::partials.sidebar.menu-item', $adminlte->menu('sidebar'), 'item')
             </ul>
+            <div class="menu-busca__vazio" id="menuBuscaVazio" style="display:none">
+                Nenhum item do menu encontrado.
+            </div>
         </nav>
     </div>
 
@@ -46,10 +49,17 @@
 <script>
 $(function () {
     var $itens = $('.nav-sidebar li');
-    $('#menuBusca').on('input', function () {
+    var $input = $('#menuBusca');
+    var $limpar = $('#menuBuscaLimpar');
+    var $vazio = $('#menuBuscaVazio');
+
+    $input.on('input', function () {
         var q = $.trim(this.value).toLowerCase();
+        $limpar.toggleClass('is-visivel', q.length > 0);
+
         if (!q) {
             $itens.css('display', '');
+            $vazio.hide();
             return;
         }
         // folha casa se o texto do proprio link contem o termo;
@@ -67,10 +77,18 @@ $(function () {
             if (casaDescendente) { $li.addClass('menu-open'); $li.children('ul').css('display', 'block'); }
             return visivel;
         }
-        $('.nav-sidebar').children('li').each(function () { filtrar(this); });
+        var algumVisivel = false;
+        $('.nav-sidebar').children('li').each(function () {
+            if (filtrar(this)) { algumVisivel = true; }
+        });
+        $vazio.toggle(!algumVisivel);
     });
-    // limpar com Esc restaura o menu
-    $('#menuBusca').on('keydown', function (e) {
+
+    // botao limpar e Esc restauram o menu completo
+    $limpar.on('click', function () {
+        $input.val('').trigger('input').trigger('focus');
+    });
+    $input.on('keydown', function (e) {
         if (e.key === 'Escape') { this.value = ''; $(this).trigger('input'); }
     });
 });
