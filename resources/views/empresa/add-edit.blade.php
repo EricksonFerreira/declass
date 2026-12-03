@@ -91,4 +91,28 @@
         </form>
     </div>
 </div>
+
+<script>
+(function () {
+    // Mascara de telefone dinamica: fixo (00) 0000-0000 ate 10 digitos,
+    // celular (00) 00000-0000 com 11 — mesmo formato dos demais formularios.
+    function mascara(el, fn) {
+        el.addEventListener('input', function () {
+            const v = el.value.replace(/\D/g, '');
+            el.value = fn(v);
+        });
+    }
+    function maskFone(v) {
+        v = v.slice(0, 11);
+        if (v.length <= 2) { return v; }
+        const fim = v.length > 10 ? 7 : 6;
+        return v.length <= fim
+            ? '(' + v.slice(0, 2) + ') ' + v.slice(2)
+            : '(' + v.slice(0, 2) + ') ' + v.slice(2, fim) + '-' + v.slice(fim);
+    }
+
+    const telEl = document.querySelector('[name="telefone"]');
+    if (telEl) { mascara(telEl, maskFone); }
+})();
+</script>
 @stop
