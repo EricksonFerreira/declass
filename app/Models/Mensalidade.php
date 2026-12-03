@@ -105,4 +105,49 @@ class Mensalidade extends Model
     {
         return 'boleto-'.$this->competencia.'.pdf';
     }
+
+    /** Competencia formatada para exibicao (12/2026). */
+    public function getCompetenciaLabelAttribute(): string
+    {
+        try {
+            return \Carbon\Carbon::createFromFormat('Y-m', (string) $this->competencia)->format('m/Y');
+        } catch (\Throwable) {
+            return (string) $this->competencia;
+        }
+    }
+
+    /** Valor em reais formatado para exibicao. */
+    public function getValorFormatadoAttribute(): string
+    {
+        return 'R$ '.number_format((float) $this->valor, 2, ',', '.');
+    }
+
+    /** Linha de pagamento pronta para exibicao: data + forma. */
+    public function getPagamentoLabelAttribute(): string
+    {
+        if ($this->status !== 'paga') {
+            return '—';
+        }
+
+        $forma = self::FORMAS_PAGAMENTO[$this->forma_pagamento] ?? $this->forma_pagamento;
+
+        return trim(($this->data_pagamento?->format('d/m/Y') ?? '').($forma ? ' · '.$forma : ''));
+    }
+
+    /** Rotulo amigavel da situacao derivada. */
+    public function getSituacaoLabelAttribute(): string
+    {
+        return ucfirst($this->situacao);
+    }
+
+    /** Cor ux-card da situacao para as badges pill. */
+    public function getSituacaoCorUxAttribute(): string
+    {
+        return [
+            'pendente' => 'amber',
+            'vencida' => 'red',
+            'paga' => 'green',
+            'cancelada' => 'gray',
+        ][$this->situacao] ?? 'gray';
+    }
 }

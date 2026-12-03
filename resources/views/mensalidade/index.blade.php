@@ -19,33 +19,81 @@
 @push('css')
     @include('partials.ux-index-styles')
 <style>
-    @media (max-width: 575.98px) { .mens-stat-val { font-size: 1.05rem !important; } }
+    /* Stat cards financeiros — hierarquia clara: rotulo pequeno em
+       caixa alta, valor grande em destaque, icone em circulo suave
+       e acento lateral na cor semantica da metrica. */
+    .fin-stat {
+        display: flex; align-items: center; gap: .8rem;
+        background: #fff; border: 1px solid #e5e9f0; border-radius: 12px;
+        padding: .85rem 1rem; height: 100%; position: relative; overflow: hidden;
+    }
+    .fin-stat::before {
+        content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+        background: var(--fin-cor, #94a3b8);
+    }
+    .fin-stat__icone {
+        width: 42px; height: 42px; border-radius: 50%; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 1.05rem; color: var(--fin-cor, #64748b);
+        background: var(--fin-fundo, #f1f5f9);
+    }
+    .fin-stat__rotulo {
+        font-size: .68rem; font-weight: 700; letter-spacing: .05em;
+        text-transform: uppercase; color: #64748b; line-height: 1.2;
+    }
+    .fin-stat__valor {
+        font-size: 1.3rem; font-weight: 800; color: #0f172a; line-height: 1.25;
+        white-space: nowrap;
+    }
+    .fin-stat__valor--perigo { color: #b91c1c; }
+    .fin-stat--recebido { --fin-cor: #16a34a; --fin-fundo: #dcfce7; }
+    .fin-stat--areceber { --fin-cor: #0284c7; --fin-fundo: #e0f2fe; }
+    .fin-stat--vencido { --fin-cor: #dc2626; --fin-fundo: #fee2e2; }
+    .fin-stat--inadimplente { --fin-cor: #b45309; --fin-fundo: #fef3c7; }
+    @media (max-width: 575.98px) {
+        .fin-stat { gap: .55rem; padding: .7rem .75rem; }
+        .fin-stat__icone { width: 34px; height: 34px; font-size: .9rem; }
+        .fin-stat__valor { font-size: 1rem; }
+        .fin-stat__rotulo { font-size: .58rem; }
+    }
 </style>
 @endpush
 <div class="row">
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mens-stat-val mb-0 text-success">{{ $din($resumo['recebido']) }}</div>
-            <small class="text-muted">Recebido</small>
-        </div></div>
+        <div class="fin-stat fin-stat--recebido">
+            <span class="fin-stat__icone"><i class="fas fa-check-circle"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Recebido</div>
+                <div class="fin-stat__valor">{{ $din($resumo['recebido']) }}</div>
+            </div>
+        </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mens-stat-val mb-0 text-info">{{ $din($resumo['a_receber']) }}</div>
-            <small class="text-muted">A receber</small>
-        </div></div>
+        <div class="fin-stat fin-stat--areceber">
+            <span class="fin-stat__icone"><i class="fas fa-hourglass-half"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">A receber</div>
+                <div class="fin-stat__valor">{{ $din($resumo['a_receber']) }}</div>
+            </div>
+        </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mens-stat-val mb-0 text-danger">{{ $din($resumo['vencido']) }}</div>
-            <small class="text-muted">Vencido (R$)</small>
-        </div></div>
+        <div class="fin-stat fin-stat--vencido">
+            <span class="fin-stat__icone"><i class="fas fa-exclamation-triangle"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Vencido</div>
+                <div class="fin-stat__valor fin-stat__valor--perigo">{{ $din($resumo['vencido']) }}</div>
+            </div>
+        </div>
     </div>
     <div class="col-md-3 col-6 mb-2">
-        <div class="card mb-0 border"><div class="card-body py-2 px-3 text-center">
-            <div class="h4 mens-stat-val mb-0 text-danger">{{ $totalInadimplente }}</div>
-            <small class="text-muted">Cobranças vencidas</small>
-        </div></div>
+        <div class="fin-stat fin-stat--inadimplente">
+            <span class="fin-stat__icone"><i class="fas fa-user-clock"></i></span>
+            <div>
+                <div class="fin-stat__rotulo">Cobranças vencidas</div>
+                <div class="fin-stat__valor">{{ $totalInadimplente }}</div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -86,25 +134,23 @@
     <div class="card-body p-0 ux-index-body" data-view="cards">
                 <div class="ux-cards">
             @forelse($mensalidades as $mensalidade)
-                @php $situacao = $mensalidade->situacao; @endphp
                 <article class="ux-card">
                     <div class="ux-card__accent"></div>
                     <div class="ux-card__head">
                         <div class="ux-card__avatar"><i class="fas fa-money-bill-wave"></i></div>
                         <div class="ux-card__head-info">
-                            <div class="ux-card__id">{{ \Carbon\Carbon::createFromFormat('Y-m', $mensalidade->competencia)->format('m/Y') }}</div>
+                            <div class="ux-card__id">{{ $mensalidade->competencia_label }}</div>
                             <div class="ux-card__title">{{ $mensalidade->matricula->aluno->pessoa->nome ?? '—' }}</div>
                             <div class="ux-card__sub">{{ $mensalidade->matricula->turma->nome ?? '—' }}</div>
                         </div>
                         <div class="ux-card__badges">
-                            @php $corUx = ['pendente' => 'amber', 'vencida' => 'red', 'paga' => 'green', 'cancelada' => 'gray'][$situacao] ?? 'gray'; @endphp
-                                <span class="ux-card__badge ux-card__badge--{{ $corUx }}">{{ ucfirst($situacao) }}</span>
-                                @if($mensalidade->gateway_status)
-                                    @php $corUxGw = ['pendente' => 'gray', 'recebida' => 'blue', 'vencida' => 'red', 'cancelada' => 'gray'][$mensalidade->gateway_status] ?? 'gray'; @endphp
-                                    <span class="ux-card__badge ux-card__badge--{{ $corUxGw }}" title="Status no gateway ({{ strtoupper($mensalidade->gateway) }}){{ $mensalidade->gateway_synced_at ? ' — '. $mensalidade->gateway_synced_at->format('d/m H:i') : '' }}">
-                                        <i class="fas fa-plug"></i> {{ ucfirst($mensalidade->gateway_status) }}
-                                    </span>
-                                @endif
+                            <span class="ux-card__badge ux-card__badge--{{ $mensalidade->situacao_cor_ux }}">{{ $mensalidade->situacao_label }}</span>
+                            @if($mensalidade->gateway_status)
+                                @php $corUxGw = ['pendente' => 'gray', 'recebida' => 'blue', 'vencida' => 'red', 'cancelada' => 'gray'][$mensalidade->gateway_status] ?? 'gray'; @endphp
+                                <span class="ux-card__badge ux-card__badge--{{ $corUxGw }}" title="Status no gateway ({{ strtoupper($mensalidade->gateway) }}){{ $mensalidade->gateway_synced_at ? ' — '. $mensalidade->gateway_synced_at->format('d/m H:i') : '' }}">
+                                    <i class="fas fa-plug"></i> {{ ucfirst($mensalidade->gateway_status) }}
+                                </span>
+                            @endif
                         </div>
                     </div>
                     <div class="ux-card__meta">
@@ -114,7 +160,7 @@
                         </div>
                         <div class="ux-card__meta-row">
                             <span class="ux-card__meta-label">Valor</span>
-                            <span class="ux-card__meta-value">R$ {{ number_format($mensalidade->valor, 2, ',', '.') }}</span>
+                            <span class="ux-card__meta-value font-weight-bold">{{ $mensalidade->valor_formatado }}</span>
                         </div>
                         <div class="ux-card__meta-row">
                             <span class="ux-card__meta-label">Vencimento</span>
@@ -122,11 +168,7 @@
                         </div>
                         <div class="ux-card__meta-row">
                             <span class="ux-card__meta-label">Pagamento</span>
-                            <span class="ux-card__meta-value">@if($mensalidade->status === 'paga')
-                                    <small>{{ $mensalidade->data_pagamento?->format('d/m/Y') }} · {{ \App\Models\Mensalidade::FORMAS_PAGAMENTO[$mensalidade->forma_pagamento] ?? $mensalidade->forma_pagamento }}</small>
-                                @else
-                                    —
-                                @endif</span>
+                            <span class="ux-card__meta-value">{{ $mensalidade->pagamento_label }}</span>
                         </div>
                     </div>
                     <div class="ux-card__foot">
@@ -206,9 +248,9 @@
                         <tr>
                             <td class="font-weight-bold">{{ $mensalidade->matricula->aluno->pessoa->nome ?? '—' }}</td>
                             <td>{{ $mensalidade->matricula->turma->nome ?? '—' }}</td>
-                            <td>{{ \Carbon\Carbon::createFromFormat('Y-m', $mensalidade->competencia)->format('m/Y') }}</td>
+                            <td>{{ $mensalidade->competencia_label }}</td>
                             <td>{{ $mensalidade->planoMensalidade->nome ?? '—' }}</td>
-                            <td class="text-right">R$ {{ number_format($mensalidade->valor, 2, ',', '.') }}</td>
+                            <td class="text-right font-weight-bold">{{ $mensalidade->valor_formatado }}</td>
                             <td>{{ $mensalidade->vencimento->format('d/m/Y') }}</td>
                             <td>
                                 @php $cor = ['pendente' => 'warning', 'vencida' => 'danger', 'paga' => 'success', 'cancelada' => 'secondary'][$situacao] ?? 'secondary'; @endphp
@@ -220,13 +262,7 @@
                                     </span>
                                 @endif
                             </td>
-                            <td>
-                                @if($mensalidade->status === 'paga')
-                                    <small>{{ $mensalidade->data_pagamento?->format('d/m/Y') }} · {{ \App\Models\Mensalidade::FORMAS_PAGAMENTO[$mensalidade->forma_pagamento] ?? $mensalidade->forma_pagamento }}</small>
-                                @else
-                                    —
-                                @endif
-                            </td>
+                            <td><small>{{ $mensalidade->pagamento_label }}</small></td>
                             <td class="text-right">
                                 @if($mensalidade->status === 'pendente')
                                     @can('mensalidade.edit')
