@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Interfaces\FiltroInterface;
 use App\Models\SolicitacaoBolsa;
 use App\Services\BreadcrumbService;
+use App\Traits\AtualizaFiltrosTrait;
+use App\Traits\FiltroTrait;
 use Illuminate\Http\Request;
 
 /**
@@ -11,28 +14,123 @@ use Illuminate\Http\Request;
  * no portal: aprovacao aplica o desconto na matricula ativa do
  * aluno; negativa exige justificativa para a familia.
  */
-class BolsaSolicitacaoController extends BaseController
+class BolsaSolicitacaoController extends BaseController implements FiltroInterface
 {
+    use AtualizaFiltrosTrait;
+    use FiltroTrait;
+
     public function __construct(
         private BreadcrumbService $breadcrumbService,
     ) {
+        $this->nomeFiltro = 'bolsa_solicitacao';
+
         $this->middleware('can:bolsa_solicitacao.index')->only('index');
         $this->middleware('can:bolsa_solicitacao.update')->only('update');
+        $this->middleware('can:bolsa_solicitacao.filtro')->only('filtro');
+        $this->middleware('can:bolsa_solicitacao.removerFiltro')->only('removerFiltro');
     }
 
     /** Fila de pedidos, pendentes primeiro. */
     public function index()
     {
-        $solicitacoes = SolicitacaoBolsa::query()
+        $this->configurarSessao();
+
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+
+        $query = SolicitacaoBolsa::query()
             ->with(['aluno.pessoa:id,nome', 'responsavel.pessoa:id,nome'])
             ->orderByRaw("CASE status WHEN 'pendente' THEN 0 ELSE 1 END")
-            ->orderByDesc('id')
-            ->paginate(25);
+            ->orderByDesc('id');
+
+        $solicitacoes = $this->aplicarFiltros($query, $itensFiltered)
+            ->paginate(20)
+            ->withQueryString();
+
+        $filters = $this->obterFiltrosPrincipais();
+        $additionalFilters = $this->obterFiltrosSecundarios();
+
+        $this->atualizarFiltros($itensFiltered, $filters);
+        $this->atualizarFiltros($itensFiltered, $additionalFilters);
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Solicitações de Bolsa', 'Financeiro');
 
-        return view('bolsa_solicitacao.index', compact('solicitacoes', 'breadcrumb'))
-            ->with('titulo', 'Solicitações de Bolsa');
+        return view('bolsa_solicitacao.index', compact('solicitacoes', 'breadcrumb', 'filters', 'itensFiltered', 'additionalFilters'))
+            ->with('titulo', 'Solicitações de Bolsa')
+            ->with('nomeFiltro', $this->nomeFiltro);
+    }
+
+    public function filtro(Request $request)
+    {
+        $this->criarFiltros($request, $this->nomeFiltro);
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function removerFiltro(Request $request)
+    {
+        $this->removeSessao($this->nomeFiltro, $request->input('atributo'));
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function configurarSessao()
+    {
+        session()->put("$this->nomeFiltro.urlPadrao", 'bolsas/solicitacoes');
+        session()->put("$this->nomeFiltro.rotaRedirect", 'bolsa_solicitacao.index');
+    }
+
+    public function obterFiltrosPrincipais(): array
+    {
+        return [
+            ['name' => 'aluno', 'label' => 'Aluno', 'type' => 'text', 'typeWhere' => 'like'],
+        ];
+    }
+
+    public function obterFiltrosSecundarios(): array
+    {
+        return [
+            [
+                'name' => 'status', 'label' => 'Situação', 'type' => 'select',
+                'typeWhere' => 'where',
+                'options' => collect(SolicitacaoBolsa::STATUS)
+                    ->map(fn ($label, $v) => ['value' => $v, 'label' => $label, 'selected' => false])
+                    ->values()->all(),
+            ],
+            [
+                'name' => 'tipo', 'label' => 'Tipo do pedido', 'type' => 'select',
+                'typeWhere' => 'where',
+                'options' => collect(SolicitacaoBolsa::TIPOS)
+                    ->map(fn ($label, $v) => ['value' => $v, 'label' => $label, 'selected' => false])
+                    ->values()->all(),
+            ],
+        ];
+    }
+
+    /** Aplica os filtros — aluno e texto na relacao, o resto coluna direta. */
+    private function aplicarFiltros($query, array $filters)
+    {
+        foreach ($filters as $field => $value) {
+            if (! is_array($value) || ! array_key_exists('valor', $value)) {
+                continue;
+            }
+
+            $typeWhere = $value['typeWhere'] ?? 'where';
+            $val = $value['valor'];
+
+            if ($field === 'aluno') {
+                $query->whereHas('aluno.pessoa', fn ($q) => $q->where('nome', 'like', '%'.$val.'%'));
+
+                continue;
+            }
+
+            if ($typeWhere === 'like') {
+                $query->where($field, 'like', '%'.$val.'%');
+            } else {
+                $query->where($field, $val);
+            }
+        }
+
+        return $query;
     }
 
     /**
