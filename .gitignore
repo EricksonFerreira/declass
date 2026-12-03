@@ -35,3 +35,6 @@ declass-deploy.tar.gz
 /tutorials/
 /storage/suite-*.log
 /storage/suite-*.xml
+
+# Suite de testes Cypress — uso local, nao vai para producao
+cypress-testing/
