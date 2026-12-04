@@ -118,7 +118,7 @@
     @push('js')
         <script>
             $(document).ready(function () {
-                $('#{{ $selectId }}').select2({
+                $(document.getElementById(@json($selectId))).select2({
                     theme: 'bootstrap4',
                     width: '100%',
                     placeholder: @json($placeholder ?? 'Selecione...'),

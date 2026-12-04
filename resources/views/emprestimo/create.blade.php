@@ -62,7 +62,8 @@ $(function () {
     // Copias disponiveis por livro — o select de exemplar so
     // mostra os tombos do titulo escolhido.
     var EXEMPLARES = @json($exemplaresPorLivro ?? []);
-    var $livro = $('#livro_id');
+    // x-form-select gera id com hash — referenciar pelo name.
+    var $livro = $('select[name="livro_id"]');
     var $row = $('#rowExemplar');
     var $select = $('#selectExemplar');
 

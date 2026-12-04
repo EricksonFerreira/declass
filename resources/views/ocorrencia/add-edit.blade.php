@@ -136,7 +136,7 @@
     var input = document.getElementById('aluno_id');
     if (!input || !window.EntityPicker) return;
     var display = document.getElementById('aluno_display');
-    var escola = document.querySelector('select[name="escola_id"]');
+    var escola = input.closest('form').querySelector('select[name="escola_id"]');
 
     EntityPicker.registrar('aluno', {
         titulo: 'Buscar aluno',

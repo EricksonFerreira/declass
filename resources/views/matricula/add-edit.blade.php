@@ -155,7 +155,7 @@
 
 <script>
 (function () {
-    var planosValores = @json($planosValores ?? {});
+    var planosValores = @json($planosValores ?? []);
     var planoSel = document.querySelector('[name="plano_mensalidade_id"]');
     var corpo = document.getElementById('bolsa-corpo');
     var campoPct = document.getElementById('bolsa-campo-percentual');
