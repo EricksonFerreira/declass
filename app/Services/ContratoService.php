@@ -33,7 +33,9 @@ class ContratoService
         ]);
 
         return Contrato::create([
+            'empresa_id' => $matricula->empresa_id,
             'matricula_id' => $matricula->id,
+            'ano_letivo_id' => $matricula->ano_letivo_id,
             'aluno_id' => $matricula->aluno_id,
             'conteudo' => $this->montarTexto($matricula),
             'status' => 'pendente',
@@ -112,6 +114,20 @@ class ContratoService
     }
 
     /** Registra a assinatura com evidencias e gera o hash de verificacao. */
+    /**
+     * Registra assinatura coletada fora do sistema: a escola anexa o PDF
+     * assinado manualmente e o contrato e marcado como assinado.
+     */
+    public function assinarPorAnexo(Contrato $contrato, string $arquivoPath, int $userId): void
+    {
+        $contrato->update([
+            'status' => 'assinado',
+            'metodo_assinatura' => 'anexo',
+            'arquivo_assinado_path' => $arquivoPath,
+            'assinado_em' => now(),
+        ]);
+    }
+
     public function assinar(Contrato $contrato, int $userId, string $nome, string $cpf, string $ip, string $userAgent): void
     {
         $momento = now();

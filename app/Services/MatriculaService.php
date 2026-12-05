@@ -119,6 +119,9 @@ class MatriculaService extends AbstractBaseService
             app(\App\Services\PortalAcessoService::class)->garantirAcessoDoAlunoEResponsaveis($aluno);
         }
 
+        // contrato do ano letivo gerado pendente para assinatura (idempotente)
+        app(\App\Services\ContratoService::class)->gerar($matricula);
+
         return $matricula;
     }
 }

@@ -136,6 +136,9 @@ class SolicitacaoMatriculaService extends AbstractBaseService
                 $aluno->fresh('responsaveis')
             );
 
+            // contrato do ano letivo ja entra pendente para assinatura (idempotente)
+            app(\App\Services\ContratoService::class)->gerar($matricula);
+
             $solicitacao->update([
                 'status' => 'aprovada',
                 'turma_id' => $turma->id,

@@ -22,16 +22,24 @@ class ContratoController extends BaseController
         $this->middleware('can:contrato.store')->only('store');
         $this->middleware('can:contrato.pdf')->only('pdf');
         $this->middleware('can:contrato.destroy')->only('cancelar');
+        $this->middleware('can:contrato.store')->only(['assinarAnexo', 'assinarDigital']);
+        $this->middleware('can:contrato.pdf')->only('anexo');
     }
 
     /** Contratos com matricula, aluno e situacao de assinatura. */
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
+        $statusFiltro = in_array($request->query('status'), ['pendente', 'assinado', 'cancelado'], true)
+            ? $request->query('status')
+            : null;
+
         $contratos = Contrato::query()
             ->with(['aluno.pessoa:id,nome', 'matricula.turma:id,nome', 'assinante:id,name'])
+            ->when($statusFiltro, fn ($q) => $q->where('status', $statusFiltro))
             ->orderByRaw("CASE status WHEN 'pendente' THEN 0 WHEN 'assinado' THEN 1 ELSE 2 END")
             ->orderByDesc('id')
-            ->paginate(25);
+            ->paginate(25)
+            ->appends($statusFiltro ? ['status' => $statusFiltro] : []);
 
         $matriculas = Matricula::query()
             ->with(['aluno.pessoa:id,nome', 'turma:id,nome'])
@@ -41,9 +49,17 @@ class ContratoController extends BaseController
             ->sortBy(fn ($m) => $m->aluno->pessoa->nome ?? '')
             ->values();
 
+        $totais = Contrato::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $aguardandoCount = (int) ($totais['pendente'] ?? 0);
+        $assinadosCount = (int) ($totais['assinado'] ?? 0);
+
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Contratos de Matrícula', 'Secretaria');
 
-        return view('contrato.index', compact('contratos', 'matriculas', 'breadcrumb'))
+        return view('contrato.index', compact('contratos', 'matriculas', 'breadcrumb', 'aguardandoCount', 'assinadosCount', 'statusFiltro'))
             ->with('titulo', 'Contratos de Matrícula');
     }
 
@@ -74,6 +90,78 @@ class ContratoController extends BaseController
             'contrato.pdf',
             ['contrato' => $contrato, 'escola' => $contrato->matricula?->turma?->escola],
             'contrato-'.$contrato->id.'-'.\Illuminate\Support\Str::slug($contrato->aluno->pessoa->nome ?? 'aluno').'.pdf'
+        );
+    }
+
+    /**
+     * Assinatura coletada manualmente: a escola anexa o PDF assinado e o
+     * contrato e marcado como assinado (metodo 'anexo').
+     */
+    public function assinarAnexo(\Illuminate\Http\Request $request, int $id)
+    {
+        $contrato = Contrato::query()->findOrFail($id);
+        abort_if($contrato->status !== 'pendente', 422, 'Só é possível assinar contrato pendente.');
+
+        $dados = $request->validate([
+            'arquivo_assinado' => ['required', 'file', 'mimes:pdf', 'max:5120'],
+        ], [
+            'arquivo_assinado.required' => 'Anexe o PDF assinado.',
+            'arquivo_assinado.mimes' => 'O documento assinado precisa ser um PDF.',
+        ]);
+
+        $path = $request->file('arquivo_assinado')->store('contratos/assinados', 'public');
+
+        $this->contratoService->assinarPorAnexo($contrato, $path, (int) auth()->id());
+
+        return redirect()->route('contrato.index')
+            ->with('success', 'Contrato #'.$contrato->id.' assinado por anexo.');
+    }
+
+    /**
+     * Assinatura digital no proprio sistema: registra nome, CPF, IP e
+     * user-agent do assinante com hash de verificacao (mesma evidencia
+     * usada no portal da familia).
+     */
+    public function assinarDigital(\Illuminate\Http\Request $request, int $id)
+    {
+        $contrato = Contrato::query()->findOrFail($id);
+        abort_if($contrato->status !== 'pendente', 422, 'Só é possível assinar contrato pendente.');
+
+        $dados = $request->validate([
+            'assinante_nome' => ['required', 'string', 'min:5', 'max:150'],
+            'assinante_cpf' => ['required', 'string', 'min:11', 'max:14'],
+        ], [
+            'assinante_nome.required' => 'Informe o nome de quem assina.',
+            'assinante_cpf.required' => 'Informe o CPF de quem assina.',
+        ]);
+
+        $this->contratoService->assinar(
+            $contrato,
+            (int) auth()->id(),
+            $dados['assinante_nome'],
+            preg_replace('/\D+/', '', $dados['assinante_cpf']),
+            (string) $request->ip(),
+            (string) $request->userAgent()
+        );
+        $contrato->update(['metodo_assinatura' => 'digital']);
+
+        return redirect()->route('contrato.index')
+            ->with('success', 'Contrato #'.$contrato->id.' assinado digitalmente.');
+    }
+
+    /** Baixa o PDF assinado anexado pela escola. */
+    public function anexo(int $id)
+    {
+        $contrato = Contrato::query()->findOrFail($id);
+        abort_unless(
+            $contrato->arquivo_assinado_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($contrato->arquivo_assinado_path),
+            404,
+            'Nenhum anexo de assinatura neste contrato.'
+        );
+
+        return \Illuminate\Support\Facades\Storage::disk('public')->download(
+            $contrato->arquivo_assinado_path,
+            'contrato-'.$contrato->id.'-assinado.pdf'
         );
     }
 

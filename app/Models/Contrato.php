@@ -32,6 +32,9 @@ class Contrato extends Model
         'assinante_user_agent',
         'assinado_em',
         'hash_verificacao',
+        'ano_letivo_id',
+        'metodo_assinatura',
+        'arquivo_assinado_path',
     ];
 
     protected $casts = [
@@ -67,6 +70,15 @@ class Contrato extends Model
     public function getStatusLabelAttribute(): string
     {
         return self::STATUS[$this->status] ?? $this->status;
+    }
+
+    public function getMetodoLabelAttribute(): string
+    {
+        return match ($this->metodo_assinatura) {
+            'digital' => 'Digital',
+            'anexo' => 'PDF anexado',
+            default => '—',
+        };
     }
 
     public function getStatusCorAttribute(): string

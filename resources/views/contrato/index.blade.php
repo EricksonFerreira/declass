@@ -4,7 +4,7 @@
 
 @section('content_header')
     <x-breadcrumb :breadcrumbs="$breadcrumb" />
-    <x-page-title :title="$titulo" subtitle="Gere o contrato da matrícula — o responsável assina eletronicamente no portal" />
+    <x-page-title :title="$titulo" subtitle="Contratos gerados automaticamente a cada matrícula — assinatura digital no sistema ou por PDF anexado" />
 @stop
 
 @section('content')
@@ -15,81 +15,204 @@
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
+    {{-- Cards clicaveis: filtram a lista por situacao --}}
     <div class="row">
-        <div class="col-lg-4">
-            <div class="card">
-                <div class="card-header"><h3 class="card-title"><i class="fas fa-file-signature"></i> Gerar contrato</h3></div>
-                <form method="POST" action="{{ route('contrato.store') }}">
-                    @csrf
-                    <div class="card-body">
-                        <div class="form-group">
-                            <label>Matrícula ativa</label>
-                            <select name="matricula_id" class="form-control" required size="12" style="font-size:.85rem;">
-                                @foreach($matriculas as $matricula)
-                                    <option value="{{ $matricula->id }}">
-                                        {{ $matricula->aluno->pessoa->nome ?? 'Aluno' }} — {{ $matricula->turma->nome ?? 'sem turma' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <small class="text-muted">O contrato usa os dados da matrícula, do plano de mensalidade e do responsável legal cadastrado.</small>
-                        </div>
+        <div class="col-md-4 col-6">
+            <a href="{{ route('contrato.index', ['status' => 'pendente']) }}" class="text-decoration-none">
+                <div class="small-box bg-warning {{ ($statusFiltro ?? null) === 'pendente' ? 'elevation-3' : '' }}" style="{{ ($statusFiltro ?? null) === 'pendente' ? 'outline:3px solid #f59e0b;' : '' }}">
+                    <div class="inner">
+                        <h3>{{ $aguardandoCount }}</h3>
+                        <p>Aguardando assinatura</p>
                     </div>
-                    <div class="card-footer">
-                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Gerar contrato</button>
+                    <div class="icon"><i class="fas fa-file-signature"></i></div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4 col-6">
+            <a href="{{ route('contrato.index', ['status' => 'assinado']) }}" class="text-decoration-none">
+                <div class="small-box bg-success {{ ($statusFiltro ?? null) === 'assinado' ? 'elevation-3' : '' }}" style="{{ ($statusFiltro ?? null) === 'assinado' ? 'outline:3px solid #16a34a;' : '' }}">
+                    <div class="inner">
+                        <h3>{{ $assinadosCount }}</h3>
+                        <p>Assinados</p>
                     </div>
-                </form>
+                    <div class="icon"><i class="fas fa-check-double"></i></div>
+                </div>
+            </a>
+        </div>
+        @if($statusFiltro ?? null)
+            <div class="col-md-4 col-12 d-flex align-items-center">
+                <a href="{{ route('contrato.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-times"></i> Limpar filtro ({{ $statusFiltro === 'pendente' ? 'aguardando assinatura' : 'assinados' }})
+                </a>
+            </div>
+        @endif
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-list"></i> Contratos de matrícula</h3>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Aluno</th><th>Turma / ano letivo</th><th>Gerado</th>
+                            <th>Situação</th><th>Assinatura</th><th style="width:190px;">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($contratos as $contrato)
+                            <tr>
+                                <td>{{ $contrato->id }}</td>
+                                <td>{{ $contrato->aluno->pessoa->nome ?? '—' }}</td>
+                                <td>
+                                    {{ $contrato->matricula->turma->nome ?? '—' }}
+                                    @if($contrato->matricula?->turma?->anoLetivo?->ano)
+                                        <small class="text-muted d-block">Ano letivo {{ $contrato->matricula->turma->anoLetivo->ano }}</small>
+                                    @endif
+                                </td>
+                                <td>{{ $contrato->created_at?->format('d/m/Y') }}</td>
+                                <td><span class="badge badge-{{ $contrato->status_cor }}">{{ $contrato->status_label }}</span></td>
+                                <td>
+                                    @if($contrato->status === 'assinado')
+                                        <small>
+                                            {{ $contrato->assinante_nome ?? 'Assinado' }}
+                                            <span class="text-muted d-block">
+                                                {{ $contrato->metodo_label }} · {{ $contrato->assinado_em?->format('d/m/Y H:i') }}
+                                            </span>
+                                        </small>
+                                    @else
+                                        <small class="text-muted">—</small>
+                                    @endif
+                                </td>
+                                <td class="text-nowrap">
+                                    <a href="{{ route('contrato.pdf', $contrato->id) }}" target="_blank" class="btn btn-xs btn-danger" title="Baixar PDF"><i class="fas fa-file-pdf"></i></a>
+                                    @if($contrato->arquivo_assinado_path)
+                                        <a href="{{ route('contrato.anexo', $contrato->id) }}" class="btn btn-xs btn-outline-success" title="Baixar PDF assinado anexado"><i class="fas fa-paperclip"></i></a>
+                                    @endif
+                                    @if($contrato->status === 'pendente')
+                                        <button type="button" class="btn btn-xs btn-success btn-assinar"
+                                            data-id="{{ $contrato->id }}"
+                                            data-aluno="{{ $contrato->aluno->pessoa->nome ?? '' }}"
+                                            title="Assinar contrato"><i class="fas fa-pen-nib"></i> Assinar</button>
+                                        <form method="POST" action="{{ route('contrato.cancelar', $contrato->id) }}" class="d-inline">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-xs btn-outline-secondary" title="Cancelar contrato"
+                                                data-swal-confirm="O contrato #{{ $contrato->id }} deixará de valer. A matrícula permanece ativa — um novo contrato pode ser gerado se necessário."
+                                                data-swal-title="Cancelar este contrato?"
+                                                data-swal-confirm-text="Sim, cancelar"
+                                                data-swal-color="#dc2626"><i class="fas fa-times"></i></button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="7" class="text-center text-muted py-4">Nenhum contrato nesta situação.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
             </div>
         </div>
+        @if($contratos->hasPages())
+            <div class="card-footer">{{ $contratos->links() }}</div>
+        @endif
+    </div>
 
-        <div class="col-lg-8">
-            <div class="card">
-                <div class="card-header"><h3 class="card-title"><i class="fas fa-list"></i> Contratos</h3></div>
-                <div class="card-body p-0">
-                    <div class="table-responsive">
-                        <table class="table table-striped mb-0">
-                            <thead>
-                                <tr><th>#</th><th>Aluno</th><th>Turma</th><th>Gerado</th><th>Situação</th><th>Assinatura</th><th style="width:150px;">Ações</th></tr>
-                            </thead>
-                            <tbody>
-                                @forelse($contratos as $contrato)
-                                    <tr>
-                                        <td>{{ $contrato->id }}</td>
-                                        <td>{{ $contrato->aluno->pessoa->nome ?? '—' }}</td>
-                                        <td>{{ $contrato->matricula->turma->nome ?? '—' }}</td>
-                                        <td>{{ $contrato->created_at?->format('d/m/Y') }}</td>
-                                        <td><span class="badge badge-{{ $contrato->status_cor }}">{{ $contrato->status_label }}</span></td>
-                                        <td>
-                                            @if($contrato->status === 'assinado')
-                                                <small>
-                                                    {{ $contrato->assinante_nome }}<br>
-                                                    <span class="text-muted">{{ $contrato->assinado_em?->format('d/m/Y H:i') }}</span>
-                                                </small>
-                                            @else
-                                                <small class="text-muted">—</small>
-                                            @endif
-                                        </td>
-                                        <td>
-                                            <a href="{{ route('contrato.pdf', $contrato->id) }}" target="_blank" class="btn btn-xs btn-danger" title="Baixar PDF"><i class="fas fa-file-pdf"></i></a>
-                                            @if($contrato->status === 'pendente')
-                                                <form method="POST" action="{{ route('contrato.cancelar', $contrato->id) }}" class="d-inline" onsubmit="return confirm('Cancelar este contrato?');">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-xs btn-outline-secondary" title="Cancelar"><i class="fas fa-times"></i></button>
-                                                </form>
-                                            @endif
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr><td colspan="7" class="text-center text-muted py-4">Nenhum contrato gerado ainda.</td></tr>
-                                @endforelse
-                            </tbody>
-                        </table>
+    {{-- Modal de assinatura: digital no sistema ou anexo de PDF manual --}}
+    <div class="modal fade" id="modalAssinar" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-pen-nib"></i> Assinar contrato <span id="assinaturaContratoId" class="text-muted"></span></h5>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">Aluno: <strong id="assinaturaAluno"></strong></p>
+
+                    <ul class="nav nav-pills mb-3" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="pill" href="#assinaturaDigital"><i class="fas fa-keyboard mr-1"></i> Assinatura digital</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="pill" href="#assinaturaAnexo"><i class="fas fa-file-upload mr-1"></i> Anexar PDF assinado</a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="assinaturaDigital">
+                            <form method="POST" id="formAssinarDigital" action="">
+                                @csrf
+                                <div class="form-group">
+                                    <label>Nome de quem assina <span class="text-danger">*</span></label>
+                                    <input type="text" name="assinante_nome" class="form-control" maxlength="150" required placeholder="Nome completo do responsável">
+                                </div>
+                                <div class="form-group">
+                                    <label>CPF de quem assina <span class="text-danger">*</span></label>
+                                    <input type="text" name="assinante_cpf" id="assinaturaCpf" class="form-control" maxlength="14" required placeholder="000.000.000-00">
+                                </div>
+                                <div class="alert alert-light border small mb-3">
+                                    <i class="fas fa-shield-alt text-success"></i>
+                                    A assinatura digital registra nome, CPF, data/hora, IP e hash de verificação do documento — a mesma evidência usada no portal da família.
+                                </div>
+                                <button type="submit" class="btn btn-success btn-block"
+                                    data-swal-confirm="Confirma que o responsável está ciente e concorda com os termos do contrato?"
+                                    data-swal-title="Confirmar assinatura digital"
+                                    data-swal-confirm-text="Sim, assinar"
+                                    data-swal-color="#16a34a"><i class="fas fa-check"></i> Assinar digitalmente</button>
+                            </form>
+                        </div>
+                        <div class="tab-pane fade" id="assinaturaAnexo">
+                            <form method="POST" id="formAssinarAnexo" action="" enctype="multipart/form-data">
+                                @csrf
+                                <div class="form-group">
+                                    <label>PDF assinado manualmente <span class="text-danger">*</span></label>
+                                    <input type="file" name="arquivo_assinado" class="form-control-file" accept="application/pdf" required>
+                                    <small class="text-muted">Digitalize o contrato com as assinaturas coletadas em papel (máx. 5 MB).</small>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block"
+                                    data-swal-confirm="O contrato será marcado como assinado e o PDF anexado ficará vinculado a ele."
+                                    data-swal-title="Assinar por anexo?"
+                                    data-swal-confirm-text="Sim, confirmar"
+                                    data-swal-color="#2563eb"><i class="fas fa-paperclip"></i> Anexar e marcar como assinado</button>
+                            </form>
+                        </div>
                     </div>
                 </div>
-                @if($contratos->hasPages())
-                    <div class="card-footer">{{ $contratos->links() }}</div>
-                @endif
             </div>
         </div>
     </div>
 @stop
+
+@push('js')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var baseAssinarAnexo = @json(url('/admin/contratos'));
+    var modalEl = document.getElementById('modalAssinar');
+
+    document.querySelectorAll('.btn-assinar').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.dataset.id;
+            document.getElementById('assinaturaContratoId').textContent = '#' + id;
+            document.getElementById('assinaturaAluno').textContent = btn.dataset.aluno || '';
+            document.getElementById('formAssinarAnexo').action = baseAssinarAnexo + '/' + id + '/assinar-anexo';
+            document.getElementById('formAssinarDigital').action = baseAssinarAnexo + '/' + id + '/assinar-digital';
+            if (window.jQuery) { jQuery(modalEl).modal('show'); }
+        });
+    });
+
+    // mascara de CPF no campo da assinatura digital
+    var cpfEl = document.getElementById('assinaturaCpf');
+    if (cpfEl) {
+        cpfEl.addEventListener('input', function () {
+            var v = cpfEl.value.replace(/\D/g, '').slice(0, 11);
+            if (v.length > 9) { cpfEl.value = v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2}).*/, '$1.$2.$3-$4'); }
+            else if (v.length > 6) { cpfEl.value = v.replace(/^(\d{3})(\d{3})(\d{0,3}).*/, '$1.$2.$3'); }
+            else if (v.length > 3) { cpfEl.value = v.replace(/^(\d{3})(\d{0,3}).*/, '$1.$2'); }
+            else { cpfEl.value = v; }
+        });
+    }
+});
+</script>
+@endpush
