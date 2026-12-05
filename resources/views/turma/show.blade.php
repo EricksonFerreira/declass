@@ -92,6 +92,11 @@
         .rcal-dia { min-height:52px; }
         .rc-item { font-size:.55rem; }
     }
+    /* Itens clicaveis (abrem o drawer de detalhes) */
+    .js-reg-detail { cursor:pointer; }
+    tr.js-reg-detail:hover > td { background:#f4f7fe; }
+    article.js-reg-detail { transition: box-shadow .18s, transform .18s; }
+    article.js-reg-detail:hover { box-shadow:0 6px 18px rgba(59,130,246,.13); }
     /* Detalhes no drawer */
     .rd-date { display:flex; align-items:center; gap:.5rem; color:#475569; font-size:.9rem; margin:.35rem 0 1rem; }
     .rd-date .sem { color:#94a3b8; text-transform:capitalize; }
@@ -398,7 +403,7 @@
         <div class="card-body p-0 ux-index-body" data-view="cards">
             <div class="ux-cards reg-cards">
                 @forelse($registros as $r)
-                    <article class="ux-card">
+                    <article class="ux-card js-reg-detail" @include('turma.partials.registro-drawer-attrs')>
                         <div class="ux-card__accent"></div>
                         <div class="ux-card__head">
                             <div class="ux-card__avatar" style="background:{{ $r['tipo'] === 'diario' ? '#e0f2fe;color:#0369a1' : '#fef3c7;color:#b45309' }};font-size:.85rem;">
@@ -465,7 +470,7 @@
                 </thead>
                 <tbody>
                     @forelse($registros as $r)
-                        <tr>
+                        <tr class="js-reg-detail" @include('turma.partials.registro-drawer-attrs')>
                             <td>
                                 @if($r['tipo'] === 'diario')
                                     <span class="badge badge-info"><i class="fa fa-book"></i> Diário</span>
@@ -553,39 +558,7 @@
                             @foreach($doDia->take(3) as $r)
                                 @php $m = $r['model']; @endphp
                                 <button type="button" class="rc-item rc-item--{{ $r['tipo'] }}"
-                                    data-tipo="{{ $r['tipo'] }}"
-                                    data-titulo="{{ $r['item'] }}"
-                                    data-data="{{ $r['data']?->format('d/m/Y') ?? '—' }}"
-                                    data-semana="{{ $r['data']?->locale('pt_BR')->translatedFormat('l') ?? '' }}"
-                                    data-disciplina="{{ $r['disciplina'] ?? '' }}"
-                                    data-detalhe="{{ $r['detalhe'] ?? '' }}"
-                                    @if($r['tipo'] === 'avaliacao')
-                                        data-desc="{{ $m->descricao ?? '' }}"
-                                        data-nota="{{ $m->nota_maxima ?? '' }}"
-                                    @endif
-                                    @if($r['tipo'] === 'diario')
-                                        @can('diario.frequencia')
-                                            data-lancar-url="{{ route('diario.chamada', ['turma_id' => $m->turma_id, 'disciplina_id' => $m->disciplina_id, 'data' => $m->data?->format('Y-m-d')]) }}"
-                                            data-lancar-label="Chamada"
-                                        @endcan
-                                        @can('diario.edit')
-                                            data-edit-url="{{ route('diario.edit', $m->id) }}"
-                                        @endcan
-                                        @can('diario.destroy')
-                                            data-del-url="{{ route('diario.destroy', $m->id) }}"
-                                        @endcan
-                                    @else
-                                        @can('avaliacao.notas')
-                                            data-lancar-url="{{ route('avaliacao.notas', $m->id) }}"
-                                            data-lancar-label="Lançar notas"
-                                        @endcan
-                                        @can('avaliacao.edit')
-                                            data-edit-url="{{ route('avaliacao.edit', $m->id) }}"
-                                        @endcan
-                                        @can('avaliacao.destroy')
-                                            data-del-url="{{ route('avaliacao.destroy', $m->id) }}"
-                                        @endcan
-                                    @endif
+                                    @include('turma.partials.registro-drawer-attrs')
                                 >{{ $r['tipo'] === 'diario' ? \Illuminate\Support\Str::limit($r['item'], 40) : $r['item'] }}</button>
                             @endforeach
                             @if($doDia->count() > 3)
@@ -1020,7 +993,8 @@
 
         /* Drawer de detalhes do registro (clique no item do calendario). */
         var delUrl = '';
-        $(document).on('click', '.rc-item', function () {
+        $(document).on('click', '.rc-item, .js-reg-detail', function (e) {
+            if ($(e.target).closest('a, .btn').length) { return; }
             var d = $(this).data();
             var diario = d.tipo === 'diario';
             $('#rdBadge')
