@@ -14,8 +14,11 @@ Route::post('matricula/{empresaSlug}/{escolaSlug}', [MatriculaPublicaController:
 
 // Manifest do PWA resolvido pelo host: no dominio personalizado do
 // tenant o app instalavel leva nome, cores e logo da empresa.
-Route::get('manifest.webmanifest', \App\Http\Controllers\PwaManifestController::class)
+// A URL canonica fica sob /pwa/ porque um manifest.webmanifest estatico
+// remanescente em producoes com deploy aditivo sombrearia a rota na raiz.
+Route::get('pwa/manifest.webmanifest', \App\Http\Controllers\PwaManifestController::class)
     ->name('pwa.manifest');
+Route::get('manifest.webmanifest', \App\Http\Controllers\PwaManifestController::class);
 
 // Site publico da empresa ("rede de escolas") no dominio da plataforma.
 // No dominio personalizado da empresa o mesmo controller serve a raiz.

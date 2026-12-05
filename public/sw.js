@@ -8,16 +8,17 @@
  *  - chamadas de API/formularios (POST etc): sempre rede — nunca
  *    sao interceptadas para nao corromper dados.
  */
-const VERSION = 'declass-pwa-v1';
+const VERSION = 'declass-pwa-v2';
 const CACHE_SHELL = VERSION + '-shell';
 const CACHE_PAGES = VERSION + '-pages';
 const CACHE_ASSETS = VERSION + '-assets';
 
+// O manifest nao entra no precache: e dinamico por dominio (marca do
+// tenant) e o navegador o busca pelo proprio fluxo de instalacao.
 const PRECACHE = [
     '/offline.html',
     '/pwa/icon-192.png',
     '/pwa/icon-512.png',
-    '/manifest.webmanifest',
 ];
 
 self.addEventListener('install', (event) => {
