@@ -105,9 +105,6 @@
                     <a href="{{ route('aluno.certificado', $aluno->id) }}" class="btn btn-success btn-sm" target="_blank"><i class="fa fa-certificate"></i> Certificado</a>
                 @endif
             @endcan
-            @can('saude.show')
-                <button type="button" id="btnFichaSaude" class="btn btn-outline-danger btn-sm"><i class="fa fa-notes-medical"></i> Ficha de Saúde</button>
-            @endcan
             @can('aluno.edit')
                 <a href="{{ route('aluno.edit', $aluno->id) }}" class="btn btn-warning btn-sm"><i class="fa fa-edit"></i> Editar</a>
             @endcan
@@ -690,10 +687,6 @@ $(function () {
     if (hash && $('a[data-toggle="tab"][href="' + hash + '"]').length) {
         $('a[data-toggle="tab"][href="' + hash + '"]').tab('show');
     }
-    // Botao do cabecalho ativa a aba Saude sem sair da tela
-    $('#btnFichaSaude').on('click', function () {
-        $('a[data-toggle="tab"][href="#as-saude"]').tab('show');
-    });
     @if($errors->any() && old('voltar') === 'aluno')
         // Erro de validacao do form da ficha: reabre aba e drawer com os campos
         $('a[data-toggle="tab"][href="#as-saude"]').tab('show');
