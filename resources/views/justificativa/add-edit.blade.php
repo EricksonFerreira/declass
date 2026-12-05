@@ -67,7 +67,7 @@
                 <div class="col-md-4">
                     <label class="form-label"><span class="jf-num">3</span>Aluno <span class="text-danger">*</span></label>
                     <div class="input-group">
-                        <input type="text" id="jf_aluno_display" class="form-control" placeholder="Escolha a turma primeiro" readonly tabindex="-1"
+                        <input type="text" id="jf_aluno_display" class="form-control" placeholder="Buscar aluno (todas as turmas)..." readonly tabindex="-1"
                             value="{{ $editando ? $justificativa->matricula?->aluno?->pessoa?->nome : '' }}">
                         <div class="input-group-append">
                             <button type="button" class="btn btn-outline-primary" id="btnBuscarAluno" {{ $editando ? 'disabled' : '' }}><i class="fa fa-search"></i></button>
@@ -152,16 +152,52 @@
         });
     }
 
+    function todasAsMatriculas() {
+        // lista plana de todas as matriculas, com turma no detalhe —
+        // usada quando nenhuma turma esta selecionada
+        const escolaId = selEscola.value;
+        const turmaNomePorId = {};
+        TURMAS_TODAS.forEach(function (t) { turmaNomePorId[t.id] = t.rotulo; });
+        let itens = [];
+        Object.keys(MATRICULAS).forEach(function (turmaId) {
+            (MATRICULAS[turmaId] || []).forEach(function (m) {
+                itens.push(m);
+            });
+        });
+        if (escolaId) {
+            const turmasVisiveis = turmasDaEscola().map(function (t) { return String(t.id); });
+            itens = itens.filter(function (m) { return turmasVisiveis.indexOf(String(m.turma_id)) !== -1; });
+        }
+        return itens.map(function (m) {
+            const turmaNome = turmaNomePorId[m.turma_id] || '';
+            return Object.assign({}, m, {
+                rotulo: (turmaNome ? turmaNome + ' — ' : '') + m.rotulo,
+                detalhe: m.detalhe || '',
+            });
+        });
+    }
+
     function registrarAluno(turmaId) {
-        const itens = MATRICULAS[turmaId] || [];
+        const itens = turmaId ? (MATRICULAS[turmaId] || []) : todasAsMatriculas();
         EntityPicker.registrar('aluno', {
-            titulo: 'Buscar aluno da turma',
+            titulo: turmaId ? 'Buscar aluno da turma' : 'Buscar aluno (todas as turmas)',
             dados: itens,
             filtros: [],
             onSelect: function (d) {
                 inputMatricula.value = d.id;
                 displayAluno.value = d.rotulo;
                 displayAluno.classList.remove('is-invalid');
+                // selecionou aluno sem turma: preenche a turma automaticamente
+                if (!inputTurma.value && d.turma_id) {
+                    const t = TURMAS_TODAS.find(function (x) { return String(x.id) === String(d.turma_id); });
+                    if (t) {
+                        inputTurma.value = t.id;
+                        displayTurma.value = t.rotulo;
+                        displayTurma.classList.remove('is-invalid');
+                        if (t.escola_id) { selEscola.value = t.escola_id; registrarTurma(); }
+                        preencherDisciplinas(t.id);
+                    }
+                }
             },
         });
     }
@@ -212,9 +248,8 @@
         document.getElementById('btnBuscarTurma').addEventListener('click', function () { EntityPicker.abrir('turma'); });
         document.getElementById('btnBuscarAluno').addEventListener('click', function () {
             if (!inputTurma.value) {
-                displayTurma.classList.add('is-invalid');
-                EntityPicker.abrir('turma');
-                return;
+                // sem turma: busca ampla em todas as turmas (selecionar preenche a turma)
+                registrarAluno(null);
             }
             EntityPicker.abrir('aluno');
         });
@@ -233,15 +268,10 @@
     }
 
     document.getElementById('jfForm').addEventListener('submit', function (e) {
-        if (!inputTurma.value) {
-            e.preventDefault();
-            displayTurma.classList.add('is-invalid');
-            EntityPicker.abrir('turma');
-            return;
-        }
         if (!inputMatricula.value) {
             e.preventDefault();
             displayAluno.classList.add('is-invalid');
+            if (!inputTurma.value) { registrarAluno(null); }
             EntityPicker.abrir('aluno');
         }
     });

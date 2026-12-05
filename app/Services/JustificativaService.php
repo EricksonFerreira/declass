@@ -55,7 +55,7 @@ class JustificativaService extends AbstractBaseService
 
         return Justificativa::query()
             ->with(['matricula.aluno.pessoa:id,nome', 'matricula.turma:id,nome', 'disciplina:id,nome', 'registradoPor:id,nome', 'escola:id,nome'])
-            ->where('justificativas.empresa_id', auth()->user()->empresa_id)
+            ->when($this->currentEmpresaId(), fn ($q, $emp) => $q->where('justificativas.empresa_id', $emp))
             ->when($turmaId, fn ($q) => $q->whereHas('matricula', fn ($m) => $m->where('turma_id', (int) $turmaId)))
             ->when($escolaId, fn ($q) => $q->where('justificativas.escola_id', (int) $escolaId))
             ->when($efeito, fn ($q) => $q->where('efeito', $efeito))
@@ -112,6 +112,7 @@ class JustificativaService extends AbstractBaseService
             ->groupBy('turma_id')
             ->map(fn ($ms) => $ms->values()->map(fn ($m) => [
                 'id' => $m->id,
+                'turma_id' => $m->turma_id,
                 'rotulo' => $m->aluno?->pessoa?->nome ?? "Matrícula #{$m->id}",
                 'detalhe' => ($m->numero_chamada ? 'Chamada '.$m->numero_chamada : '')
                     .($m->aluno?->registro_academico ? ' · RA '.$m->aluno->registro_academico : ''),
@@ -269,7 +270,7 @@ class JustificativaService extends AbstractBaseService
     public function turmasOpcoes(): Collection
     {
         return \App\Models\Turma::query()
-            ->where('empresa_id', auth()->user()->empresa_id)
+            ->when($this->currentEmpresaId(), fn ($q, $emp) => $q->where('empresa_id', $emp))
             ->whereHas('anoLetivo', fn ($a) => $a->where('ativo', 'S'))
             ->orderBy('escola_id')
             ->orderBy('nome')

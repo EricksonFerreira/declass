@@ -171,7 +171,7 @@
                                     </div>
                                 @endif
                             </div>
-                            <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Aprovar e criar aluno + matrícula?')">
+                            <button type="submit" class="btn btn-success btn-block" data-swal-confirm="O aluno e a matrícula serão criados na turma escolhida, e os usuários de acesso ao portal serão gerados." data-swal-title="Aprovar e matricular?" data-swal-confirm-text="Sim, aprovar" data-swal-color="#16a34a" data-swal-icon="question">
                                 <i class="fa fa-check"></i> Aprovar e matricular
                             </button>
                         </form>
@@ -188,14 +188,14 @@
                                 <textarea name="motivo_recusa" class="form-control" rows="2" maxlength="2000" required placeholder="Ex.: Turma lotada, documentos pendentes..."></textarea>
                                 <small class="text-muted">A escola nega a vaga e o responsável recebe o motivo por e-mail.</small>
                             </div>
-                            <button type="submit" class="btn btn-outline-danger btn-block" onclick="return confirm('Recusar esta solicitação?')"><i class="fa fa-times"></i> Recusar</button>
+                            <button type="submit" class="btn btn-outline-danger btn-block" data-swal-confirm="A escola nega a vaga e o responsável recebe o motivo por e-mail." data-swal-title="Recusar esta solicitação?" data-swal-confirm-text="Sim, recusar" data-swal-color="#dc2626"><i class="fa fa-times"></i> Recusar</button>
                         </form>
 
                         <div class="sm-divider-or">ou</div>
 
                         <form method="POST" action="{{ route('solicitacao_matricula.cancelar', $solicitacao->id) }}" class="text-center">
                             @csrf
-                            <button type="submit" class="btn btn-warning btn-sm btn-block" title="Anula o pedido sem decisão — ex.: duplicado ou registrado por engano" onclick="return confirm('Cancelar anula o pedido sem decisão (duplicado, registro por engano). Continuar?')"><i class="fa fa-ban"></i> Cancelar solicitação (anula sem decisão)</button>
+                            <button type="submit" class="btn btn-warning btn-sm btn-block" title="Anula o pedido sem decisão — ex.: duplicado ou registrado por engano" data-swal-confirm="Cancelar anula o pedido sem decisão (duplicado, registro por engano). Continuar?" data-swal-title="Cancelar solicitação?" data-swal-confirm-text="Sim, cancelar" data-swal-color="#d97706"><i class="fa fa-ban"></i> Cancelar solicitação (anula sem decisão)</button>
                         </form>
                     </div>
                 </div>

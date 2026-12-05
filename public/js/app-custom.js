@@ -77,3 +77,52 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 });
+
+/**
+ * Confirmacao SweetAlert generica para botoes de formulario.
+ * Uso: <button data-swal-confirm="Texto" data-swal-title="Titulo"
+ *        data-swal-confirm-text="Sim" data-swal-color="#16a34a"
+ *        data-swal-icon="warning"> — o form so e enviado apos confirmar.
+ */
+document.addEventListener('click', function (event) {
+    var button = event.target.closest('[data-swal-confirm]');
+    if (!button) return;
+    if (button.dataset.swalDone) return; // segundo clique (apos confirmar) passa direto
+
+    var form = button.closest('form');
+    if (!form) return;
+
+    // validacao HTML5: se invalido, deixa o navegador mostrar os erros
+    if (!form.checkValidity()) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    function prosseguir() {
+        button.dataset.swalDone = '1';
+        if (button.getAttribute('type') === 'submit' || !button.getAttribute('type')) {
+            form.requestSubmit ? form.requestSubmit(button) : form.submit();
+        } else {
+            button.click();
+        }
+        delete button.dataset.swalDone;
+    }
+
+    if (typeof window.Swal !== 'undefined' && typeof window.Swal.fire === 'function') {
+        window.Swal.fire({
+            title: button.dataset.swalTitle || 'Você tem certeza?',
+            text: button.dataset.swalConfirm,
+            icon: button.dataset.swalIcon || 'warning',
+            showCancelButton: true,
+            confirmButtonText: button.dataset.swalConfirmText || 'Sim, continuar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: button.dataset.swalColor || '#4f46e5',
+            cancelButtonColor: '#6c757d',
+            focusCancel: true,
+        }).then(function (result) {
+            if (result && result.isConfirmed) prosseguir();
+        });
+    } else if (window.confirm(button.dataset.swalConfirm)) {
+        prosseguir();
+    }
+}, true);
