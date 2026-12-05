@@ -328,6 +328,39 @@
         if (selPerfil) selPerfil.addEventListener('change', aplicarPerfil);
         aplicarTipo();
 
+        // Mascaras: CPF fixo; telefone/celular dinamico (fixo x movel).
+        function mascara(el, fn) {
+            if (!el) return;
+            function aplicar() {
+                var pos = el.selectionStart, antes = el.value;
+                el.value = fn(el.value.replace(/\D/g, ''));
+                if (document.activeElement === el && antes !== el.value) {
+                    var diff = el.value.length - antes.length;
+                    el.setSelectionRange(Math.max(0, pos + diff), Math.max(0, pos + diff));
+                }
+            }
+            el.addEventListener('input', aplicar);
+            aplicar();
+        }
+        function maskCpf(v) {
+            v = v.slice(0, 11);
+            if (v.length > 9) return v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2}).*/, '$1.$2.$3-$4');
+            if (v.length > 6) return v.replace(/^(\d{3})(\d{3})(\d{0,3}).*/, '$1.$2.$3');
+            if (v.length > 3) return v.replace(/^(\d{3})(\d{0,3}).*/, '$1.$2');
+            return v;
+        }
+        function maskFone(v) {
+            v = v.slice(0, 11);
+            if (v.length <= 2) return v;
+            var fim = v.length > 10 ? 7 : 6;
+            var ddd = v.slice(0, 2), resto = v.slice(2);
+            if (resto.length <= fim - 2) return '(' + ddd + ') ' + resto;
+            return '(' + ddd + ') ' + resto.slice(0, v.length > 10 ? 5 : 4) + '-' + resto.slice(v.length > 10 ? 5 : 4);
+        }
+        mascara(document.querySelector('[name="numero_identificacao"]'), maskCpf);
+        mascara(document.querySelector('[name="telefone"]'), maskFone);
+        mascara(document.querySelector('[name="celular"]'), maskFone);
+
         // Select2 com busca nos selects multiplos e nos vinculos (listas grandes).
         if (window.jQuery && jQuery.fn.select2) {
             jQuery('.uf-s2, #vinculo-aluno, #vinculo-responsavel').select2({
@@ -336,6 +369,33 @@
                 allowClear: false,
                 width: '100%'
             });
+        }
+
+        // Disciplinas principais x optativas sao mutuamente exclusivas:
+        // selecionou em um, o outro esconde a opcao (e vice-versa).
+        var $pri = jQuery('[name="disciplinas_principais[]"]');
+        var $opt = jQuery('[name="disciplinas_optativas[]"]');
+        function sincronizarDisciplinas() {
+            var priSel = ($pri.val() || []).map(String);
+            var optSel = ($opt.val() || []).map(String);
+            $pri.find('option').each(function () {
+                jQuery(this).prop('disabled', optSel.indexOf(String(this.value)) !== -1);
+            });
+            $opt.find('option').each(function () {
+                jQuery(this).prop('disabled', priSel.indexOf(String(this.value)) !== -1);
+            });
+            // remove do outro select o que acabou de ser escolhido aqui
+            var optLimpo = optSel.filter(function (v) { return priSel.indexOf(v) === -1; });
+            if (optLimpo.length !== optSel.length) $opt.val(optLimpo);
+            var priLimpo = priSel.filter(function (v) { return optSel.indexOf(v) === -1; });
+            if (priLimpo.length !== priSel.length) $pri.val(priLimpo);
+            $pri.trigger('change.select2');
+            $opt.trigger('change.select2');
+        }
+        if ($pri.length && $opt.length) {
+            $pri.on('change', sincronizarDisciplinas);
+            $opt.on('change', sincronizarDisciplinas);
+            sincronizarDisciplinas();
         }
     });
 </script>

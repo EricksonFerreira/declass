@@ -135,6 +135,7 @@
 @endpush
 
 @section('content')
+        <div class="uf-card" style="padding: 1.1rem 1.15rem .2rem;">
         <div class="tarefa-steps" id="tarefaSteps">
             <div class="tarefa-step-ind" data-goto="0">
                 <span class="tarefa-step-num">1</span>
@@ -148,6 +149,7 @@
                 <span class="tarefa-step-num">3</span>
                 <span class="tarefa-step-label">Questões <span class="badge badge-light border font-weight-normal text-lowercase">opcional</span></span>
             </div>
+        </div>
         </div>
 
         <form method="POST" action="{{ isset($tarefa) ? route('tarefa.update', $tarefa->id) : route('tarefa.store') }}" id="tarefaForm" novalidate>
