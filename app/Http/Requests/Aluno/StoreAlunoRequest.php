@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Aluno;
 
 use App\Models\Aluno;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -58,7 +59,7 @@ class StoreAlunoRequest extends FormRequest
 
             // Dados escolares (alunos)
             'registro_academico' => ['nullable', 'string', 'max:30'],
-            'escola_id' => ['nullable', 'integer', Rule::exists('escolas', 'id')->where('empresa_id', $empresaId)],
+            'escola_id' => ['nullable', 'integer', TenantRule::exists('escolas', 'id')],
             'data_ingresso' => ['nullable', 'date'],
             'turno_preferencial' => ['nullable', Rule::in(array_keys(Aluno::TURNOS))],
             'necessidades_especiais' => ['nullable', 'string', 'max:5000'],
@@ -67,7 +68,7 @@ class StoreAlunoRequest extends FormRequest
             'restricoes_acesso' => ['nullable', 'string', 'max:5000'],
             'observacoes' => ['nullable', 'string', 'max:5000'],
             'ativo' => ['nullable', Rule::in(['S', 'N'])],
-            'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('empresa_id', $empresaId)],
+            'user_id' => ['nullable', 'integer', TenantRule::exists('users', 'id')],
         ];
     }
 }

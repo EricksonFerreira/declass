@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Feriado;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,12 +15,11 @@ class StoreFeriadoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'nullable', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'nome' => ['required', 'string', 'max:150'],
             'data_inicio' => ['required', 'date'],

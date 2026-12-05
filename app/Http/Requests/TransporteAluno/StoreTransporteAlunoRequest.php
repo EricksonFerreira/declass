@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\TransporteAluno;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,20 +15,19 @@ class StoreTransporteAlunoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'aluno_id' => [
                 'required', 'integer',
-                Rule::exists('alunos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('alunos', 'id'),
             ],
             'rota_id' => [
                 'required', 'integer',
-                Rule::exists('rotas_transporte', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('rotas_transporte', 'id'),
             ],
             'parada_id' => [
                 'nullable', 'integer',
-                Rule::exists('paradas_transporte', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('paradas_transporte', 'id'),
             ],
             'observacoes' => ['nullable', 'string', 'max:2000'],
             'ativo' => ['nullable', Rule::in(['S', 'N'])],

@@ -75,6 +75,18 @@
                     <div class="ux-card__foot">
                         <a href="{{ route('solicitacao_matricula.show', $s->id) }}" class="btn btn-xs btn-info" title="Detalhes"><i class="fa fa-eye"></i></a>
                         @if($s->esta_pendente)
+                            @can('solicitacao_matricula.aprovar')
+                                <button type="button" class="btn btn-xs btn-success sol-btn-aprovar" title="Aprovar e matricular"
+                                    data-id="{{ $s->id }}" data-aluno="{{ $s->nome_aluno }}" data-escola="{{ $s->escola_id }}">
+                                    <i class="fa fa-check"></i>
+                                </button>
+                            @endcan
+                            @can('solicitacao_matricula.recusar')
+                                <button type="button" class="btn btn-xs btn-danger sol-btn-recusar" title="Recusar"
+                                    data-id="{{ $s->id }}" data-aluno="{{ $s->nome_aluno }}">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            @endcan
                             @can('solicitacao_matricula.edit')
                                 <a href="{{ route('solicitacao_matricula.edit', $s->id) }}" class="btn btn-xs btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
                             @endcan
@@ -136,6 +148,18 @@
                             <td class="text-right text-nowrap">
                                 <a href="{{ route('solicitacao_matricula.show', $s->id) }}" class="btn btn-xs btn-info" title="Detalhes"><i class="fa fa-eye"></i></a>
                                 @if($s->esta_pendente)
+                                    @can('solicitacao_matricula.aprovar')
+                                        <button type="button" class="btn btn-xs btn-success sol-btn-aprovar" title="Aprovar e matricular"
+                                            data-id="{{ $s->id }}" data-aluno="{{ $s->nome_aluno }}" data-escola="{{ $s->escola_id }}">
+                                            <i class="fa fa-check"></i>
+                                        </button>
+                                    @endcan
+                                    @can('solicitacao_matricula.recusar')
+                                        <button type="button" class="btn btn-xs btn-danger sol-btn-recusar" title="Recusar"
+                                            data-id="{{ $s->id }}" data-aluno="{{ $s->nome_aluno }}">
+                                            <i class="fa fa-times"></i>
+                                        </button>
+                                    @endcan
                                     @can('solicitacao_matricula.edit')
                                         <a href="{{ route('solicitacao_matricula.edit', $s->id) }}" class="btn btn-xs btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
                                     @endcan
@@ -164,4 +188,111 @@
         </div>
     @endif
 </div>
+
+@can('solicitacao_matricula.aprovar')
+<div class="modal fade" id="solModalAprovar" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="border-radius:14px;overflow:hidden;">
+            <form method="POST" id="solFormAprovar">
+                @csrf
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title font-weight-bold"><i class="fa fa-check-circle mr-1"></i> Aprovar e matricular</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Fechar"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p class="small text-muted mb-2">
+                        A matrícula nasce ativa na turma escolhida, o responsável é vinculado
+                        e os usuários de acesso ao portal são gerados.
+                    </p>
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold small text-uppercase text-secondary">Aluno</label>
+                        <div id="solAprovarAluno" class="font-weight-bold"></div>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label for="solAprovarTurma" class="font-weight-bold small text-uppercase text-secondary">Turma <span class="text-danger">*</span></label>
+                        <select name="turma_id" id="solAprovarTurma" class="form-control" required></select>
+                        <small class="text-muted" id="solAprovarTurmaHint"></small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Voltar</button>
+                    <button type="submit" class="btn btn-success"><i class="fa fa-check mr-1"></i> Aprovar e matricular</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endcan
+
+@can('solicitacao_matricula.recusar')
+<div class="modal fade" id="solModalRecusar" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content" style="border-radius:14px;overflow:hidden;">
+            <form method="POST" id="solFormRecusar">
+                @csrf
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title font-weight-bold"><i class="fa fa-times-circle mr-1"></i> Recusar pré-matrícula</h5>
+                    <button type="button" class="close text-white" data-dismiss="modal" aria-label="Fechar"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group mb-2">
+                        <label class="font-weight-bold small text-uppercase text-secondary">Aluno</label>
+                        <div id="solRecusarAluno" class="font-weight-bold"></div>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label for="solRecusarMotivo" class="font-weight-bold small text-uppercase text-secondary">Motivo da recusa <span class="text-danger">*</span></label>
+                        <textarea name="motivo_recusa" id="solRecusarMotivo" class="form-control" rows="3" maxlength="2000" required placeholder="Ex.: Turma lotada, documentos pendentes..."></textarea>
+                        <small class="text-muted">O responsável recebe o motivo por e-mail.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Voltar</button>
+                    <button type="submit" class="btn btn-danger"><i class="fa fa-times mr-1"></i> Recusar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endcan
 @stop
+
+@push('js')
+<script>
+$(function () {
+    var TURMAS = @json($turmasJson);
+    var urlAprovar = @json(route('solicitacao_matricula.aprovar', '__ID__'));
+    var urlRecusar = @json(route('solicitacao_matricula.recusar', '__ID__'));
+
+    $(document).on('click', '.sol-btn-aprovar', function () {
+        var id = $(this).data('id');
+        var escolaId = String($(this).data('escola'));
+        $('#solAprovarAluno').text($(this).data('aluno'));
+
+        var $sel = $('#solAprovarTurma').empty();
+        var daEscola = TURMAS.filter(function (t) { return String(t.escola_id) === escolaId; });
+        if (daEscola.length === 0) {
+            $sel.append($('<option>', { value: '', text: 'Nenhuma turma ativa nesta escola' }));
+            $('#solAprovarTurmaHint').text('Cadastre ou ative uma turma para conseguir aprovar.');
+        } else {
+            $sel.append($('<option>', { value: '', text: 'Selecione...' }));
+            daEscola.forEach(function (t) {
+                var rotulo = t.nome + (t.ano ? ' · ' + t.ano : '') + (t.etapa ? ' (' + t.etapa + ')' : '');
+                $sel.append($('<option>', { value: t.id, text: rotulo }));
+            });
+            $('#solAprovarTurmaHint').text('Somente turmas ativas da escola da solicitação.');
+        }
+
+        $('#solFormAprovar').attr('action', urlAprovar.replace('__ID__', id));
+        $('#solModalAprovar').modal('show');
+    });
+
+    $(document).on('click', '.sol-btn-recusar', function () {
+        var id = $(this).data('id');
+        $('#solRecusarAluno').text($(this).data('aluno'));
+        $('#solRecusarMotivo').val('');
+        $('#solFormRecusar').attr('action', urlRecusar.replace('__ID__', id));
+        $('#solModalRecusar').modal('show');
+    });
+});
+</script>
+@endpush

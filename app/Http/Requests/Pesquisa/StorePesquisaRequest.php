@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Pesquisa;
 
 use App\Models\Pesquisa;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,12 +16,11 @@ class StorePesquisaRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'nullable', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'titulo' => ['required', 'string', 'max:190'],
             'descricao' => ['nullable', 'string', 'max:4000'],

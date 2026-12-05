@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Responsavel;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -51,7 +52,7 @@ class StoreResponsavelRequest extends FormRequest
             'local_trabalho' => ['nullable', 'string', 'max:160'],
             'observacoes' => ['nullable', 'string', 'max:5000'],
             'ativo' => ['nullable', Rule::in(['S', 'N'])],
-            'user_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('empresa_id', $empresaId)],
+            'user_id' => ['nullable', 'integer', TenantRule::exists('users', 'id')],
         ];
     }
 }

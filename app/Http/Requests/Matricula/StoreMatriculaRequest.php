@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Matricula;
 
 use App\Models\Matricula;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -42,21 +43,20 @@ class StoreMatriculaRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'aluno_id' => [
                 'required', 'integer',
-                Rule::exists('alunos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('alunos', 'id'),
             ],
             'turma_id' => [
                 'required', 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'status' => ['nullable', Rule::in(array_keys(Matricula::STATUS))],
             'plano_mensalidade_id' => [
                 'nullable', 'integer',
-                Rule::exists('planos_mensalidade', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('planos_mensalidade', 'id'),
             ],
             'bolsa_tipo' => ['nullable', Rule::in(array_keys(Matricula::BOLSA_TIPOS))],
             'bolsa_percentual' => ['nullable', 'numeric', 'min:0', 'max:100'],

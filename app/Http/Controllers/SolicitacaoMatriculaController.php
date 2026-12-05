@@ -66,9 +66,29 @@ class SolicitacaoMatriculaController extends BaseController implements FiltroInt
         $perPages = [5, 10, 15, 25, 50, 100];
         $nomeFiltro = $this->nomeFiltro;
 
+        // Turmas ativas por escola — alimentam o modal de aprovacao rapida
+        // da listagem (filtradas no cliente pela escola da solicitacao).
+        $turmasJson = Turma::query()
+            ->with('anoLetivo', 'etapa')
+            ->where('ativo', 'S')
+            ->where(function ($q) {
+                $q->whereDoesntHave('anoLetivo')
+                    ->orWhereHas('anoLetivo', fn ($a) => $a->where('status', '!=', 'encerrado'));
+            })
+            ->orderBy('nome')
+            ->get(['id', 'escola_id', 'etapa_id', 'ano_letivo_id', 'nome'])
+            ->map(fn (Turma $t) => [
+                'id' => $t->id,
+                'escola_id' => $t->escola_id,
+                'nome' => $t->nome,
+                'etapa' => $t->etapa->nome ?? '',
+                'ano' => $t->anoLetivo->ano ?? '',
+            ])
+            ->values();
+
         return view('solicitacao_matricula.index', compact(
             'solicitacoes', 'breadcrumb', 'filters', 'itensFiltered',
-            'additionalFilters', 'perPages', 'perPage', 'nomeFiltro'
+            'additionalFilters', 'perPages', 'perPage', 'nomeFiltro', 'turmasJson'
         ))->with('titulo', $this->titulo);
     }
 

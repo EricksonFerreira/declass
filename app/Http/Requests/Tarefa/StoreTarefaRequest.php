@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Tarefa;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,21 +15,20 @@ class StoreTarefaRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'turma_id' => [
                 'required', 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'disciplina_id' => [
                 'nullable', 'integer',
-                Rule::exists('disciplinas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('disciplinas', 'id'),
             ],
             'disciplina_ids' => ['nullable', 'array', 'max:30'],
             'disciplina_ids.*' => [
                 'integer',
-                Rule::exists('disciplinas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('disciplinas', 'id'),
             ],
             'titulo' => ['required', 'string', 'max:200'],
             'tipo' => ['nullable', Rule::in(array_keys(\App\Models\Tarefa::TIPOS))],

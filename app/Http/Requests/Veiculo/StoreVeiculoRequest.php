@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Veiculo;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,12 +15,11 @@ class StoreVeiculoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'placa' => ['required', 'string', 'max:12'],
             'modelo' => ['required', 'string', 'max:60'],

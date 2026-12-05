@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Justificativa;
 
 use App\Models\Justificativa;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,16 +16,15 @@ class StoreJustificativaRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'matricula_id' => [
                 'required',
-                Rule::exists('matriculas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('matriculas', 'id'),
             ],
             'disciplina_id' => [
                 'nullable',
-                Rule::exists('disciplinas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('disciplinas', 'id'),
             ],
             'data_inicio' => ['required', 'date'],
             'data_fim' => ['required', 'date', 'after_or_equal:data_inicio'],

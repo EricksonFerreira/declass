@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Turma;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreTurmaDisciplinaRequest extends FormRequest
 {
@@ -14,12 +14,11 @@ class StoreTurmaDisciplinaRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'disciplina_id' => [
                 'required', 'integer',
-                Rule::exists('disciplinas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('disciplinas', 'id'),
             ],
             'carga_horaria_semanal' => ['nullable', 'integer', 'min:1', 'max:40'],
             'media_aprovacao' => ['nullable', 'numeric', 'min:0', 'max:10'],

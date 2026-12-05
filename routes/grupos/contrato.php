@@ -4,6 +4,8 @@ use App\Http\Controllers\ContratoController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('contratos/filtro', [ContratoController::class, 'filtro'])->name('contrato.filtro');
+    Route::match(['get', 'post'], 'contratos/filtro/remover', [ContratoController::class, 'removerFiltro'])->name('contrato.removerFiltro');
     Route::get('contratos', [ContratoController::class, 'index'])->name('contrato.index');
     Route::post('contratos', [ContratoController::class, 'store'])->name('contrato.store');
     Route::get('contratos/{id}/pdf', [ContratoController::class, 'pdf'])->name('contrato.pdf');

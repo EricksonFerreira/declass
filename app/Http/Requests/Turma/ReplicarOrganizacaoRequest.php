@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Turma;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class ReplicarOrganizacaoRequest extends FormRequest
 {
@@ -14,17 +14,16 @@ class ReplicarOrganizacaoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'turma_origem_id' => [
                 'required', 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'turmas_destino' => ['required', 'array', 'min:1'],
             'turmas_destino.*' => [
                 'integer', 'different:turma_origem_id',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'incluir_professores' => ['nullable', 'boolean'],
         ];

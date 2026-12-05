@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Aviso;
 
 use App\Models\Aviso;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,21 +16,20 @@ class StoreAvisoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'turma_id' => [
                 'nullable', 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'turma_ids' => ['nullable', 'array'],
             'turma_ids.*' => [
                 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'titulo' => ['required', 'string', 'max:160'],
             'mensagem' => ['required', 'string', 'max:5000'],

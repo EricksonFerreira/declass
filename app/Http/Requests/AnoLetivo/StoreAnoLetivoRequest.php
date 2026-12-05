@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\AnoLetivo;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ class StoreAnoLetivoRequest extends FormRequest
         return [
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'ano' => [
                 'required', 'integer', 'between:2000,2100',

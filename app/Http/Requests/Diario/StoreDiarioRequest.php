@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests\Diario;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreDiarioRequest extends FormRequest
 {
@@ -14,16 +14,15 @@ class StoreDiarioRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'turma_id' => [
                 'required', 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'disciplina_id' => [
                 'required', 'integer',
-                Rule::exists('disciplinas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('disciplinas', 'id'),
             ],
             'data' => ['required', 'date'],
             'conteudo' => ['required', 'string', 'max:10000'],

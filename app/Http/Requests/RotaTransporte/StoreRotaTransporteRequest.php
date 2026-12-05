@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\RotaTransporte;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,16 +15,15 @@ class StoreRotaTransporteRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'veiculo_id' => [
                 'nullable', 'integer',
-                Rule::exists('veiculos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('veiculos', 'id'),
             ],
             'nome' => ['required', 'string', 'max:80'],
             'horario_ida' => ['nullable', 'date_format:H:i'],

@@ -8,7 +8,8 @@ test('administrador can access school management routes', function () {
 
     $this->actingAs($user)->get('/admin/escola')->assertOk();
     $this->actingAs($user)->get('/admin/usuario')->assertOk();
-    $this->actingAs($user)->get('/admin/regra')->assertOk();
+    // Perfis de acesso (regras) sao restritos ao superadmin — ver PerfisAcessoRegraTest.
+    $this->actingAs($user)->get('/admin/regra')->assertForbidden();
 });
 
 test('professor cannot access user management', function () {

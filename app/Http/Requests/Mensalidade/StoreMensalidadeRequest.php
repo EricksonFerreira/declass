@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Mensalidade;
 
 use App\Models\Mensalidade;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,12 +16,11 @@ class StoreMensalidadeRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'matricula_id' => [
                 'required', 'integer',
-                Rule::exists('matriculas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('matriculas', 'id'),
             ],
             'competencia' => ['required', 'date_format:Y-m'],
             'valor' => ['required', 'numeric', 'min:0.01', 'max:999999'],

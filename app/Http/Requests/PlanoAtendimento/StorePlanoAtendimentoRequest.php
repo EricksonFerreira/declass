@@ -3,6 +3,7 @@
 namespace App\Http\Requests\PlanoAtendimento;
 
 use App\Models\PlanoAtendimento;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,20 +16,19 @@ class StorePlanoAtendimentoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'aluno_id' => [
                 'required', 'integer',
-                Rule::exists('alunos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('alunos', 'id'),
             ],
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'user_id' => [
                 'nullable', 'integer',
-                Rule::exists('users', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('users', 'id'),
             ],
             'tipo' => ['required', 'string', Rule::in(array_keys(PlanoAtendimento::TIPOS))],
             'status' => ['nullable', 'string', Rule::in(array_keys(PlanoAtendimento::STATUS))],

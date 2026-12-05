@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Aluno;
 
 use App\Models\Aluno;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,12 +16,11 @@ class StoreVinculoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'responsavel_id' => [
                 'required', 'integer',
-                Rule::exists('responsaveis', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('responsaveis', 'id'),
             ],
             'tipo' => ['nullable', Rule::in(array_keys(Aluno::TIPOS_RESPONSAVEL))],
             'principal' => ['nullable', 'boolean'],

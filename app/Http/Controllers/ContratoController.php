@@ -2,40 +2,62 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Interfaces\FiltroInterface;
 use App\Models\Contrato;
+use App\Models\Escola;
 use App\Models\Matricula;
 use App\Services\BreadcrumbService;
 use App\Services\ContratoService;
+use App\Traits\AtualizaFiltrosTrait;
+use App\Traits\FiltroTrait;
 use Illuminate\Http\Request;
 
 /**
  * Gestao dos contratos de matricula pela secretaria: gerar a partir
  * da matricula ativa, acompanhar assinatura, baixar PDF e cancelar.
  */
-class ContratoController extends BaseController
+class ContratoController extends BaseController implements FiltroInterface
 {
+    use AtualizaFiltrosTrait;
+    use FiltroTrait;
+
     public function __construct(
         private BreadcrumbService $breadcrumbService,
         private ContratoService $contratoService,
     ) {
+        $this->titulo = 'Contratos de Matrícula';
+        $this->nomeFiltro = 'contrato';
+
         $this->middleware('can:contrato.index')->only('index');
         $this->middleware('can:contrato.store')->only('store');
         $this->middleware('can:contrato.pdf')->only('pdf');
         $this->middleware('can:contrato.destroy')->only('cancelar');
         $this->middleware('can:contrato.store')->only(['assinarAnexo', 'assinarDigital']);
         $this->middleware('can:contrato.pdf')->only('anexo');
+        $this->middleware('can:contrato.filtro')->only('filtro');
+        $this->middleware('can:contrato.removerFiltro')->only('removerFiltro');
     }
 
     /** Contratos com matricula, aluno e situacao de assinatura. */
     public function index(\Illuminate\Http\Request $request)
     {
+        $this->configurarSessao();
+
         $statusFiltro = in_array($request->query('status'), ['pendente', 'assinado', 'cancelado'], true)
             ? $request->query('status')
             : null;
 
+        $itensFiltered = session("$this->nomeFiltro.filtro", []);
+        $filtros = collect($itensFiltered)
+            ->mapWithKeys(fn ($f) => [$f['name'] => $f['valor']])
+            ->all();
+
         $contratos = Contrato::query()
-            ->with(['aluno.pessoa:id,nome', 'matricula.turma:id,nome', 'assinante:id,name'])
+            ->with(['aluno.pessoa:id,nome', 'matricula.turma:id,nome,escola_id', 'assinante:id,name'])
             ->when($statusFiltro, fn ($q) => $q->where('status', $statusFiltro))
+            ->when($filtros['aluno'] ?? null, fn ($q, $v) => $q->whereHas('aluno.pessoa', fn ($p) => $p->where('nome', 'like', '%'.$v.'%')))
+            ->when($filtros['escola_id'] ?? null, fn ($q, $v) => $q->whereHas('matricula.turma', fn ($t) => $t->where('escola_id', $v)))
+            ->when($filtros['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->orderByRaw("CASE status WHEN 'pendente' THEN 0 WHEN 'assinado' THEN 1 ELSE 2 END")
             ->orderByDesc('id')
             ->paginate(25)
@@ -58,9 +80,68 @@ class ContratoController extends BaseController
         $assinadosCount = (int) ($totais['assinado'] ?? 0);
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Contratos de Matrícula', 'Secretaria');
+        $filters = $this->obterFiltrosPrincipais();
+        $additionalFilters = $this->obterFiltrosSecundarios();
 
-        return view('contrato.index', compact('contratos', 'matriculas', 'breadcrumb', 'aguardandoCount', 'assinadosCount', 'statusFiltro'))
-            ->with('titulo', 'Contratos de Matrícula');
+        $this->atualizarFiltros($itensFiltered, $filters);
+        $this->atualizarFiltros($itensFiltered, $additionalFilters);
+
+        $nomeFiltro = $this->nomeFiltro;
+
+        return view('contrato.index', compact(
+            'contratos', 'matriculas', 'breadcrumb', 'aguardandoCount', 'assinadosCount', 'statusFiltro',
+            'filters', 'itensFiltered', 'additionalFilters', 'nomeFiltro'
+        ))->with('titulo', $this->titulo);
+    }
+
+    public function filtro(Request $request)
+    {
+        $this->criarFiltros($request, $this->nomeFiltro);
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function removerFiltro(Request $request)
+    {
+        $this->removeSessao($this->nomeFiltro, $request->input('atributo'));
+
+        return $this->redirecionaRotaRedirect($this->nomeFiltro);
+    }
+
+    public function configurarSessao()
+    {
+        session()->put("$this->nomeFiltro.urlPadrao", 'contratos');
+        session()->put("$this->nomeFiltro.rotaRedirect", 'contrato.index');
+    }
+
+    public function obterFiltrosPrincipais()
+    {
+        return [
+            [
+                'name' => 'aluno', 'label' => 'Aluno', 'type' => 'text',
+                'typeWhere' => 'like', 'placeholder' => 'Nome do aluno',
+            ],
+            [
+                'name' => 'escola_id', 'label' => 'Escola', 'type' => 'select',
+                'typeWhere' => 'where',
+                'options' => Escola::query()->orderBy('nome')->pluck('nome', 'id')->all(),
+            ],
+        ];
+    }
+
+    public function obterFiltrosSecundarios()
+    {
+        return [
+            [
+                'name' => 'status', 'label' => 'Situação', 'type' => 'select',
+                'typeWhere' => 'where',
+                'options' => [
+                    'pendente' => 'Aguardando assinatura',
+                    'assinado' => 'Assinado',
+                    'cancelado' => 'Cancelado',
+                ],
+            ],
+        ];
     }
 
     /** Gera contrato pendente para a matricula ativa escolhida. */

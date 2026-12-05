@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Turma;
 
 use App\Models\Turma;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -30,17 +31,16 @@ class GerarTurmasRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'ano_letivo_id' => [
                 'required', 'integer',
-                Rule::exists('anos_letivos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('anos_letivos', 'id'),
             ],
             'etapas' => ['required', 'array', 'min:1'],
             'etapas.*' => [
                 'integer',
-                Rule::exists('etapas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('etapas', 'id'),
             ],
             'sufixos' => ['required', 'array', 'min:1', 'max:26'],
             'sufixos.*' => ['string', 'max:10'],

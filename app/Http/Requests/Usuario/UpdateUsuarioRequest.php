@@ -4,6 +4,7 @@ namespace App\Http\Requests\Usuario;
 
 use App\Support\EmpresaContext;
 use App\Support\SchemaCache;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -91,32 +92,30 @@ class UpdateUsuarioRequest extends FormRequest
                 Rule::unique('users', 'numero_identificacao')->ignore($usuarioId)->where(fn ($query) => $query->where('empresa_id', $empresaId)),
             ],
             'cargo' => 'nullable|string|max:120',
-            'role_id' => ['required', 'integer', Rule::exists('roles', 'id')->where('empresa_id', $empresaId)],
+            'role_id' => ['required', 'integer', TenantRule::exists('roles', 'id')],
             'tipo_conta' => 'nullable|in:colaborador,aluno,responsavel',
             'vinculo_id' => $isPortal
                 ? [
                     'required', 'integer',
-                    Rule::exists($tipo === 'aluno' ? 'alunos' : 'responsaveis', 'id')
-                        ->where(fn ($query) => $query
-                            ->where('empresa_id', $empresaId)
-                            ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $usuarioId))),
+                    TenantRule::exists($tipo === 'aluno' ? 'alunos' : 'responsaveis', 'id')
+                        ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', $usuarioId)),
                 ]
                 : ['nullable', 'integer'],
             'ativo' => 'nullable|boolean',
             'escolas' => 'nullable|array',
             'escolas.*' => [
                 'integer',
-                Rule::exists('escolas', 'id')->where(fn ($query) => $query->where('empresa_id', $empresaId)),
+                TenantRule::exists('escolas', 'id'),
             ],
             'disciplinas_principais' => 'nullable|array',
             'disciplinas_principais.*' => [
                 'integer',
-                Rule::exists('disciplinas', 'id')->where(fn ($query) => $query->where('empresa_id', $empresaId)),
+                TenantRule::exists('disciplinas', 'id'),
             ],
             'disciplinas_optativas' => 'nullable|array',
             'disciplinas_optativas.*' => [
                 'integer',
-                Rule::exists('disciplinas', 'id')->where(fn ($query) => $query->where('empresa_id', $empresaId)),
+                TenantRule::exists('disciplinas', 'id'),
             ],
         ];
     }

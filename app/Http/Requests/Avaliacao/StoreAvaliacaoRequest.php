@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Avaliacao;
 
 use App\Models\Avaliacao;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,16 +16,15 @@ class StoreAvaliacaoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'turma_id' => [
                 'required', 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'disciplina_id' => [
                 'required', 'integer',
-                Rule::exists('disciplinas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('disciplinas', 'id'),
             ],
             'tipo' => ['required', Rule::in(array_keys(Avaliacao::TIPOS))],
             // Vazio = nome gerado automaticamente ("Avaliação de X no Y").
@@ -32,7 +32,7 @@ class StoreAvaliacaoRequest extends FormRequest
             'periodo' => ['nullable', 'string', 'max:30'],
             'periodo_letivo_id' => [
                 'nullable', 'integer',
-                Rule::exists('periodos_letivos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('periodos_letivos', 'id'),
             ],
             'data' => ['nullable', 'date'],
             'nota_maxima' => ['required', 'numeric', 'min:0.1', 'max:1000'],

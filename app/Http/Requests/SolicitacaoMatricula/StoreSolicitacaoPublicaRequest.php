@@ -3,6 +3,7 @@
 namespace App\Http\Requests\SolicitacaoMatricula;
 
 use App\Models\SolicitacaoMatricula;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -34,7 +35,7 @@ class StoreSolicitacaoPublicaRequest extends FormRequest
             ],
             'etapa_id' => [
                 'nullable', 'integer',
-                Rule::exists('etapas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('etapas', 'id'),
             ],
             'nome_aluno' => ['required', 'string', 'max:255'],
             'data_nascimento_aluno' => ['nullable', 'date', 'before_or_equal:today'],

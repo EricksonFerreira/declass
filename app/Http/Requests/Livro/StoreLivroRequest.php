@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Livro;
 
 use App\Models\Livro;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,12 +16,11 @@ class StoreLivroRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'titulo' => ['required', 'string', 'max:180'],
             'autor' => ['nullable', 'string', 'max:140'],

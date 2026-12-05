@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\PeriodoLetivo;
 
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,12 +15,11 @@ class StorePeriodoLetivoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'ano_letivo_id' => [
                 'required', 'integer',
-                Rule::exists('anos_letivos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('anos_letivos', 'id'),
             ],
             'nome' => ['required', 'string', 'max:40'],
             'ordem' => [

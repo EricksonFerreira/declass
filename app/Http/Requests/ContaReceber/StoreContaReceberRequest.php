@@ -3,6 +3,7 @@
 namespace App\Http\Requests\ContaReceber;
 
 use App\Models\ContaReceber;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,16 +16,15 @@ class StoreContaReceberRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'nullable', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'aluno_id' => [
                 'nullable', 'integer',
-                Rule::exists('alunos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('alunos', 'id'),
             ],
             'descricao' => ['required', 'string', 'max:255'],
             'categoria' => ['required', 'string', Rule::in(array_keys(ContaReceber::CATEGORIAS))],

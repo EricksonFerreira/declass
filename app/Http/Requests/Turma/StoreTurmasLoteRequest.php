@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Turma;
 
 use App\Models\Turma;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,17 +21,16 @@ class StoreTurmasLoteRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
         $escolaId = $this->input('escola_id');
 
         return [
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'ano_letivo_id' => [
                 'required', 'integer',
-                Rule::exists('anos_letivos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('anos_letivos', 'id'),
                 function (string $attribute, $value, \Closure $fail) use ($escolaId) {
                     $anoLetivoEscola = \App\Models\AnoLetivo::query()->whereKey($value)->value('escola_id');
                     if ($anoLetivoEscola !== null && (int) $anoLetivoEscola !== (int) $escolaId) {
@@ -40,7 +40,7 @@ class StoreTurmasLoteRequest extends FormRequest
             ],
             'etapa_id' => [
                 'required', 'integer',
-                Rule::exists('etapas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('etapas', 'id'),
             ],
             'turno' => ['nullable', Rule::in(array_keys(Turma::TURNOS))],
             'sala' => ['nullable', 'string', 'max:40'],
@@ -50,7 +50,7 @@ class StoreTurmasLoteRequest extends FormRequest
             'turmas.*.nome' => ['required', 'string', 'max:120', 'distinct'],
             'turmas.*.horario_id' => [
                 'nullable', 'integer',
-                Rule::exists('horarios', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('horarios', 'id'),
                 function (string $attribute, $value, \Closure $fail) use ($escolaId) {
                     if ($value === null) {
                         return;

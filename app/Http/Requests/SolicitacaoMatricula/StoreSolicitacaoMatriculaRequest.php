@@ -3,6 +3,7 @@
 namespace App\Http\Requests\SolicitacaoMatricula;
 
 use App\Models\SolicitacaoMatricula;
+use App\Support\TenantRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,24 +16,23 @@ class StoreSolicitacaoMatriculaRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [
                 'required', 'integer',
-                Rule::exists('escolas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('escolas', 'id'),
             ],
             'ano_letivo_id' => [
                 'nullable', 'integer',
-                Rule::exists('anos_letivos', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('anos_letivos', 'id'),
             ],
             'etapa_id' => [
                 'nullable', 'integer',
-                Rule::exists('etapas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('etapas', 'id'),
             ],
             'turma_id' => [
                 'nullable', 'integer',
-                Rule::exists('turmas', 'id')->where('empresa_id', $empresaId),
+                TenantRule::exists('turmas', 'id'),
             ],
             'nome_aluno' => ['required', 'string', 'max:255'],
             'data_nascimento_aluno' => ['nullable', 'date', 'before_or_equal:today'],

@@ -50,7 +50,7 @@
 
     <div class="card">
         <div class="card-header">
-            <h3 class="card-title"><i class="fas fa-list"></i> Contratos de matrícula</h3>
+            <x-filter :filters="$filters" :additional-filters="$additionalFilters" :itens-filtered="$itensFiltered" :nome-filtro="$nomeFiltro" />
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">

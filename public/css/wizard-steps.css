@@ -1,0 +1,22 @@
+/* Wizard de passos compartilhado (padrao visual tarefa/solicitacao/etc).
+   Uso: [data-wizard] envolvendo .wz-steps (.wz-step[data-goto]) + .wz-pane
+   e rodape com [data-wz-prev]/[data-wz-next]/[data-wz-submit]. */
+.wz-steps { display: flex; justify-content: space-between; position: relative; margin: 0 4px 1.4rem; }
+.wz-steps::before { content: ''; position: absolute; top: 15px; left: 12%; right: 12%; height: 2px; background: #e5e7eb; z-index: 0; }
+.wz-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; min-width: 80px; }
+.wz-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .8rem; background: #fff; border: 2px solid #d1d5db; color: #9ca3af; transition: all .15s ease; }
+.wz-label { font-size: .7rem; font-weight: 700; color: #9ca3af; text-transform: uppercase; letter-spacing: .04em; text-align: center; }
+.wz-step.done .wz-num { background: #10b981; border-color: #10b981; color: #fff; }
+.wz-step.done .wz-label { color: #059669; }
+.wz-step.active .wz-num { background: linear-gradient(135deg, #4f46e5, #7c3aed); border-color: #4f46e5; color: #fff; box-shadow: 0 0 0 4px rgba(79, 70, 229, .15); }
+.wz-step.active .wz-label { color: #4f46e5; }
+.wz-pane { display: none; }
+.wz-pane.active { display: block; }
+.wz-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 1.1rem; padding: 1rem 1.15rem .5rem; border-top: 1px solid #f0f3f8; }
+.wz-foot .btn { border-radius: 999px; font-weight: 700; }
+.wz-nav { display: flex; gap: .5rem; }
+@media (max-width: 575.98px) {
+    .wz-label { font-size: .6rem; }
+    .wz-step { min-width: 56px; }
+    .wz-steps::before { left: 14%; right: 14%; }
+}
