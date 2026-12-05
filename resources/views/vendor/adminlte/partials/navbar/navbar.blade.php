@@ -271,22 +271,26 @@
             box-shadow: 0 0 0 2px color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 18%, transparent 82%);
         }
 
-        /* Busca do menu lateral — input translucido sobre a cor da empresa,
+        /* Busca do menu lateral — vidro translucido sobre a cor da empresa,
            mesma linguagem do seletor de escola */
         body:not(.login-page) .main-sidebar .menu-busca__input {
             background-color: rgba(0, 0, 0, .16);
-            border-color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 22%, transparent 78%);
+            border-color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 18%, transparent 82%);
             color: var(--empresa-cor-primaria-contraste, #fff);
         }
 
         body:not(.login-page) .main-sidebar .menu-busca__input::placeholder {
-            color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 45%, transparent 55%);
+            color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 48%, transparent 52%);
+        }
+
+        body:not(.login-page) .main-sidebar .menu-busca__input:hover {
+            background-color: rgba(0, 0, 0, .2);
         }
 
         body:not(.login-page) .main-sidebar .menu-busca__input:focus {
-            background-color: rgba(0, 0, 0, .22);
+            background-color: rgba(0, 0, 0, .26);
             border-color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 55%, transparent 45%);
-            box-shadow: 0 0 0 2px color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 18%, transparent 82%);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 16%, transparent 84%);
         }
 
         body:not(.login-page) .main-sidebar .menu-busca__icone {
@@ -295,7 +299,13 @@
 
         body:not(.login-page) .main-sidebar .menu-busca__input:focus ~ .menu-busca__icone,
         body:not(.login-page) .main-sidebar .menu-busca:focus-within .menu-busca__icone {
-            color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 80%, transparent 20%);
+            color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 85%, transparent 15%);
+        }
+
+        body:not(.login-page) .main-sidebar .menu-busca__kbd {
+            color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 55%, transparent 45%);
+            background: rgba(0, 0, 0, .18);
+            border-color: color-mix(in srgb, var(--empresa-cor-primaria-contraste, #fff) 16%, transparent 84%);
         }
 
         body:not(.login-page) .main-sidebar .menu-busca__limpar {

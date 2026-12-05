@@ -19,6 +19,7 @@
             <i class="fas fa-search menu-busca__icone" aria-hidden="true"></i>
             <input type="text" id="menuBusca" class="menu-busca__input"
                    placeholder="Buscar no menu…" autocomplete="off">
+            <kbd class="menu-busca__kbd" id="menuBuscaKbd" aria-hidden="true">Ctrl K</kbd>
             <button type="button" class="menu-busca__limpar" id="menuBuscaLimpar"
                     aria-label="Limpar busca" tabindex="-1">
                 <i class="fas fa-times" aria-hidden="true"></i>
@@ -51,11 +52,21 @@ $(function () {
     var $itens = $('.nav-sidebar li');
     var $input = $('#menuBusca');
     var $limpar = $('#menuBuscaLimpar');
+    var $kbd = $('#menuBuscaKbd');
     var $vazio = $('#menuBuscaVazio');
+
+    // Ctrl/Cmd+K foca a busca de qualquer ponto da tela
+    $(document).on('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            $input.trigger('focus');
+        }
+    });
 
     $input.on('input', function () {
         var q = $.trim(this.value).toLowerCase();
         $limpar.toggleClass('is-visivel', q.length > 0);
+        $kbd.toggle(q.length === 0);
 
         if (!q) {
             $itens.css('display', '');
