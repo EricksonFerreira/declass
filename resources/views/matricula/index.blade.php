@@ -54,6 +54,7 @@
                         </div>
                         <div class="ux-card__badges">
                             <span class="ux-card__badge {{ $statusBadge[$matricula->status] ?? 'ux-card__badge--gray' }}">{{ $matricula->status_label }}</span>
+                            <span class="badge badge-{{ $matricula->contrato_situacao_cor }} ml-1" title="{{ $matricula->contrato_situacao_label }}"><i class="fas fa-file-signature"></i> {{ $matricula->contrato_situacao_label }}</span>
                         </div>
                     </div>
                     <div class="ux-card__meta">
@@ -113,6 +114,7 @@
                             <td>{{ $matricula->data_matricula?->format('d/m/Y') ?? '—' }}</td>
                             <td>
                                 <span class="badge badge-{{ $statusCores[$matricula->status] ?? 'secondary' }}">{{ $matricula->status_label }}</span>
+                                <span class="badge badge-{{ $matricula->contrato_situacao_cor }}" title="{{ $matricula->contrato_situacao_label }}"><i class="fas fa-file-signature"></i></span>
                             </td>
                             <td class="text-right">
                                 @can('matricula.edit')

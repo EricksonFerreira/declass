@@ -81,6 +81,47 @@ class Matricula extends Model
         return $this->belongsTo(PlanoMensalidade::class, 'plano_mensalidade_id');
     }
 
+    public function contratos(): HasMany
+    {
+        return $this->hasMany(\App\Models\Contrato::class, 'matricula_id');
+    }
+
+    /**
+     * Situacao do contrato do ano letivo desta matricula para exibicao:
+     * assinado / aguardando assinatura / sem contrato.
+     */
+    public function getContratoSituacaoAttribute(): string
+    {
+        $contratos = $this->relationLoaded('contratos') ? $this->contratos : $this->contratos()->get();
+
+        if ($contratos->contains('status', 'assinado')) {
+            return 'assinado';
+        }
+        if ($contratos->contains('status', 'pendente')) {
+            return 'pendente';
+        }
+
+        return 'sem_contrato';
+    }
+
+    public function getContratoSituacaoLabelAttribute(): string
+    {
+        return match ($this->contrato_situacao) {
+            'assinado' => 'Contrato assinado',
+            'pendente' => 'Contrato aguardando assinatura',
+            default => 'Sem contrato',
+        };
+    }
+
+    public function getContratoSituacaoCorAttribute(): string
+    {
+        return match ($this->contrato_situacao) {
+            'assinado' => 'success',
+            'pendente' => 'warning',
+            default => 'secondary',
+        };
+    }
+
     public function mensalidades(): HasMany
     {
         return $this->hasMany(Mensalidade::class, 'matricula_id');
