@@ -293,12 +293,6 @@
                             </button>
                         </div>
                     @endcan
-                    @if($ficha->tem_alertas)
-                        <div class="alert alert-warning py-2 small">
-                            <i class="fa fa-exclamation-triangle mr-1"></i>
-                            Aluno com alertas de saúde: verifique alergias, medicamentos e condições crônicas abaixo.
-                        </div>
-                    @endif
                     <div class="row">
                         <div class="col-md-6">
                             <div class="as-sec"><i class="fa fa-heartbeat mr-1"></i> Saúde</div>
