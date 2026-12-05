@@ -258,21 +258,13 @@
                                 @endcan
                             @endif
                             @can('aluno.documento.update')
-                            <details class="d-inline-block ml-1">
-                                <summary class="btn btn-xs btn-outline-secondary" style="cursor:pointer;list-style:none;">Editar</summary>
-                                <form method="POST" action="{{ route('aluno.documento.update', [$aluno->id, $doc->id]) }}" enctype="multipart/form-data" class="mt-2 text-left" style="min-width:240px;">
-                                    @csrf @method('PUT')
-                                    <select name="tipo" class="form-control form-control-sm mb-1">
-                                        @foreach($tiposDocumento as $tk => $tl)
-                                            <option value="{{ $tk }}" @selected($doc->tipo === $tk)>{{ $tl }}</option>
-                                        @endforeach
-                                    </select>
-                                    <input name="titulo" class="form-control form-control-sm mb-1" value="{{ $doc->titulo }}" required maxlength="150">
-                                    <input name="descricao" class="form-control form-control-sm mb-1" placeholder="Descrição" value="{{ $doc->descricao }}" maxlength="2000">
-                                    <input type="file" name="arquivo" class="form-control-file form-control-sm mb-1" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
-                                    <button class="btn btn-xs btn-primary btn-block">Salvar</button>
-                                </form>
-                            </details>
+                                <button type="button" class="btn btn-xs btn-outline-primary btn-editar-documento ml-1"
+                                    data-url="{{ route('aluno.documento.update', [$aluno->id, $doc->id]) }}"
+                                    data-tipo="{{ $doc->tipo }}"
+                                    data-titulo="{{ $doc->titulo }}"
+                                    data-descricao="{{ $doc->descricao }}">
+                                    <i class="fa fa-pen mr-1"></i>Editar
+                                </button>
                             @endcan
                             @can('aluno.documento.destroy')
                                 <form method="POST" action="{{ route('aluno.documento.destroy', [$aluno->id, $doc->id]) }}" class="d-inline ml-1">
@@ -534,6 +526,58 @@
 </div>
 @endcan
 
+@can('aluno.documento.update')
+{{-- Drawer: editar documento --}}
+<div class="resp-drawer" id="drawerEditarDocumento" aria-hidden="true">
+    <div class="rd-head">
+        <i class="rd-ico fa fa-file-signature" style="background:#fffbeb;color:#f59e0b;"></i>
+        <div>
+            <div class="rd-t">Editar documento</div>
+            <div class="rd-s" id="edSubtitulo">Atualize os dados do documento</div>
+        </div>
+        <button type="button" class="rd-close" data-fechar-drawer><i class="fa fa-times"></i></button>
+    </div>
+    <form method="POST" id="formEditarDocumento" action="" enctype="multipart/form-data">
+        @csrf @method('PUT')
+        <div class="rd-body">
+            <div class="rd-hint">
+                <i class="fa fa-info-circle"></i>
+                <span>Envie um novo arquivo apenas se quiser substituir o atual — caso contrário ele é mantido.</span>
+            </div>
+            <div class="form-group">
+                <label class="rd-lbl">Tipo do documento <span class="text-danger">*</span></label>
+                <select name="tipo" id="edTipo" class="form-control" required>
+                    @foreach($tiposDocumento as $tk => $tl)
+                        <option value="{{ $tk }}">{{ $tl }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="rd-lbl">Título <span class="text-danger">*</span></label>
+                <input name="titulo" id="edTitulo" class="form-control" required maxlength="150">
+            </div>
+            <div class="form-group">
+                <label class="rd-lbl">Descrição</label>
+                <input name="descricao" id="edDescricao" class="form-control" placeholder="Opcional" maxlength="2000">
+            </div>
+            <div class="form-group mb-0">
+                <label class="rd-lbl">Substituir arquivo</label>
+                <label class="rd-file mb-0" id="edFileDrop">
+                    <i class="fa fa-cloud-upload-alt"></i>
+                    <span class="rf-t" id="edFileLabel">Clique para escolher novo arquivo</span>
+                    <span class="rf-s">.pdf, .jpg, .jpeg, .png, .doc, .docx — opcional</span>
+                    <input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                </label>
+            </div>
+        </div>
+        <div class="rd-foot">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-fechar-drawer>Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-check mr-1"></i> Salvar documento</button>
+        </div>
+    </form>
+</div>
+@endcan
+
 @can('saude.update')
 {{-- Drawer: ficha de saude --}}
 <div class="resp-drawer rd-wide" id="drawerSaude" aria-hidden="true">
@@ -703,17 +747,34 @@ document.addEventListener('click', function (e) {
     abrirDrawer('#drawerVinculo');
 });
 
+// Drawer de edicao de documento: preenche dados do documento clicado
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-editar-documento');
+    if (!btn) return;
+    var d = btn.dataset;
+    document.getElementById('formEditarDocumento').action = d.url;
+    document.getElementById('edSubtitulo').textContent = d.titulo || 'Atualize os dados do documento';
+    document.getElementById('edTipo').value = d.tipo || '';
+    document.getElementById('edTitulo').value = d.titulo || '';
+    document.getElementById('edDescricao').value = d.descricao || '';
+    document.getElementById('edFileLabel').textContent = 'Clique para escolher novo arquivo';
+    abrirDrawer('#drawerEditarDocumento');
+});
+
 // Upload de documento: mostra o nome do arquivo escolhido
 document.addEventListener('change', function (e) {
-    if (e.target.matches('#drawerDocumento input[type="file"]')) {
-        var lbl = document.getElementById('docFileLabel');
-        if (e.target.files.length) {
-            lbl.textContent = e.target.files[0].name;
-            document.getElementById('docFileDrop').style.borderColor = '#22c55e';
-            document.getElementById('docFileDrop').style.background = '#f0fdf4';
-        } else {
-            lbl.textContent = 'Clique para escolher o arquivo';
-        }
+    var criar = e.target.matches('#drawerDocumento input[type="file"]');
+    var editar = e.target.matches('#drawerEditarDocumento input[type="file"]');
+    if (!criar && !editar) return;
+    var lbl = document.getElementById(criar ? 'docFileLabel' : 'edFileLabel');
+    var drop = document.getElementById(criar ? 'docFileDrop' : 'edFileDrop');
+    var padrao = criar ? 'Clique para escolher o arquivo' : 'Clique para escolher novo arquivo';
+    if (e.target.files.length) {
+        lbl.textContent = e.target.files[0].name;
+        drop.style.borderColor = '#22c55e';
+        drop.style.background = '#f0fdf4';
+    } else {
+        lbl.textContent = padrao;
     }
 });
 </script>
