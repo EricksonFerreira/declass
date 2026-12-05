@@ -53,9 +53,10 @@ class FeriadoController extends BaseController implements Interfaces\FiltroInter
         $this->atualizarFiltros($itensFiltered, $additionalFilters);
 
         $nomeFiltro = $this->nomeFiltro;
+        $escolas = Escola::query()->orderBy('nome')->pluck('nome', 'id')->all();
 
         return view('feriado.index', compact(
-            'feriados', 'breadcrumb', 'filters', 'itensFiltered',
+            'feriados', 'breadcrumb', 'filters', 'itensFiltered', 'escolas',
             'additionalFilters', 'nomeFiltro'
         ))->with('titulo', $this->titulo);
     }
