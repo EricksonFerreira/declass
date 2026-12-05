@@ -78,6 +78,7 @@ class ContratoController extends BaseController implements FiltroInterface
 
         $aguardandoCount = (int) ($totais['pendente'] ?? 0);
         $assinadosCount = (int) ($totais['assinado'] ?? 0);
+        $totalCount = (int) $totais->sum();
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Contratos de Matrícula', 'Secretaria');
         $filters = $this->obterFiltrosPrincipais();
@@ -89,7 +90,7 @@ class ContratoController extends BaseController implements FiltroInterface
         $nomeFiltro = $this->nomeFiltro;
 
         return view('contrato.index', compact(
-            'contratos', 'matriculas', 'breadcrumb', 'aguardandoCount', 'assinadosCount', 'statusFiltro',
+            'contratos', 'matriculas', 'breadcrumb', 'aguardandoCount', 'assinadosCount', 'totalCount', 'statusFiltro',
             'filters', 'itensFiltered', 'additionalFilters', 'nomeFiltro'
         ))->with('titulo', $this->titulo);
     }

@@ -7,6 +7,21 @@
     <x-page-title :title="$titulo" subtitle="Contratos gerados automaticamente a cada matrícula — assinatura digital no sistema ou por PDF anexado" />
 @stop
 
+@push('css')
+<style>
+    .ct-tabs { display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.9rem; padding-bottom:.7rem; border-bottom:1px solid #f1f5f9; }
+    .ct-tabs .ux-tab { display:inline-flex; align-items:center; gap:.4rem; padding:.38rem .9rem; border-radius:999px; border:1.5px solid #e2e8f0; background:#fff; font-size:.76rem; font-weight:700; color:#64748b; text-decoration:none; transition:all .13s; }
+    .ct-tabs .ux-tab:hover { border-color:#c7d2fe; color:#4f46e5; text-decoration:none; }
+    .ct-tabs .ux-tab.is-on { background:#4f46e5; border-color:#4f46e5; color:#fff; }
+    .ct-tabs .ux-tab-n { font-size:.64rem; font-weight:800; background:#f1f5f9; color:#64748b; border-radius:999px; padding:.1rem .45rem; }
+    .ct-tabs .ux-tab.is-on .ux-tab-n { background:rgba(255,255,255,.22); color:#fff; }
+    .ct-tabs .ux-tab--warn:hover { border-color:#fcd34d; color:#b45309; }
+    .ct-tabs .ux-tab--warn.is-on { background:#d97706; border-color:#d97706; }
+    .ct-tabs .ux-tab--ok:hover { border-color:#86efac; color:#15803d; }
+    .ct-tabs .ux-tab--ok.is-on { background:#16a34a; border-color:#16a34a; }
+</style>
+@endpush
+
 @section('content')
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -15,37 +30,20 @@
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
-    {{-- Cards clicaveis: filtram a lista por situacao --}}
-    <div class="row">
-        <div class="col-md-4 col-6">
-            <a href="{{ route('contrato.index', ['status' => 'pendente']) }}" class="text-decoration-none">
-                <div class="small-box bg-warning {{ ($statusFiltro ?? null) === 'pendente' ? 'elevation-3' : '' }}" style="{{ ($statusFiltro ?? null) === 'pendente' ? 'outline:3px solid #f59e0b;' : '' }}">
-                    <div class="inner">
-                        <h3>{{ $aguardandoCount }}</h3>
-                        <p>Aguardando assinatura</p>
-                    </div>
-                    <div class="icon"><i class="fas fa-file-signature"></i></div>
-                </div>
-            </a>
-        </div>
-        <div class="col-md-4 col-6">
-            <a href="{{ route('contrato.index', ['status' => 'assinado']) }}" class="text-decoration-none">
-                <div class="small-box bg-success {{ ($statusFiltro ?? null) === 'assinado' ? 'elevation-3' : '' }}" style="{{ ($statusFiltro ?? null) === 'assinado' ? 'outline:3px solid #16a34a;' : '' }}">
-                    <div class="inner">
-                        <h3>{{ $assinadosCount }}</h3>
-                        <p>Assinados</p>
-                    </div>
-                    <div class="icon"><i class="fas fa-check-double"></i></div>
-                </div>
-            </a>
-        </div>
-        @if($statusFiltro ?? null)
-            <div class="col-md-4 col-12 d-flex align-items-center">
-                <a href="{{ route('contrato.index') }}" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-times"></i> Limpar filtro ({{ $statusFiltro === 'pendente' ? 'aguardando assinatura' : 'assinados' }})
-                </a>
-            </div>
-        @endif
+    {{-- Abas-filtro por situacao, mesmo padrao das demais listas --}}
+    <div class="ct-tabs">
+        <a href="{{ route('contrato.index') }}" class="ux-tab {{ !($statusFiltro ?? null) ? 'is-on' : '' }}">
+            <i class="fa fa-list"></i> Todos
+            <span class="ux-tab-n">{{ $totalCount }}</span>
+        </a>
+        <a href="{{ route('contrato.index', ['status' => 'pendente']) }}" class="ux-tab ux-tab--warn {{ ($statusFiltro ?? null) === 'pendente' ? 'is-on' : '' }}">
+            <i class="fa fa-file-signature"></i> Aguardando assinatura
+            <span class="ux-tab-n">{{ $aguardandoCount }}</span>
+        </a>
+        <a href="{{ route('contrato.index', ['status' => 'assinado']) }}" class="ux-tab ux-tab--ok {{ ($statusFiltro ?? null) === 'assinado' ? 'is-on' : '' }}">
+            <i class="fa fa-check-double"></i> Assinados
+            <span class="ux-tab-n">{{ $assinadosCount }}</span>
+        </a>
     </div>
 
     <div class="card">
