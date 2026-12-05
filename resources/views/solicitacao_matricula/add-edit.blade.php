@@ -147,3 +147,40 @@
     </div>
 </form>
 @stop
+
+@push('js')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    function mascara(el, fn) {
+        if (!el) return;
+        function aplicar() {
+            var pos = el.selectionStart, antes = el.value;
+            el.value = fn(el.value.replace(/\D/g, ''));
+            if (document.activeElement === el && antes !== el.value) {
+                var diff = el.value.length - antes.length;
+                el.setSelectionRange(Math.max(0, pos + diff), Math.max(0, pos + diff));
+            }
+        }
+        el.addEventListener('input', aplicar);
+        aplicar();
+    }
+    function maskCpf(v) {
+        v = v.slice(0, 11);
+        if (v.length > 9) return v.replace(/^(\d{3})(\d{3})(\d{3})(\d{0,2}).*/, '$1.$2.$3-$4');
+        if (v.length > 6) return v.replace(/^(\d{3})(\d{3})(\d{0,3}).*/, '$1.$2.$3');
+        if (v.length > 3) return v.replace(/^(\d{3})(\d{0,3}).*/, '$1.$2');
+        return v;
+    }
+    function maskFone(v) {
+        v = v.slice(0, 11);
+        if (v.length <= 2) return v;
+        var ddd = v.slice(0, 2), resto = v.slice(2);
+        var parte1 = v.length > 10 ? 5 : 4;
+        if (resto.length <= parte1) return '(' + ddd + ') ' + resto;
+        return '(' + ddd + ') ' + resto.slice(0, parte1) + '-' + resto.slice(parte1);
+    }
+    mascara(document.querySelector('[name="cpf_responsavel"]'), maskCpf);
+    mascara(document.querySelector('[name="telefone_responsavel"]'), maskFone);
+});
+</script>
+@endpush
