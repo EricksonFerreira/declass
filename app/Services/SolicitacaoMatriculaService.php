@@ -131,6 +131,11 @@ class SolicitacaoMatriculaService extends AbstractBaseService
                 'updated_at' => now(),
             ]);
 
+            // acesso ao portal: usuarios do aluno e responsaveis (idempotente)
+            app(\App\Services\PortalAcessoService::class)->garantirAcessoDoAlunoEResponsaveis(
+                $aluno->fresh('responsaveis')
+            );
+
             $solicitacao->update([
                 'status' => 'aprovada',
                 'turma_id' => $turma->id,

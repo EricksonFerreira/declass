@@ -111,6 +111,14 @@ class MatriculaService extends AbstractBaseService
                 ->max('numero_chamada')) + 1;
         }
 
-        return parent::create($data);
+        $matricula = parent::create($data);
+
+        // acesso ao portal: cria usuarios do aluno e dos responsaveis (idempotente)
+        $aluno = \App\Models\Aluno::query()->with('responsaveis')->find($matricula->aluno_id);
+        if ($aluno) {
+            app(\App\Services\PortalAcessoService::class)->garantirAcessoDoAlunoEResponsaveis($aluno);
+        }
+
+        return $matricula;
     }
 }
