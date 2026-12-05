@@ -211,9 +211,9 @@
                                 </button>
                             @endcan
                             @can('aluno.responsavel.destroy')
-                                <form method="POST" action="{{ route('aluno.responsavel.destroy', [$aluno->id, $v->id]) }}" onsubmit="return confirm('Remover este vínculo?');" class="d-inline ml-1">
+                                <form method="POST" action="{{ route('aluno.responsavel.destroy', [$aluno->id, $v->id]) }}" class="d-inline ml-1">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-xs btn-outline-danger"><i class="fa fa-times"></i></button>
+                                    <button class="btn btn-xs btn-outline-danger" data-swal-confirm="O vínculo com {{ $v->pessoa_nome }} será removido. Esta ação não pode ser desfeita." data-swal-title="Remover este vínculo?" data-swal-confirm-text="Sim, remover" data-swal-color="#dc2626"><i class="fa fa-times"></i></button>
                                 </form>
                             @endcan
                         </div>
@@ -273,9 +273,9 @@
                             </details>
                             @endcan
                             @can('aluno.documento.destroy')
-                                <form method="POST" action="{{ route('aluno.documento.destroy', [$aluno->id, $doc->id]) }}" onsubmit="return confirm('Excluir este documento? O arquivo também será removido.');" class="d-inline ml-1">
+                                <form method="POST" action="{{ route('aluno.documento.destroy', [$aluno->id, $doc->id]) }}" class="d-inline ml-1">
                                     @csrf @method('DELETE')
-                                    <button class="btn btn-xs btn-outline-danger"><i class="fa fa-times"></i></button>
+                                    <button class="btn btn-xs btn-outline-danger" data-swal-confirm="O documento será excluído e o arquivo também será removido." data-swal-title="Excluir este documento?" data-swal-confirm-text="Sim, excluir" data-swal-color="#dc2626"><i class="fa fa-times"></i></button>
                                 </form>
                             @endcan
                         </div>
