@@ -34,7 +34,7 @@ class StoreUsuarioRequest extends FormRequest
 
         if (! $this->filled('role_id')) {
             $roleId = \App\Models\Regra::where('guard_name', 'web')
-                ->where('empresa_id', $this->user()?->empresa_id)
+                ->where('empresa_id', app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id)
                 ->where('name', 'membro')
                 ->value('id');
             $this->merge(['role_id' => $roleId]);

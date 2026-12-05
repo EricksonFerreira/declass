@@ -98,6 +98,12 @@ class PermissaoRotaService
             return null;
         }
 
+        // Perfis de acesso sao administracao de plataforma — somente
+        // superadmin, independente de pivots legados na role.
+        if (str_starts_with($routeName, 'regra.')) {
+            return 'Perfis de acesso sao exclusivos do superadmin.';
+        }
+
         if (! $user->hasPermissao($routeName)) {
             return 'Sem permissao para acessar esta acao.';
         }

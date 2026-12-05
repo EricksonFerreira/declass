@@ -16,7 +16,7 @@ class UpdateResponsavelRequest extends StoreResponsavelRequest
             ? Responsavel::query()->whereKey($responsavelId)->value('pessoa_id')
             : null;
 
-        $empresaId = $this->user()?->empresa_id;
+        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         $rules['cpf'] = [
             'nullable', 'string', 'max:20',

@@ -15,7 +15,7 @@ class StoreAtribuicaoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = $this->user()?->empresa_id;
+        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
         $turma = $this->route('turma');
         $turmaId = $turma instanceof \App\Models\Turma ? $turma->id : (int) $turma;
 

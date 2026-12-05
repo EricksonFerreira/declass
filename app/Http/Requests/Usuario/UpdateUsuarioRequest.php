@@ -40,7 +40,7 @@ class UpdateUsuarioRequest extends FormRequest
 
             if ($roleId <= 0) {
                 $roleId = (int) (\App\Models\Regra::where('guard_name', 'web')
-                    ->where('empresa_id', $this->user()?->empresa_id)
+                    ->where('empresa_id', app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id)
                     ->where('name', 'membro')
                     ->value('id') ?? 0);
             }

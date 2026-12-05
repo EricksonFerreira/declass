@@ -14,7 +14,7 @@ class UpdateAnoLetivoRequest extends StoreAnoLetivoRequest
         $anoLetivoId = $this->route('ano-letivo') ?? $this->route('ano_letivo');
         $registro = $anoLetivoId ? AnoLetivo::query()->find($anoLetivoId) : null;
 
-        $empresaId = $this->user()?->empresa_id;
+        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         $rules['ano'] = [
             'required', 'integer', 'between:2000,2100',

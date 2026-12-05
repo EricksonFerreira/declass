@@ -17,7 +17,7 @@ class UpdateAlunoRequest extends StoreAlunoRequest
             ? Aluno::query()->whereKey($alunoId)->value('pessoa_id')
             : null;
 
-        $empresaId = $this->user()?->empresa_id;
+        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         $rules['cpf'] = [
             'nullable', 'string', 'max:20',

@@ -19,12 +19,11 @@
     </div>
     <style>
         .espelhamento-banner {
-            position: fixed;
-            top: calc(3.5rem + 1px);
-            left: 0;
-            right: 0;
-            z-index: 1029;
-            height: 40px;
+            /* em fluxo: a navbar nao e fixa (layout_fixed_navbar desligado) —
+               fixed aqui fazia o banner flutuar sobre o conteudo ao rolar. */
+            position: relative;
+            z-index: 1;
+            min-height: 40px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -38,7 +37,5 @@
         .espelhamento-banner-texto { display: flex; align-items: center; min-width: 0; }
         .espelhamento-banner-texto span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .espelhamento-banner .btn { flex-shrink: 0; }
-        .content-wrapper, .main-footer { margin-top: 40px !important; }
-        .main-sidebar { top: calc(3.5rem + 1px + 40px) !important; }
     </style>
 @endif

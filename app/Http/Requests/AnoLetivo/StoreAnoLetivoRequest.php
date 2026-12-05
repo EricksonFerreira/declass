@@ -14,7 +14,7 @@ class StoreAnoLetivoRequest extends FormRequest
 
     public function rules(): array
     {
-        $empresaId = $this->user()?->empresa_id;
+        $empresaId = app(\App\Support\EmpresaContext::class)->empresaId() ?? $this->user()?->empresa_id;
 
         return [
             'escola_id' => [

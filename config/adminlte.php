@@ -595,7 +595,7 @@ return [
                             'text' => 'Perfis de Acesso',
                             'route' => 'regra.index',
                             'icon' => 'fas fa-user-shield',
-                            'can' => 'regra.index',
+                            'can' => 'acessar-superadmin',
                         ],
                     ],
                 ],
