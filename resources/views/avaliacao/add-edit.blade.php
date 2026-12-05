@@ -127,8 +127,7 @@
             </div>
 
             <div class="av-foot">
-                <a href="{{ url()->previous() }}" class="btn btn-secondary">Cancelar</a>
-                <div class="av-foot__nav">
+                <div class="av-foot__nav ml-auto">
                     <button type="button" class="btn btn-outline-secondary" id="btnVoltar" style="display:none;"><i class="fa fa-arrow-left mr-1"></i> Voltar</button>
                     <button type="button" class="btn btn-danger" id="btnProximo">Próximo <i class="fa fa-arrow-right ml-1"></i></button>
                     <button type="submit" class="btn btn-success" id="btnSalvar"><i class="fa fa-check mr-1"></i> Salvar avaliação</button>
