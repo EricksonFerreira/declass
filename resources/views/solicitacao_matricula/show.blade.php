@@ -4,27 +4,54 @@
 
 @section('content_header')
     <x-breadcrumb :breadcrumbs="$breadcrumb" />
+    <x-page-title :title="$titulo" subtitle="Detalhes da pré-matrícula" />
 @stop
 
 @push('css')
 <link href="{{ asset('css/select2.min.css') }}" rel="stylesheet" />
 <link href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@1.5.2/dist/select2-bootstrap4.min.css" rel="stylesheet" />
 <style>
-    .sm-divider-or { display:flex; align-items:center; gap:.6rem; color:#9ca3af; font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; margin:.9rem 0; }
-    .sm-divider-or::before, .sm-divider-or::after { content:''; flex:1; border-top:1px solid #eef1f6; }
-    .sm-status-lg { font-size:.95rem; font-weight:800; padding:.4rem .85rem; border-radius:8px; letter-spacing:.02em; }
+    /* Cards de secao (padrao uf-*) */
+    .uf-card { background: #fff; border: 1px solid #e8edf5; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); margin-bottom: 1rem; overflow: hidden; }
+    .uf-head { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.15rem; border-bottom: 1px solid #f1f5f9; background: #fbfcfe; }
+    .uf-head i.hd-ico { width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: .78rem; flex-shrink: 0; }
+    .uf-head .uf-t { font-size: .86rem; font-weight: 800; color: #0f172a; }
+    .uf-head .uf-s { font-size: .72rem; color: #94a3b8; }
+    .uf-ic--blue { background: #eff6ff; color: #3b82f6 !important; }
+    .uf-ic--green { background: #f0fdf4; color: #22c55e !important; }
+    .uf-ic--violet { background: #f5f3ff; color: #8b5cf6 !important; }
+    .uf-ic--amber { background: #fffbeb; color: #f59e0b !important; }
+    .uf-ic--red { background: #fef2f2; color: #ef4444 !important; }
+    .uf-body { padding: 1.1rem 1.15rem; }
+
+    /* Perfil */
     .sm-perfil { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
-    .sm-avatar { width:64px; height:64px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:700; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); flex-shrink:0; }
-    .sm-nome { font-size:1.15rem; font-weight:700; margin-bottom:2px; }
-    .sm-meta { font-size:.78rem; color:#6b7280; }
+    .sm-avatar { width:64px; height:64px; border-radius:18px; display:flex; align-items:center; justify-content:center; font-size:1.35rem; font-weight:700; color:#fff; background:linear-gradient(135deg,#2563eb,#7c3aed); flex-shrink:0; box-shadow:0 4px 12px rgba(79,70,229,.25); }
+    .sm-nome { font-size:1.15rem; font-weight:800; color:#0f172a; margin-bottom:2px; }
+    .sm-meta { font-size:.78rem; color:#64748b; }
     .sm-acoes { margin-left:auto; display:flex; gap:.35rem; flex-wrap:wrap; }
-    .sm-sec { font-size:.76rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6b7280; margin:1rem 0 .5rem; }
+    .sm-status-lg { font-size:.82rem; font-weight:800; padding:.4rem .85rem; border-radius:999px; letter-spacing:.02em; }
+
+    /* Blocos de informacao */
+    .sm-sec { font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin:1.1rem 0 .5rem; }
     .sm-sec:first-child { margin-top:0; }
-    .sm-info { display:grid; grid-template-columns:1fr; gap:.35rem; }
-    .sm-item { display:flex; gap:.55rem; align-items:flex-start; padding:.42rem .6rem; border:1px solid #eef1f6; border-radius:8px; background:#fff; }
-    .sm-item i { color:#2563eb; width:14px; margin-top:3px; text-align:center; }
-    .sm-item label { display:block; font-size:.62rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#9ca3af; margin:0; }
-    .sm-item span { font-size:.82rem; color:#1f2937; font-weight:600; }
+    .sm-info { display:grid; grid-template-columns:1fr; gap:.4rem; }
+    .sm-item { display:flex; gap:.55rem; align-items:flex-start; padding:.5rem .7rem; border:1.5px solid #eef2f7; border-radius:10px; background:#fbfcfe; transition:border-color .13s; }
+    .sm-item:hover { border-color:#dbe4f0; }
+    .sm-item > i { color:#3b82f6; width:14px; margin-top:3px; text-align:center; }
+    .sm-item label { display:block; font-size:.62rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#94a3b8; margin:0; }
+    .sm-item span { font-size:.82rem; color:#1e293b; font-weight:600; }
+
+    /* Formularios de decisao */
+    .uf-body .form-control { border-radius: 10px; border: 1.5px solid #e2e8f0; font-size: .85rem; }
+    .uf-body .form-control:focus { border-color: #93c5fd; box-shadow: 0 0 0 .15rem rgba(59,130,246,.12); }
+    .uf-body label { font-size: .78rem; font-weight: 700; color: #475569; }
+    .sm-divider-or { display:flex; align-items:center; gap:.6rem; color:#94a3b8; font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; margin:.9rem 0; font-weight:700; }
+    .sm-divider-or::before, .sm-divider-or::after { content:''; flex:1; border-top:1px solid #eef2f7; }
+    .sm-cta .btn { border-radius:999px; font-weight:700; }
+    .sm-warn { display:flex; align-items:flex-start; gap:.45rem; background:#fffbeb; border:1.5px solid #fde68a; border-radius:10px; padding:.55rem .8rem; font-size:.74rem; color:#92400e; margin-top:.55rem; }
+    .sm-warn i { color:#f59e0b; margin-top:.1rem; }
+    .select2-container--bootstrap4 .select2-selection { border-radius:10px !important; border:1.5px solid #e2e8f0 !important; min-height:38px; }
 </style>
 @endpush
 
@@ -39,9 +66,9 @@
     };
 @endphp
 
-{{-- Header --}}
-<div class="card">
-    <div class="card-body py-3 sm-perfil">
+{{-- Perfil --}}
+<div class="uf-card">
+    <div class="uf-body py-3 sm-perfil">
         <div class="sm-avatar">{{ $iniciais }}</div>
         <div>
             <div class="sm-nome">{{ $solicitacao->nome_aluno }}</div>
@@ -63,9 +90,15 @@
 
 <div class="row">
     <div class="col-md-7">
-        <div class="card">
-            <div class="card-header"><h3 class="card-title font-weight-bold"><i class="fa fa-file-signature mr-1"></i> Dados da solicitação</h3></div>
-            <div class="card-body">
+        <div class="uf-card">
+            <div class="uf-head">
+                <i class="hd-ico fa fa-file-signature uf-ic--blue"></i>
+                <div>
+                    <div class="uf-t">Dados da solicitação</div>
+                    <div class="uf-s">Aluno, vaga pretendida e responsável</div>
+                </div>
+            </div>
+            <div class="uf-body">
                 <div class="row">
                     <div class="col-md-6">
                         <div class="sm-sec"><i class="fa fa-child mr-1"></i> Aluno pretendido</div>
@@ -105,9 +138,15 @@
         </div>
 
         @if($solicitacao->status === 'aprovada')
-            <div class="card card-outline card-success">
-                <div class="card-header"><h3 class="card-title font-weight-bold"><i class="fa fa-check-circle text-success mr-1"></i> Resultado da aprovação</h3></div>
-                <div class="card-body">
+            <div class="uf-card">
+                <div class="uf-head">
+                    <i class="hd-ico fa fa-check-circle uf-ic--green"></i>
+                    <div>
+                        <div class="uf-t">Resultado da aprovação</div>
+                        <div class="uf-s">Registros gerados a partir desta solicitação</div>
+                    </div>
+                </div>
+                <div class="uf-body">
                     <div class="sm-info">
                         {!! $info('fa-user-check', 'Analisado por', e(($solicitacao->analista->name ?? '—').' em '.($solicitacao->analisada_em ?? '—'))) !!}
                         @if($solicitacao->aluno)
@@ -123,11 +162,16 @@
         @endif
 
         @if($solicitacao->status === 'recusada')
-            <div class="card card-outline card-danger">
-                <div class="card-header"><h3 class="card-title font-weight-bold"><i class="fa fa-times-circle text-danger mr-1"></i> Motivo da recusa</h3></div>
-                <div class="card-body">
-                    <p class="mb-1">{{ $solicitacao->motivo_recusa }}</p>
-                    <small class="text-muted">Por {{ $solicitacao->analista->name ?? '—' }} em {{ $solicitacao->analisada_em }}</small>
+            <div class="uf-card">
+                <div class="uf-head">
+                    <i class="hd-ico fa fa-times-circle uf-ic--red"></i>
+                    <div>
+                        <div class="uf-t">Motivo da recusa</div>
+                        <div class="uf-s">Por {{ $solicitacao->analista->name ?? '—' }} em {{ $solicitacao->analisada_em }}</div>
+                    </div>
+                </div>
+                <div class="uf-body">
+                    <p class="mb-0" style="font-size:.86rem;color:#334155;">{{ $solicitacao->motivo_recusa }}</p>
                 </div>
             </div>
         @endif
@@ -136,9 +180,15 @@
     <div class="col-md-5">
         @if($solicitacao->esta_pendente)
             @canany(['solicitacao_matricula.aprovar', 'solicitacao_matricula.recusar', 'solicitacao_matricula.cancelar'])
-                <div class="card card-outline card-success">
-                    <div class="card-header bg-success"><h3 class="card-title font-weight-bold text-white"><i class="fa fa-check-circle mr-1"></i> Aprovar solicitação</h3></div>
-                    <div class="card-body">
+                <div class="uf-card">
+                    <div class="uf-head">
+                        <i class="hd-ico fa fa-check-circle uf-ic--green"></i>
+                        <div>
+                            <div class="uf-t">Aprovar solicitação</div>
+                            <div class="uf-s">Cria aluno, matrícula e acessos ao portal</div>
+                        </div>
+                    </div>
+                    <div class="uf-body sm-cta">
                         <form method="POST" action="{{ route('solicitacao_matricula.aprovar', $solicitacao->id) }}">
                             @csrf
                             <div class="form-group">
@@ -160,14 +210,14 @@
                                 </select>
                                 <small class="text-muted">A lista exibe só turmas ativas de ano letivo vigente na escola da solicitação. A matrícula nasce ativa com o próximo número de chamada.</small>
                                 @if($solicitacao->turma && $solicitacao->turma->finalizada)
-                                    <div class="alert alert-warning py-2 mt-2 mb-0 small">
+                                    <div class="sm-warn">
                                         <i class="fa fa-exclamation-triangle"></i>
-                                        A turma de preferência <strong>{{ $solicitacao->turma->nome }}</strong> está inativa ou de ano letivo encerrado — escolha outra turma.
+                                        <span>A turma de preferência <strong>{{ $solicitacao->turma->nome }}</strong> está inativa ou de ano letivo encerrado — escolha outra turma.</span>
                                     </div>
                                 @elseif($semTurmasAtivas)
-                                    <div class="alert alert-warning py-2 mt-2 mb-0 small">
+                                    <div class="sm-warn">
                                         <i class="fa fa-exclamation-triangle"></i>
-                                        Nenhuma turma ativa nesta escola no momento.
+                                        <span>Nenhuma turma ativa nesta escola no momento.</span>
                                     </div>
                                 @endif
                             </div>
@@ -178,9 +228,15 @@
                     </div>
                 </div>
 
-                <div class="card card-outline card-danger">
-                    <div class="card-header"><h3 class="card-title font-weight-bold"><i class="fa fa-times-circle text-danger mr-1"></i> Recusar pré-matrícula</h3></div>
-                    <div class="card-body">
+                <div class="uf-card">
+                    <div class="uf-head">
+                        <i class="hd-ico fa fa-times-circle uf-ic--red"></i>
+                        <div>
+                            <div class="uf-t">Recusar ou cancelar</div>
+                            <div class="uf-s">Recusar nega a vaga; cancelar anula sem decisão</div>
+                        </div>
+                    </div>
+                    <div class="uf-body sm-cta">
                         <form method="POST" action="{{ route('solicitacao_matricula.recusar', $solicitacao->id) }}">
                             @csrf
                             <div class="form-group">
