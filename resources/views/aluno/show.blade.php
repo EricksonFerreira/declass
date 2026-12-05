@@ -26,6 +26,53 @@
     .as-item span { font-size:.82rem; color:#1f2937; font-weight:600; }
     .as-resp, .as-doc { border:1px solid #eef1f6; border-radius:10px; padding:.65rem .8rem; margin-bottom:.55rem; }
     .as-resp:hover, .as-doc:hover { background:#f8fafc; }
+
+    /* Drawer de edicao do vinculo */
+    .resp-drawer-overlay { position:fixed; inset:0; background:rgba(15,23,42,.45); backdrop-filter:blur(2px); z-index:1040; opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; }
+    .resp-drawer-overlay.open { opacity:1; visibility:visible; }
+    .resp-drawer { position:fixed; top:0; right:-440px; width:420px; max-width:92vw; height:100vh; background:#fff; z-index:1050; box-shadow:-8px 0 32px rgba(15,23,42,.14); transition:right .3s cubic-bezier(.32,.72,0,1); display:flex; flex-direction:column; }
+    .resp-drawer.open { right:0; }
+    .resp-drawer .rd-head { display:flex; align-items:center; gap:.6rem; padding:1rem 1.15rem; border-bottom:1px solid #f1f5f9; background:#fbfcfe; }
+    .resp-drawer .rd-ico { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:.85rem; background:#eff6ff; color:#3b82f6; flex-shrink:0; }
+    .resp-drawer .rd-t { font-size:.92rem; font-weight:800; color:#0f172a; }
+    .resp-drawer .rd-s { font-size:.72rem; color:#94a3b8; }
+    .resp-drawer .rd-close { margin-left:auto; width:30px; height:30px; border-radius:8px; border:1.5px solid #e2e8f0; background:#fff; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s; }
+    .resp-drawer .rd-close:hover { background:#f1f5f9; color:#0f172a; }
+    .resp-drawer .rd-body { flex:1; overflow-y:auto; padding:1.1rem 1.15rem; }
+    .resp-drawer .rd-foot { padding:.9rem 1.15rem; border-top:1px solid #f1f5f9; background:#fbfcfe; display:flex; gap:.5rem; justify-content:flex-end; }
+    .resp-drawer .rd-foot .btn { border-radius:999px; font-weight:700; }
+
+    .rd-perfil { display:flex; align-items:center; gap:.75rem; padding:.75rem .85rem; border:1.5px solid #eef2f7; border-radius:12px; background:#fbfcfe; margin-bottom:1rem; }
+    .rd-avatar { width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:.95rem; color:#fff; background:linear-gradient(135deg,#0ea5e9,#6366f1); flex-shrink:0; }
+    .rd-perfil-nome { font-size:.9rem; font-weight:800; color:#0f172a; line-height:1.2; }
+    .rd-perfil-meta { font-size:.72rem; color:#64748b; margin-top:2px; }
+
+    .rd-sec { font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin:1rem 0 .5rem; }
+    .rd-sec:first-child { margin-top:0; }
+    .rd-switch { display:flex; align-items:center; justify-content:space-between; gap:.7rem; padding:.6rem .75rem; border:1.5px solid #eef2f7; border-radius:10px; background:#fff; margin-bottom:.45rem; cursor:pointer; transition:border-color .15s; }
+    .rd-switch:hover { border-color:#dbe4f0; }
+    .rd-switch .rs-label { font-size:.82rem; font-weight:700; color:#334155; }
+    .rd-switch .rs-desc { font-size:.68rem; color:#94a3b8; display:block; font-weight:500; }
+    .rd-switch input { position:absolute; opacity:0; pointer-events:none; }
+    .rd-switch .rs-track { width:38px; height:22px; border-radius:999px; background:#e2e8f0; position:relative; transition:background .18s; flex-shrink:0; }
+    .rd-switch .rs-track::after { content:''; position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(15,23,42,.2); transition:left .18s; }
+    .rd-switch input:checked + .rs-track { background:#3b82f6; }
+    .rd-switch input:checked + .rs-track::after { left:19px; }
+    .rd-switch.rs-green input:checked + .rs-track { background:#22c55e; }
+    .rd-switch.rs-violet input:checked + .rs-track { background:#8b5cf6; }
+    .resp-drawer .form-control { border-radius:10px; border:1.5px solid #e2e8f0; font-size:.85rem; }
+    .resp-drawer .form-control:focus { border-color:#93c5fd; box-shadow:0 0 0 .15rem rgba(59,130,246,.12); }
+    .resp-drawer label.rd-lbl { font-size:.78rem; font-weight:700; color:#475569; }
+    .resp-drawer.rd-wide { width:600px; right:-640px; }
+    .resp-drawer.rd-wide.open { right:0; }
+    .rd-file { border:1.5px dashed #cbd5e1; border-radius:12px; padding:.9rem; text-align:center; cursor:pointer; transition:all .15s; background:#fbfcfe; display:block; }
+    .rd-file:hover { border-color:#93c5fd; background:#eff6ff; }
+    .rd-file i { font-size:1.3rem; color:#3b82f6; display:block; margin-bottom:.25rem; }
+    .rd-file .rf-t { font-size:.82rem; font-weight:700; color:#334155; }
+    .rd-file .rf-s { font-size:.68rem; color:#94a3b8; }
+    .rd-file input { display:none; }
+    .rd-hint { display:flex; align-items:flex-start; gap:.45rem; background:#f8fafc; border:1.5px dashed #e2e8f0; border-radius:10px; padding:.55rem .8rem; font-size:.72rem; color:#64748b; margin-bottom:.9rem; }
+    .rd-hint i { color:#8b5cf6; margin-top:.1rem; }
 </style>
 @endpush
 
@@ -141,31 +188,18 @@
                         </div>
                         <div class="text-nowrap ml-2">
                             @can('aluno.responsavel.update')
-                            <details class="d-inline-block">
-                                <summary class="btn btn-xs btn-outline-secondary" style="cursor:pointer;list-style:none;">Editar</summary>
-                                <form method="POST" action="{{ route('aluno.responsavel.update', [$aluno->id, $v->id]) }}" class="mt-2" style="min-width:220px;">
-                                    @csrf @method('PUT')
-                                    <div class="form-check">
-                                        <input type="hidden" name="principal" value="0">
-                                        <input type="checkbox" name="principal" value="1" class="form-check-input" id="vp{{ $v->id }}" {{ $v->principal ? 'checked' : '' }}>
-                                        <label class="form-check-label" for="vp{{ $v->id }}">Principal</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input type="hidden" name="pode_retirar" value="0">
-                                        <input type="checkbox" name="pode_retirar" value="1" class="form-check-input" id="vr{{ $v->id }}" {{ $v->pode_retirar ? 'checked' : '' }}>
-                                        <label class="form-check-label" for="vr{{ $v->id }}">Pode retirar</label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input type="hidden" name="autoriza_contato" value="0">
-                                        <input type="checkbox" name="autoriza_contato" value="1" class="form-check-input" id="vc{{ $v->id }}" {{ $v->autoriza_contato ? 'checked' : '' }}>
-                                        <label class="form-check-label" for="vc{{ $v->id }}">Autoriza contato</label>
-                                    </div>
-                                    <div class="form-group mt-1 mb-1">
-                                        <input name="restricoes" class="form-control form-control-sm" placeholder="Restrições" value="{{ $v->restricoes }}">
-                                    </div>
-                                    <button class="btn btn-xs btn-primary btn-block">Salvar</button>
-                                </form>
-                            </details>
+                                <button type="button" class="btn btn-xs btn-outline-primary btn-editar-vinculo"
+                                    data-url="{{ route('aluno.responsavel.update', [$aluno->id, $v->id]) }}"
+                                    data-nome="{{ $v->pessoa_nome }}"
+                                    data-tipo="{{ $tiposResponsavel[$v->tipo] ?? $v->tipo }}"
+                                    data-iniciais="{{ collect(explode(' ', trim($v->pessoa_nome ?? '?')))->filter()->map(fn ($s) => mb_strtoupper(mb_substr($s, 0, 1)))->take(2)->implode('') }}"
+                                    data-principal="{{ $v->principal ? 1 : 0 }}"
+                                    data-retirar="{{ $v->pode_retirar ? 1 : 0 }}"
+                                    data-contato="{{ $v->autoriza_contato ? 1 : 0 }}"
+                                    data-restricoes="{{ $v->restricoes }}"
+                                    data-observacoes="{{ $v->observacoes }}">
+                                    <i class="fa fa-pen mr-1"></i>Editar
+                                </button>
                             @endcan
                             @can('aluno.responsavel.destroy')
                                 <form method="POST" action="{{ route('aluno.responsavel.destroy', [$aluno->id, $v->id]) }}" onsubmit="return confirm('Remover este vínculo?');" class="d-inline ml-1">
@@ -279,32 +313,10 @@
                 @endforelse
 
                 @can('aluno.documento.store')
-                    <div class="border rounded p-3 mt-3" style="background:#f8fafc;">
-                        <div class="as-sec"><i class="fa fa-upload mr-1"></i> Anexar documento</div>
-                        <form method="POST" action="{{ route('aluno.documento.store', $aluno->id) }}" enctype="multipart/form-data">
-                            @csrf
-                            <div class="row">
-                                <div class="col-md-4">
-                                    <select name="tipo" class="form-control form-control-sm" required>
-                                        <option value="">Tipo do documento...</option>
-                                        @foreach($tiposDocumento as $tk => $tl)
-                                            <option value="{{ $tk }}">{{ $tl }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <input name="titulo" class="form-control form-control-sm" placeholder="Título (ex.: RG frente)" required maxlength="150">
-                                </div>
-                                <div class="col-md-4">
-                                    <input name="descricao" class="form-control form-control-sm" placeholder="Descrição (opcional)" maxlength="2000">
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center mt-2">
-                                <input type="file" name="arquivo" class="form-control-file form-control-sm" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
-                                <small class="text-muted ml-auto mr-2">PDF, imagem ou Word — máx. 10 MB</small>
-                                <button class="btn btn-sm btn-primary">Anexar</button>
-                            </div>
-                        </form>
+                    <div class="text-center mt-3 pt-3 border-top">
+                        <button type="button" class="btn btn-primary btn-sm btn-abrir-drawer" data-drawer="#drawerDocumento">
+                            <i class="fa fa-upload mr-1"></i> Anexar documento
+                        </button>
                     </div>
                 @endcan
             </div>
@@ -343,7 +355,7 @@
                         </div>
                     </div>
                     @can('saude.update')
-                        <button type="button" class="btn btn-warning btn-sm mt-3" data-toggle="modal" data-target="#modalSaude">
+                        <button type="button" class="btn btn-warning btn-sm mt-3 btn-abrir-drawer" data-drawer="#drawerSaude">
                             <i class="fa fa-edit"></i> Editar ficha
                         </button>
                     @endcan
@@ -352,7 +364,7 @@
                         <i class="fa fa-notes-medical fa-2x text-muted mb-2 d-block"></i>
                         <p class="text-muted">Ficha de saúde ainda não preenchida.</p>
                         @can('saude.update')
-                            <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalSaude">
+                            <button type="button" class="btn btn-primary btn-sm btn-abrir-drawer" data-drawer="#drawerSaude">
                                 <i class="fa fa-plus mr-1"></i> Preencher ficha
                             </button>
                         @endcan
@@ -364,80 +376,196 @@
     </div>
 </div>
 
-@can('saude.update')
-<div class="modal fade" id="modalSaude" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <form method="POST" action="{{ route('saude.update', $aluno->id) }}" class="modal-content">
-            @csrf
-            @method('PUT')
-            <input type="hidden" name="voltar" value="aluno">
-            <div class="modal-header">
-                <h5 class="modal-title"><i class="fa fa-notes-medical mr-1"></i> Ficha de Saúde — {{ $p->nome ?? 'Aluno' }}</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Fechar"><span aria-hidden="true">&times;</span></button>
-            </div>
-            <div class="modal-body">
-                @if($errors->any() && old('voltar') === 'aluno')
-                    <div class="alert alert-danger py-2 small">
-                        <ul class="mb-0 pl-3">
-                            @foreach($errors->all() as $err)
-                                <li>{{ $err }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-                <div class="alert alert-info py-2 small">
-                    <i class="fa fa-info-circle"></i>
-                    Alergias, medicamentos e condições crônicas ficam visíveis para a equipe pedagógica.
-                </div>
-                <div class="row">
-                    <div class="col-md-3">
-                        <x-form-select name="tipo_sanguineo" label="Tipo sanguíneo" :options="['' => '—'] + $tiposSanguineos" :selected="old('tipo_sanguineo', $ficha->tipo_sanguineo ?? '')" />
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4">
-                        <label class="form-label">Alergias</label>
-                        <textarea name="alergias" class="form-control" rows="3" maxlength="4000"
-                            placeholder="Ex.: amendoim, poeira, medicamentos...">{{ old('alergias', $ficha->alergias ?? '') }}</textarea>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Medicamentos em uso</label>
-                        <textarea name="medicamentos" class="form-control" rows="3" maxlength="4000"
-                            placeholder="Ex.: bombinha de asma, insulina...">{{ old('medicamentos', $ficha->medicamentos ?? '') }}</textarea>
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Condições crônicas</label>
-                        <textarea name="condicoes_cronicas" class="form-control" rows="3" maxlength="4000"
-                            placeholder="Ex.: asma, diabetes, epilepsia, TEA...">{{ old('condicoes_cronicas', $ficha->condicoes_cronicas ?? '') }}</textarea>
-                    </div>
-                </div>
-                <hr>
-                <h6 class="font-weight-bold">Contato de emergência</h6>
-                <div class="row">
-                    <div class="col-md-5">
-                        <x-form-input name="contato_emergencia_nome" label="Nome" :value="old('contato_emergencia_nome', $ficha->contato_emergencia_nome ?? '')" maxlength="190" />
-                    </div>
-                    <div class="col-md-3">
-                        <x-form-input name="contato_emergencia_parentesco" label="Parentesco" :value="old('contato_emergencia_parentesco', $ficha->contato_emergencia_parentesco ?? '')" maxlength="60" placeholder="Ex.: mãe, tio" />
-                    </div>
-                    <div class="col-md-4">
-                        <x-form-input name="contato_emergencia_telefone" label="Telefone" :value="old('contato_emergencia_telefone', $ficha->contato_emergencia_telefone ?? '')" maxlength="30" placeholder="(00) 00000-0000" />
-                    </div>
-                </div>
-                <div class="row mt-2">
-                    <div class="col-md-12">
-                        <label class="form-label">Observações</label>
-                        <textarea name="observacoes" class="form-control" rows="2" maxlength="4000"
-                            placeholder="Informações complementares para a equipe...">{{ old('observacoes', $ficha->observacoes ?? '') }}</textarea>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-dismiss="modal">Fechar</button>
-                <button type="submit" class="btn btn-primary btn-sm">Salvar ficha</button>
-            </div>
-        </form>
+{{-- Overlay compartilhado dos drawers --}}
+<div class="resp-drawer-overlay" id="drawerOverlay"></div>
+
+@can('aluno.responsavel.update')
+{{-- Drawer: editar vinculo do responsavel --}}
+<div class="resp-drawer" id="drawerVinculo" aria-hidden="true">
+    <div class="rd-head">
+        <i class="rd-ico fa fa-user-friends"></i>
+        <div>
+            <div class="rd-t">Editar vínculo</div>
+            <div class="rd-s">Permissões do responsável sobre o aluno</div>
+        </div>
+        <button type="button" class="rd-close" data-fechar-drawer><i class="fa fa-times"></i></button>
     </div>
+    <form method="POST" id="formVinculo" action="">
+        @csrf @method('PUT')
+        <div class="rd-body">
+            <div class="rd-perfil">
+                <div class="rd-avatar" id="dvIniciais">?</div>
+                <div>
+                    <div class="rd-perfil-nome" id="dvNome">—</div>
+                    <div class="rd-perfil-meta"><span class="badge badge-info" id="dvTipo">—</span></div>
+                </div>
+            </div>
+
+            <div class="rd-sec"><i class="fa fa-toggle-on mr-1"></i> Permissões</div>
+            <label class="rd-switch rs-green">
+                <span><span class="rs-label">Responsável principal</span><span class="rs-desc">Contato prioritário da escola</span></span>
+                <input type="hidden" name="principal" value="0">
+                <input type="checkbox" name="principal" value="1" id="dvPrincipal">
+                <span class="rs-track"></span>
+            </label>
+            <label class="rd-switch">
+                <span><span class="rs-label">Pode retirar o aluno</span><span class="rs-desc">Autorizado a buscar na saída</span></span>
+                <input type="hidden" name="pode_retirar" value="0">
+                <input type="checkbox" name="pode_retirar" value="1" id="dvRetirar">
+                <span class="rs-track"></span>
+            </label>
+            <label class="rd-switch rs-violet">
+                <span><span class="rs-label">Autoriza contato</span><span class="rs-desc">Aceita comunicações da escola</span></span>
+                <input type="hidden" name="autoriza_contato" value="0">
+                <input type="checkbox" name="autoriza_contato" value="1" id="dvContato">
+                <span class="rs-track"></span>
+            </label>
+
+            <div class="rd-sec"><i class="fa fa-ban mr-1"></i> Restrições e observações</div>
+            <div class="form-group">
+                <label class="rd-lbl" for="dvRestricoes">Restrições</label>
+                <input name="restricoes" id="dvRestricoes" class="form-control" placeholder="Ex.: não autorizado a retirar o aluno" maxlength="2000">
+            </div>
+            <div class="form-group mb-0">
+                <label class="rd-lbl" for="dvObs">Observações</label>
+                <textarea name="observacoes" id="dvObs" class="form-control" rows="2" maxlength="2000" placeholder="Anotações internas sobre este vínculo..."></textarea>
+            </div>
+        </div>
+        <div class="rd-foot">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-fechar-drawer>Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-check mr-1"></i> Salvar vínculo</button>
+        </div>
+    </form>
+</div>
+@endcan
+
+@can('aluno.documento.store')
+{{-- Drawer: anexar documento --}}
+<div class="resp-drawer" id="drawerDocumento" aria-hidden="true">
+    <div class="rd-head">
+        <i class="rd-ico fa fa-file-upload" style="background:#f0fdf4;color:#22c55e;"></i>
+        <div>
+            <div class="rd-t">Anexar documento</div>
+            <div class="rd-s">Envie um arquivo do aluno</div>
+        </div>
+        <button type="button" class="rd-close" data-fechar-drawer><i class="fa fa-times"></i></button>
+    </div>
+    <form method="POST" action="{{ route('aluno.documento.store', $aluno->id) }}" enctype="multipart/form-data">
+        @csrf
+        <div class="rd-body">
+            <div class="rd-hint">
+                <i class="fa fa-info-circle"></i>
+                <span>PDF, imagem ou Word — máximo de 10 MB por arquivo. O documento fica disponível na ficha do aluno.</span>
+            </div>
+            <div class="form-group">
+                <label class="rd-lbl">Tipo do documento <span class="text-danger">*</span></label>
+                <select name="tipo" class="form-control" required>
+                    <option value="">Selecione...</option>
+                    @foreach($tiposDocumento as $tk => $tl)
+                        <option value="{{ $tk }}">{{ $tl }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="rd-lbl">Título <span class="text-danger">*</span></label>
+                <input name="titulo" class="form-control" placeholder="Ex.: RG frente" required maxlength="150">
+            </div>
+            <div class="form-group">
+                <label class="rd-lbl">Descrição</label>
+                <input name="descricao" class="form-control" placeholder="Opcional" maxlength="2000">
+            </div>
+            <div class="form-group mb-0">
+                <label class="rd-lbl">Arquivo <span class="text-danger">*</span></label>
+                <label class="rd-file mb-0" id="docFileDrop">
+                    <i class="fa fa-cloud-upload-alt"></i>
+                    <span class="rf-t" id="docFileLabel">Clique para escolher o arquivo</span>
+                    <span class="rf-s">.pdf, .jpg, .jpeg, .png, .doc, .docx</span>
+                    <input type="file" name="arquivo" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                </label>
+            </div>
+        </div>
+        <div class="rd-foot">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-fechar-drawer>Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-upload mr-1"></i> Anexar</button>
+        </div>
+    </form>
+</div>
+@endcan
+
+@can('saude.update')
+{{-- Drawer: ficha de saude --}}
+<div class="resp-drawer rd-wide" id="drawerSaude" aria-hidden="true">
+    <div class="rd-head">
+        <i class="rd-ico fa fa-notes-medical" style="background:#fef2f2;color:#ef4444;"></i>
+        <div>
+            <div class="rd-t">Ficha de Saúde</div>
+            <div class="rd-s">{{ $p->nome ?? 'Aluno' }}</div>
+        </div>
+        <button type="button" class="rd-close" data-fechar-drawer><i class="fa fa-times"></i></button>
+    </div>
+    <form method="POST" action="{{ route('saude.update', $aluno->id) }}">
+        @csrf
+        @method('PUT')
+        <input type="hidden" name="voltar" value="aluno">
+        <div class="rd-body">
+            @if($errors->any() && old('voltar') === 'aluno')
+                <div class="alert alert-danger py-2 small">
+                    <ul class="mb-0 pl-3">
+                        @foreach($errors->all() as $err)
+                            <li>{{ $err }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            <div class="rd-hint">
+                <i class="fa fa-info-circle"></i>
+                <span>Alergias, medicamentos e condições crônicas ficam visíveis para a equipe pedagógica.</span>
+            </div>
+
+            <div class="rd-sec"><i class="fa fa-heartbeat mr-1"></i> Saúde</div>
+            <div class="form-group" style="max-width:220px;">
+                <x-form-select name="tipo_sanguineo" label="Tipo sanguíneo" :options="['' => '—'] + $tiposSanguineos" :selected="old('tipo_sanguineo', $ficha->tipo_sanguineo ?? '')" />
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <label class="rd-lbl">Alergias</label>
+                    <textarea name="alergias" class="form-control" rows="3" maxlength="4000"
+                        placeholder="Ex.: amendoim, poeira, medicamentos...">{{ old('alergias', $ficha->alergias ?? '') }}</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="rd-lbl">Medicamentos em uso</label>
+                    <textarea name="medicamentos" class="form-control" rows="3" maxlength="4000"
+                        placeholder="Ex.: bombinha de asma, insulina...">{{ old('medicamentos', $ficha->medicamentos ?? '') }}</textarea>
+                </div>
+                <div class="col-md-4">
+                    <label class="rd-lbl">Condições crônicas</label>
+                    <textarea name="condicoes_cronicas" class="form-control" rows="3" maxlength="4000"
+                        placeholder="Ex.: asma, diabetes, epilepsia, TEA...">{{ old('condicoes_cronicas', $ficha->condicoes_cronicas ?? '') }}</textarea>
+                </div>
+            </div>
+
+            <div class="rd-sec"><i class="fa fa-phone mr-1"></i> Contato de emergência</div>
+            <div class="row">
+                <div class="col-md-5">
+                    <x-form-input name="contato_emergencia_nome" label="Nome" :value="old('contato_emergencia_nome', $ficha->contato_emergencia_nome ?? '')" maxlength="190" />
+                </div>
+                <div class="col-md-3">
+                    <x-form-input name="contato_emergencia_parentesco" label="Parentesco" :value="old('contato_emergencia_parentesco', $ficha->contato_emergencia_parentesco ?? '')" maxlength="60" placeholder="Ex.: mãe, tio" />
+                </div>
+                <div class="col-md-4">
+                    <x-form-input name="contato_emergencia_telefone" label="Telefone" :value="old('contato_emergencia_telefone', $ficha->contato_emergencia_telefone ?? '')" maxlength="30" placeholder="(00) 00000-0000" />
+                </div>
+            </div>
+
+            <div class="rd-sec"><i class="fa fa-sticky-note mr-1"></i> Observações</div>
+            <textarea name="observacoes" class="form-control" rows="2" maxlength="4000"
+                placeholder="Informações complementares para a equipe...">{{ old('observacoes', $ficha->observacoes ?? '') }}</textarea>
+        </div>
+        <div class="rd-foot">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-fechar-drawer>Fechar</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-check mr-1"></i> Salvar ficha</button>
+        </div>
+    </form>
 </div>
 @endcan
 
@@ -487,10 +615,64 @@ $(function () {
         $('a[data-toggle="tab"][href="#as-saude"]').tab('show');
     });
     @if($errors->any() && old('voltar') === 'aluno')
-        // Erro de validacao do form da ficha: reabre aba e modal com os campos
+        // Erro de validacao do form da ficha: reabre aba e drawer com os campos
         $('a[data-toggle="tab"][href="#as-saude"]').tab('show');
-        $('#modalSaude').modal('show');
+        abrirDrawer('#drawerSaude');
     @endif
+});
+</script>
+<script>
+// Drawers laterais do perfil do aluno
+function abrirDrawer(sel) {
+    var d = document.querySelector(sel);
+    if (!d) return;
+    document.getElementById('drawerOverlay').classList.add('open');
+    d.classList.add('open');
+    document.body.style.overflow = 'hidden';
+}
+function fecharDrawers() {
+    document.getElementById('drawerOverlay').classList.remove('open');
+    document.querySelectorAll('.resp-drawer.open').forEach(function (d) { d.classList.remove('open'); });
+    document.body.style.overflow = '';
+}
+document.addEventListener('click', function (e) {
+    var abrir = e.target.closest('.btn-abrir-drawer');
+    if (abrir) { abrirDrawer(abrir.dataset.drawer); return; }
+    if (e.target.closest('[data-fechar-drawer]') || e.target.id === 'drawerOverlay') { fecharDrawers(); }
+});
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') fecharDrawers();
+});
+
+// Drawer de edicao do vinculo: preenche dados do responsavel clicado
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-editar-vinculo');
+    if (!btn) return;
+    var d = btn.dataset;
+    document.getElementById('formVinculo').action = d.url;
+    document.getElementById('dvIniciais').textContent = d.iniciais || '?';
+    document.getElementById('dvNome').textContent = d.nome || '—';
+    document.getElementById('dvTipo').textContent = d.tipo || '—';
+    document.getElementById('dvPrincipal').checked = d.principal === '1';
+    document.getElementById('dvRetirar').checked = d.retirar === '1';
+    document.getElementById('dvContato').checked = d.contato === '1';
+    document.getElementById('dvRestricoes').value = d.restricoes || '';
+    document.getElementById('dvObs').value = d.observacoes || '';
+    abrirDrawer('#drawerVinculo');
+});
+
+// Upload de documento: mostra o nome do arquivo escolhido
+document.addEventListener('change', function (e) {
+    if (e.target.matches('#drawerDocumento input[type="file"]')) {
+        var lbl = document.getElementById('docFileLabel');
+        if (e.target.files.length) {
+            lbl.textContent = e.target.files[0].name;
+            document.getElementById('docFileDrop').style.borderColor = '#22c55e';
+            document.getElementById('docFileDrop').style.background = '#f0fdf4';
+        } else {
+            lbl.textContent = 'Clique para escolher o arquivo';
+        }
+    }
 });
 </script>
 @endpush
