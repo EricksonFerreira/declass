@@ -12,6 +12,13 @@
     <style>
         .mat-cards.ux-cards { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
         .mat-cards .ux-card__avatar img { width:100%; height:100%; border-radius:50%; object-fit:cover; display:block; }
+        .mat-ctr { display:inline-flex; align-items:center; gap:.3rem; font-size:.66rem; font-weight:700; border-radius:999px; padding:2px 9px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+        .mat-ctr--warning { background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
+        .mat-ctr--success { background:#f0fdf4; color:#15803d; border:1px solid #bbf7d0; }
+        .mat-ctr--secondary { background:#f8fafc; color:#64748b; border:1px solid #e2e8f0; }
+        .mat-ctr-spacer { flex:1; }
+        .mat-ctr-ico { border-radius:999px; }
+        .mat-cards .ux-card__title { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.25; }
     </style>
 @endpush
 
@@ -54,7 +61,7 @@
                         </div>
                         <div class="ux-card__badges">
                             <span class="ux-card__badge {{ $statusBadge[$matricula->status] ?? 'ux-card__badge--gray' }}">{{ $matricula->status_label }}</span>
-                            <span class="badge badge-{{ $matricula->contrato_situacao_cor }} ml-1" title="{{ $matricula->contrato_situacao_label }}"><i class="fas fa-file-signature"></i> {{ $matricula->contrato_situacao_label }}</span>
+                            <span class="badge badge-{{ $matricula->contrato_situacao_cor }} ml-1 mat-ctr-ico" title="{{ $matricula->contrato_situacao_label }}" data-toggle="tooltip"><i class="fas fa-file-signature"></i></span>
                         </div>
                     </div>
                     <div class="ux-card__meta">
@@ -68,6 +75,10 @@
                         </div>
                     </div>
                     <div class="ux-card__foot">
+                        <span class="mat-ctr mat-ctr--{{ $matricula->contrato_situacao_cor }}" title="{{ $matricula->contrato_situacao_label }}">
+                            <i class="fas fa-file-signature"></i> {{ $matricula->contrato_situacao_label }}
+                        </span>
+                        <span class="mat-ctr-spacer"></span>
                         @can('matricula.edit')
                             <a href="{{ route('matricula.edit', $matricula->id) }}" class="btn btn-xs btn-warning" title="Editar"><i class="fa fa-edit"></i></a>
                         @endcan
