@@ -4,7 +4,6 @@
 
 @section('content_header')
     <x-breadcrumb :breadcrumbs="$breadcrumb" />
-    <x-page-title :title="$titulo" subtitle="Detalhes da pré-matrícula" />
 @stop
 
 @push('css')
@@ -79,9 +78,10 @@
             </div>
         </div>
         <div class="sm-acoes">
+            <a href="{{ route('solicitacao_matricula.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left"></i> Voltar</a>
             @if($solicitacao->esta_pendente)
                 @can('solicitacao_matricula.edit')
-                    <a href="{{ route('solicitacao_matricula.edit', $solicitacao->id) }}" class="btn btn-warning btn-sm"><i class="fa fa-edit"></i> Editar</a>
+                    <a href="{{ route('solicitacao_matricula.edit', $solicitacao->id) }}" class="btn btn-outline-warning btn-sm"><i class="fa fa-edit"></i> Editar</a>
                 @endcan
             @endif
         </div>
@@ -137,7 +137,19 @@
             </div>
         </div>
 
-        @if($solicitacao->status === 'aprovada')
+                                @if($solicitacao->matricula)
+                            {!! $info('fa-id-card', 'Matrícula', e($solicitacao->matricula->turma->nome ?? '—').' <span class="badge badge-success">'.e(ucfirst($solicitacao->matricula->status)).'</span> <small class="text-muted">· chamada '.e($solicitacao->matricula->numero_chamada).'</small>') !!}
+                        @endif
+                        {!! $info('fa-user-friends', 'Responsável', e($solicitacao->responsavel->pessoa->nome ?? '—')) !!}
+                    </div>
+                </div>
+            </div>
+        @endif
+
+            </div>
+
+    <div class="col-md-5">
+@if($solicitacao->status === 'aprovada')
             <div class="uf-card">
                 <div class="uf-head">
                     <i class="hd-ico fa fa-check-circle uf-ic--green"></i>
@@ -152,16 +164,7 @@
                         @if($solicitacao->aluno)
                             {!! $info('fa-user-graduate', 'Aluno criado', '<a href="'.route('aluno.show', $solicitacao->aluno_id).'">'.e($solicitacao->aluno->nome).'</a> <small class="text-muted">RA '.e($solicitacao->aluno->registro_academico ?? '—').'</small>') !!}
                         @endif
-                        @if($solicitacao->matricula)
-                            {!! $info('fa-id-card', 'Matrícula', e($solicitacao->matricula->turma->nome ?? '—').' <span class="badge badge-success">'.e(ucfirst($solicitacao->matricula->status)).'</span> <small class="text-muted">· chamada '.e($solicitacao->matricula->numero_chamada).'</small>') !!}
-                        @endif
-                        {!! $info('fa-user-friends', 'Responsável', e($solicitacao->responsavel->pessoa->nome ?? '—')) !!}
-                    </div>
-                </div>
-            </div>
-        @endif
-
-        @if($solicitacao->status === 'recusada')
+@if($solicitacao->status === 'recusada')
             <div class="uf-card">
                 <div class="uf-head">
                     <i class="hd-ico fa fa-times-circle uf-ic--red"></i>
@@ -175,9 +178,6 @@
                 </div>
             </div>
         @endif
-    </div>
-
-    <div class="col-md-5">
         @if($solicitacao->esta_pendente)
             @canany(['solicitacao_matricula.aprovar', 'solicitacao_matricula.recusar', 'solicitacao_matricula.cancelar'])
                 <div class="uf-card">
