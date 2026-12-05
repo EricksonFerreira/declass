@@ -97,13 +97,23 @@
     tr.js-reg-detail:hover > td { background:#f4f7fe; }
     article.js-reg-detail { transition: box-shadow .18s, transform .18s; }
     article.js-reg-detail:hover { box-shadow:0 6px 18px rgba(59,130,246,.13); }
-    /* Detalhes no drawer */
-    .rd-date { display:flex; align-items:center; gap:.5rem; color:#475569; font-size:.9rem; margin:.35rem 0 1rem; }
-    .rd-date .sem { color:#94a3b8; text-transform:capitalize; }
-    .rd-row { display:flex; gap:.6rem; padding:.5rem 0; border-bottom:1px solid #f1f5f9; font-size:.85rem; }
-    .rd-row:last-child { border-bottom:0; }
-    .rd-label { width:96px; flex-shrink:0; color:#94a3b8; font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; padding-top:2px; }
-    .rd-val { color:#1e293b; }
+    /* Detalhes no drawer — padrao uf */
+    #rdBadge { border-radius:999px; padding:.32rem .75rem; font-size:.7rem; font-weight:700; letter-spacing:.02em; }
+    .rd-titulo { font-size:1.12rem; font-weight:800; color:#0f172a; margin:0 0 .3rem; line-height:1.3; }
+    .rd-date { display:flex; align-items:center; gap:.45rem; color:#475569; font-size:.88rem; margin:.2rem 0 1rem; }
+    .rd-date i { color:#3b82f6; font-size:.8rem; }
+    .rd-date .sem { color:#94a3b8; text-transform:capitalize; font-size:.8rem; }
+    .rd-info { display:flex; align-items:flex-start; gap:.65rem; border:1.5px solid #e8edf5; border-radius:12px; padding:.6rem .75rem; margin-bottom:.55rem; background:#fbfcfe; transition:border-color .15s; }
+    .rd-info:hover { border-color:#c7d2fe; }
+    .rd-ic { width:30px; height:30px; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; font-size:.78rem; flex-shrink:0; margin-top:.1rem; }
+    .rd-ic--blue { background:#eff6ff; color:#3b82f6; }
+    .rd-ic--violet { background:#f5f3ff; color:#8b5cf6; }
+    .rd-ic--amber { background:#fffbeb; color:#f59e0b; }
+    .rd-ic--green { background:#f0fdf4; color:#22c55e; }
+    .rd-info-txt { display:flex; flex-direction:column; gap:.1rem; min-width:0; }
+    .rd-label { color:#94a3b8; font-size:.64rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; }
+    .rd-val { color:#1e293b; font-size:.88rem; font-weight:600; }
+    .rd-val--desc { font-weight:500; white-space:pre-line; line-height:1.5; color:#475569; }
     #regDrawer .side-drawer-footer { display:flex; gap:.5rem; }
     #regDrawer .side-drawer-footer .btn { flex:1; font-weight:600; }
 </style>
@@ -580,16 +590,40 @@
     </div>
     <x-side-drawer id="regDrawer" title="Detalhes do registro" icon="fa-book-open" iconColor="blue">
         <div>
-            <span id="rdBadge" class="badge mb-1"></span>
-            <h5 id="rdTitulo" class="font-weight-bold mb-0"></h5>
+            <span id="rdBadge" class="badge mb-2"></span>
+            <h5 id="rdTitulo" class="rd-titulo"></h5>
             <div class="rd-date">
                 <i class="fa fa-calendar-day"></i> <b id="rdData"></b>
                 <span class="sem" id="rdSemana"></span>
             </div>
-            <div class="rd-row" id="rdRowDisc"><span class="rd-label">Disciplina</span><span class="rd-val" id="rdDisc"></span></div>
-            <div class="rd-row" id="rdRowDet"><span class="rd-label" id="rdDetLabel">Detalhe</span><span class="rd-val" id="rdDet"></span></div>
-            <div class="rd-row" id="rdRowNota" style="display:none;"><span class="rd-label">Nota máx.</span><span class="rd-val" id="rdNota"></span></div>
-            <div class="rd-row" id="rdRowDesc" style="display:none;"><span class="rd-label">Descrição</span><span class="rd-val" id="rdDesc"></span></div>
+            <div class="rd-info" id="rdRowDisc">
+                <span class="rd-ic rd-ic--blue"><i class="fa fa-book"></i></span>
+                <div class="rd-info-txt">
+                    <span class="rd-label">Disciplina</span>
+                    <span class="rd-val" id="rdDisc"></span>
+                </div>
+            </div>
+            <div class="rd-info" id="rdRowDet">
+                <span class="rd-ic rd-ic--violet"><i class="fa fa-user"></i></span>
+                <div class="rd-info-txt">
+                    <span class="rd-label" id="rdDetLabel">Detalhe</span>
+                    <span class="rd-val" id="rdDet"></span>
+                </div>
+            </div>
+            <div class="rd-info" id="rdRowNota" style="display:none;">
+                <span class="rd-ic rd-ic--amber"><i class="fa fa-star"></i></span>
+                <div class="rd-info-txt">
+                    <span class="rd-label">Nota máxima</span>
+                    <span class="rd-val" id="rdNota"></span>
+                </div>
+            </div>
+            <div class="rd-info rd-info--desc" id="rdRowDesc" style="display:none;">
+                <span class="rd-ic rd-ic--green"><i class="fa fa-align-left"></i></span>
+                <div class="rd-info-txt">
+                    <span class="rd-label">Descrição</span>
+                    <span class="rd-val rd-val--desc" id="rdDesc"></span>
+                </div>
+            </div>
         </div>
         <x-slot name="footer">
             <a id="rdLancar" href="#" class="btn btn-success"><i class="fa fa-pencil-alt mr-1"></i><span id="rdLancarTxt"></span></a>
@@ -1005,6 +1039,7 @@
             $('#rdSemana').text(d.semana || '');
             $('#rdRowDisc').toggle(!!d.disciplina).find('#rdDisc').text(d.disciplina || '');
             $('#rdDetLabel').text(diario ? 'Professor' : 'Tipo / Período');
+            $('#rdRowDet .rd-ic i').attr('class', 'fa ' + (diario ? 'fa-user' : 'fa-tag'));
             $('#rdRowDet').toggle(!!d.detalhe).find('#rdDet').text(d.detalhe || '');
             $('#rdRowNota').toggle(!diario && d.nota !== undefined && d.nota !== '').find('#rdNota').text(d.nota || '');
             $('#rdRowDesc').toggle(!!d.desc).find('#rdDesc').text(d.desc || '');
