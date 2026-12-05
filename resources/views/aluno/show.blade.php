@@ -636,7 +636,7 @@
                     <x-form-input name="contato_emergencia_nome" label="Nome" :value="old('contato_emergencia_nome', $ficha->contato_emergencia_nome ?? '')" maxlength="190" />
                 </div>
                 <div class="col-md-3">
-                    <x-form-input name="contato_emergencia_parentesco" label="Parentesco" :value="old('contato_emergencia_parentesco', $ficha->contato_emergencia_parentesco ?? '')" maxlength="60" placeholder="Ex.: mãe, tio" />
+                    <x-form-select name="contato_emergencia_parentesco" label="Parentesco" :options="['' => '—'] + $parentescos" :selected="old('contato_emergencia_parentesco', $ficha->contato_emergencia_parentesco ?? '')" />
                 </div>
                 <div class="col-md-4">
                     <x-form-input name="contato_emergencia_telefone" label="Telefone" :value="old('contato_emergencia_telefone', $ficha->contato_emergencia_telefone ?? '')" maxlength="30" placeholder="(00) 00000-0000" />
@@ -760,6 +760,21 @@ document.addEventListener('click', function (e) {
     document.getElementById('edFileLabel').textContent = 'Clique para escolher novo arquivo';
     abrirDrawer('#drawerEditarDocumento');
 });
+
+// Mascara de telefone no contato de emergencia da ficha de saude
+(function () {
+    function maskFone(v) {
+        v = v.replace(/\D/g, '').slice(0, 11);
+        if (v.length <= 2) { return v; }
+        var fim = v.length > 10 ? 7 : 6;
+        return v.length <= fim
+            ? '(' + v.slice(0, 2) + ') ' + v.slice(2)
+            : '(' + v.slice(0, 2) + ') ' + v.slice(2, fim) + '-' + v.slice(fim);
+    }
+    var tel = document.querySelector('[name="contato_emergencia_telefone"]');
+    if (!tel) return;
+    tel.addEventListener('input', function () { tel.value = maskFone(tel.value); });
+})();
 
 // Upload de documento: mostra o nome do arquivo escolhido
 document.addEventListener('change', function (e) {

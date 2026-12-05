@@ -106,10 +106,15 @@ class AlunoController extends BaseController implements FiltroInterface, Resourc
         $tiposDocumento = \App\Models\AlunoDocumento::TIPOS;
         $ficha = $this->saudeAlunoService->paraAluno($aluno->id);
         $tiposSanguineos = \App\Models\SaudeAluno::TIPOS_SANGUINEOS;
+        $parentescos = \App\Models\Parentesco::opcoes();
+        $parentescoAtual = $ficha?->contato_emergencia_parentesco;
+        if ($parentescoAtual && ! isset($parentescos[$parentescoAtual])) {
+            $parentescos[$parentescoAtual] = $parentescoAtual;
+        }
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbShow('Alunos', 'aluno.index', $aluno->nome ?? 'Aluno');
 
-        return view('aluno.show', compact('aluno', 'vinculos', 'responsaveisOpcoes', 'responsaveisPicker', 'tiposResponsavel', 'tiposDocumento', 'ficha', 'tiposSanguineos', 'breadcrumb'))
+        return view('aluno.show', compact('aluno', 'vinculos', 'responsaveisOpcoes', 'responsaveisPicker', 'tiposResponsavel', 'tiposDocumento', 'ficha', 'tiposSanguineos', 'parentescos', 'breadcrumb'))
             ->with('titulo', $aluno->nome ?? 'Aluno');
     }
 
