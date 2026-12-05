@@ -12,6 +12,11 @@ Route::post('matricula/{empresaSlug}/{escolaSlug}', [MatriculaPublicaController:
     ->middleware('throttle:10,1')
     ->name('matricula_publica.store');
 
+// Manifest do PWA resolvido pelo host: no dominio personalizado do
+// tenant o app instalavel leva nome, cores e logo da empresa.
+Route::get('manifest.webmanifest', \App\Http\Controllers\PwaManifestController::class)
+    ->name('pwa.manifest');
+
 // Site publico da empresa ("rede de escolas") no dominio da plataforma.
 // No dominio personalizado da empresa o mesmo controller serve a raiz.
 Route::get('rede/{empresa:slug}', [SiteEmpresaController::class, 'show'])

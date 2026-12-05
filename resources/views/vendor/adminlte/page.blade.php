@@ -8,6 +8,7 @@
     $faviconUrl = $empresaBranding->logoUrl();
     $empresaAtual = $empresaBranding->empresaAtual();
     $appName = $empresaAtual?->nome ?: config('app.name', 'DECLASS');
+    $pwaIdentidade = app(\App\Services\PwaBrandingService::class)->identidadeParaHost(request()->getHost());
 @endphp
 
 {{-- Conta de portal (aluno/responsavel): a logo aponta para o Portal Familiar --}}
@@ -23,7 +24,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="{{ $appName }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <link rel="apple-touch-icon" href="{{ asset('pwa/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ $pwaIdentidade['apple_touch'] }}">
 @stop
 
 @section('adminlte_css')
@@ -148,8 +149,8 @@
 
     {{-- PWA: botao de instalar o app quando o navegador oferece o prompt. --}}
     <div id="pwa-install-banner" style="display:none;position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:1050;background:#0a1628;color:#e2e8f0;border-radius:14px;padding:.65rem 1rem;box-shadow:0 8px 30px rgba(0,0,0,.35);align-items:center;gap:.7rem;font-size:.85rem;">
-        <img src="{{ asset('pwa/icon-192.png') }}" alt="" style="width:30px;height:30px;border-radius:7px;background:#fff;padding:2px;">
-        <span>Instalar o app <strong>{{ strip_tags(config('adminlte.logo', 'DeClass')) }}</strong> no seu dispositivo?</span>
+        <img src="{{ $pwaIdentidade['icone_192'] }}" alt="" style="width:30px;height:30px;border-radius:7px;background:#fff;padding:2px;">
+        <span>Instalar o app <strong>{{ $pwaIdentidade['nome_curto'] }}</strong> no seu dispositivo?</span>
         <button type="button" id="pwa-install-btn" class="btn btn-primary btn-xs" style="font-size:.78rem;">Instalar</button>
         <button type="button" id="pwa-install-close" class="btn btn-link btn-xs text-muted" style="font-size:.78rem;">Agora não</button>
     </div>
