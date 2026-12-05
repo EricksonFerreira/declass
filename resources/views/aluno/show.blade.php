@@ -196,7 +196,7 @@
                         </div>
                         <div class="text-nowrap ml-2">
                             @can('aluno.responsavel.update')
-                                <button type="button" class="btn btn-xs btn-outline-primary btn-editar-vinculo"
+                                <button type="button" class="btn btn-xs btn-outline-warning btn-editar-vinculo"
                                     data-url="{{ route('aluno.responsavel.update', [$aluno->id, $v->id]) }}"
                                     data-nome="{{ $v->pessoa_nome }}"
                                     data-tipo="{{ $tiposResponsavel[$v->tipo] ?? $v->tipo }}"
@@ -255,7 +255,7 @@
                                 @endcan
                             @endif
                             @can('aluno.documento.update')
-                                <button type="button" class="btn btn-xs btn-outline-primary btn-editar-documento ml-1"
+                                <button type="button" class="btn btn-xs btn-outline-warning btn-editar-documento ml-1"
                                     data-url="{{ route('aluno.documento.update', [$aluno->id, $doc->id]) }}"
                                     data-tipo="{{ $doc->tipo }}"
                                     data-titulo="{{ $doc->titulo }}"
@@ -285,7 +285,7 @@
                 @if($ficha)
                     @can('saude.update')
                         <div class="d-flex justify-content-end mb-2">
-                            <button type="button" class="btn btn-warning btn-sm btn-abrir-drawer" data-drawer="#drawerSaude">
+                            <button type="button" class="btn btn-outline-warning btn-sm btn-abrir-drawer" data-drawer="#drawerSaude">
                                 <i class="fa fa-edit"></i> Editar ficha
                             </button>
                         </div>
