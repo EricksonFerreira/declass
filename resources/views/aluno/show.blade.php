@@ -4,7 +4,6 @@
 
 @section('content_header')
     <x-breadcrumb :breadcrumbs="$breadcrumb" />
-    <x-page-title :title="$aluno->nome ?? 'Aluno'" subtitle="Ficha do aluno" />
 @stop
 
 @push('css')
@@ -176,6 +175,13 @@
         {{-- Aba: responsaveis --}}
         <div class="tab-pane fade" id="as-resp">
             <div class="card-body">
+                @can('aluno.responsavel.store')
+                    <div class="d-flex justify-content-end mb-2">
+                        <button type="button" class="btn btn-primary btn-sm btn-abrir-drawer" data-drawer="#drawerNovoVinculo">
+                            <i class="fa fa-user-plus mr-1"></i> Adicionar responsável
+                        </button>
+                    </div>
+                @endcan
                 @forelse($vinculos as $v)
                     <div class="as-resp d-flex justify-content-between align-items-start">
                         <div>
@@ -216,19 +222,19 @@
                     <p class="text-muted text-center py-3 mb-0">Nenhum responsável vinculado.</p>
                 @endforelse
 
-                @can('aluno.responsavel.store')
-                    <div class="text-center mt-3 pt-3 border-top">
-                        <button type="button" class="btn btn-primary btn-sm btn-abrir-drawer" data-drawer="#drawerNovoVinculo">
-                            <i class="fa fa-user-plus mr-1"></i> Adicionar responsável
-                        </button>
-                    </div>
-                @endcan
             </div>
         </div>
 
         {{-- Aba: documentos --}}
         <div class="tab-pane fade" id="as-docs">
             <div class="card-body">
+                @can('aluno.documento.store')
+                    <div class="d-flex justify-content-end mb-2">
+                        <button type="button" class="btn btn-primary btn-sm btn-abrir-drawer" data-drawer="#drawerDocumento">
+                            <i class="fa fa-upload mr-1"></i> Anexar documento
+                        </button>
+                    </div>
+                @endcan
                 @forelse($aluno->documentos->sortByDesc('id') as $doc)
                     <div class="as-doc d-flex justify-content-between align-items-start">
                         <div>
@@ -278,13 +284,6 @@
                     <p class="text-muted text-center py-3 mb-0">Nenhum documento anexado.</p>
                 @endforelse
 
-                @can('aluno.documento.store')
-                    <div class="text-center mt-3 pt-3 border-top">
-                        <button type="button" class="btn btn-primary btn-sm btn-abrir-drawer" data-drawer="#drawerDocumento">
-                            <i class="fa fa-upload mr-1"></i> Anexar documento
-                        </button>
-                    </div>
-                @endcan
             </div>
         </div>
 
@@ -293,6 +292,13 @@
         <div class="tab-pane fade" id="as-saude">
             <div class="card-body">
                 @if($ficha)
+                    @can('saude.update')
+                        <div class="d-flex justify-content-end mb-2">
+                            <button type="button" class="btn btn-warning btn-sm btn-abrir-drawer" data-drawer="#drawerSaude">
+                                <i class="fa fa-edit"></i> Editar ficha
+                            </button>
+                        </div>
+                    @endcan
                     @if($ficha->tem_alertas)
                         <div class="alert alert-warning py-2 small">
                             <i class="fa fa-exclamation-triangle mr-1"></i>
@@ -320,11 +326,6 @@
                             <p class="mb-0">{{ $ficha->observacoes ?: '—' }}</p>
                         </div>
                     </div>
-                    @can('saude.update')
-                        <button type="button" class="btn btn-warning btn-sm mt-3 btn-abrir-drawer" data-drawer="#drawerSaude">
-                            <i class="fa fa-edit"></i> Editar ficha
-                        </button>
-                    @endcan
                 @else
                     <div class="text-center py-4">
                         <i class="fa fa-notes-medical fa-2x text-muted mb-2 d-block"></i>
