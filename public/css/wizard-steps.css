@@ -20,3 +20,25 @@
     .wz-step { min-width: 56px; }
     .wz-steps::before { left: 14%; right: 14%; }
 }
+
+/* Sinalizacao de obrigatorios pendentes no rodape do wizard */
+.wz-missing {
+    font-size: .75rem;
+    font-weight: 700;
+    color: #dc2626;
+    margin-right: auto;
+    max-width: 55%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.wz-missing--shake { animation: wzShake .4s ease; }
+@keyframes wzShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+.wz-submit-off { opacity: .55; }
+@media (max-width: 575.98px) {
+    .wz-missing { max-width: 40%; font-size: .68rem; }
+}
