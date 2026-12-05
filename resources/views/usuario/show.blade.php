@@ -4,7 +4,6 @@
 
 @section('content_header')
     <x-breadcrumb :breadcrumbs="$breadcrumb" />
-    <x-page-title :title="$usuario->nome ?? 'Usuário'" :subtitle="$prof ? 'Professor · visão docente e conta de acesso' : 'Conta de acesso do tenant'" />
 @stop
 
 @push('css')
@@ -59,11 +58,76 @@
         .up-filtro select { flex:1; }
         .up-filtro .info { width:100%; margin-left:0; }
     }
+
+    /* Padrao uf-* do sistema */
+    .uf-card { background:#fff; border:1px solid #e8edf5; border-radius:16px; box-shadow:0 1px 3px rgba(15,23,42,.05); margin-bottom:1rem; overflow:hidden; }
+    .uf-head { display:flex; align-items:center; gap:.6rem; padding:.85rem 1.15rem; border-bottom:1px solid #f1f5f9; background:#fbfcfe; }
+    .uf-head i.hd-ico { width:30px; height:30px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:.78rem; flex-shrink:0; }
+    .uf-head .uf-t { font-size:.86rem; font-weight:800; color:#0f172a; }
+    .uf-head .uf-s { font-size:.72rem; color:#94a3b8; }
+    .uf-head .uf-actions { margin-left:auto; display:flex; gap:.35rem; }
+    .uf-ic--blue { background:#eff6ff; color:#3b82f6 !important; }
+    .uf-ic--green { background:#f0fdf4; color:#22c55e !important; }
+    .uf-ic--violet { background:#f5f3ff; color:#8b5cf6 !important; }
+    .uf-body { padding:1.1rem 1.15rem; }
+
+    .up-hero { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; }
+    .up-hero-foto { width:64px; height:64px; border-radius:18px; object-fit:cover; flex-shrink:0; box-shadow:0 4px 12px rgba(15,23,42,.18); }
+    .up-hero-nome { font-size:1.15rem; font-weight:800; color:#0f172a; margin-bottom:2px; }
+    .up-hero-meta { font-size:.78rem; color:#64748b; }
+    .up-hero-acoes { margin-left:auto; display:flex; gap:.35rem; flex-wrap:wrap; }
+
+    .up-sec { font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin:1.1rem 0 .5rem; }
+    .up-sec:first-child { margin-top:0; }
+    .up-info { display:grid; grid-template-columns:1fr; gap:.4rem; }
+    .up-item { display:flex; gap:.55rem; align-items:flex-start; padding:.5rem .7rem; border:1.5px solid #eef2f7; border-radius:10px; background:#fbfcfe; transition:border-color .13s; }
+    .up-item:hover { border-color:#dbe4f0; }
+    .up-item > i { color:#3b82f6; width:14px; margin-top:3px; text-align:center; }
+    .up-item label { display:block; font-size:.62rem; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:#94a3b8; margin:0; }
+    .up-item span { font-size:.82rem; color:#1e293b; font-weight:600; word-break:break-word; }
+
+    /* Harmoniza cards internos das abas docentes com o padrao uf */
+    .up-pane .card { border:1px solid #e8edf5; border-radius:16px; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+    .up-pane .card-header { background:#fbfcfe; border-bottom:1px solid #f1f5f9; font-size:.86rem; font-weight:800; color:#0f172a; padding:.85rem 1.15rem; }
+    .up-pane .card-header:first-child { border-radius:16px 16px 0 0; }
 </style>
 @endpush
 
 @section('content')
-@php $tipo = $usuario->tipo_conta; @endphp
+@php
+    $tipo = $usuario->tipo_conta;
+    $tipoLabel = $tipo === 'aluno' ? 'Aluno' : ($tipo === 'responsavel' ? 'Responsável' : 'Colaborador');
+    $tipoCor = $tipo === 'aluno' ? 'primary' : ($tipo === 'responsavel' ? 'info' : 'secondary');
+@endphp
+
+{{-- Hero do perfil --}}
+<div class="uf-card">
+    <div class="uf-body py-3 up-hero">
+        <img src="{{ $usuario->foto_perfil_url }}" alt="{{ $usuario->nome }}" class="up-hero-foto">
+        <div>
+            <div class="up-hero-nome">{{ $usuario->nome ?? '—' }}</div>
+            <div class="up-hero-meta">
+                <span class="badge badge-{{ $tipoCor }}">{{ $tipoLabel }}</span>
+                @if($prof)<span class="badge badge-primary">Professor</span>@endif
+                {{ $usuario->regra->name ?? '' }}
+                <span class="badge badge-{{ $usuario->ativo ? 'success' : 'secondary' }} ml-1">{{ $usuario->ativo ? 'Ativo' : 'Inativo' }}</span>
+            </div>
+        </div>
+        <div class="up-hero-acoes">
+            <a href="{{ route('usuario.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-arrow-left"></i> Voltar</a>
+            @can('usuario.alterarSenha')
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="btnSenhaAcesso"
+                        data-url="{{ route('usuario.salvarNovaSenha', $usuario->id) }}"
+                        data-csrf="{{ csrf_token() }}" data-nome="{{ $usuario->nome }}">
+                    <i class="fa fa-key"></i> Senha
+                </button>
+            @endcan
+            @can('usuario.edit')
+                <a href="{{ route('usuario.edit', $usuario->id) }}" class="btn btn-outline-warning btn-sm"><i class="fa fa-edit"></i> Editar</a>
+            @endcan
+        </div>
+    </div>
+</div>
 
 @if($prof)
     {{-- Faixa de resumo docente --}}
@@ -125,83 +189,59 @@
 
 {{-- ABA: Perfil (dados da conta) --}}
 <div class="up-pane" id="up-perfil">
+@php
+    $upItem = function (string $icon, string $label, $valor) {
+        return '<div class="up-item"><i class="fa '.$icon.'"></i><div><label>'.$label.'</label><span>'.$valor.'</span></div></div>';
+    };
+@endphp
 <div class="row">
     <div class="col-md-7">
-        <div class="card">
-            <div class="card-header font-weight-bold">Dados da Conta</div>
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-4">Nome</dt><dd class="col-sm-8">{{ $usuario->nome ?? '—' }}</dd>
-                    <dt class="col-sm-4">E-mail</dt><dd class="col-sm-8">{{ $usuario->email ?? '—' }}</dd>
-                    <dt class="col-sm-4">Login alternativo</dt><dd class="col-sm-8">{{ $usuario->usuario ?? '—' }}</dd>
-                    <dt class="col-sm-4">CPF / documento</dt><dd class="col-sm-8">{{ $usuario->numero_identificacao ?? '—' }}</dd>
-                    <dt class="col-sm-4">Nascimento</dt><dd class="col-sm-8">{{ optional($usuario->data_nascimento)->format('d/m/Y') ?? '—' }}</dd>
-                    <dt class="col-sm-4">Telefone</dt><dd class="col-sm-8">{{ $usuario->telefone ?? '—' }}</dd>
-                    <dt class="col-sm-4">Celular</dt><dd class="col-sm-8">{{ $usuario->celular ?? '—' }}</dd>
-                    <dt class="col-sm-4">Cidade</dt><dd class="col-sm-8">{{ $usuario->cidade ?? '—' }}</dd>
-                    <dt class="col-sm-4">Cargo / função</dt><dd class="col-sm-8">{{ $usuario->cargo ?? '—' }}</dd>
-                </dl>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-header font-weight-bold d-flex align-items-center">
-                Acesso e vínculos
-                <div class="ml-auto d-flex" style="gap:.35rem;">
-                    @can('usuario.alterarSenha')
-                        <button type="button" class="btn btn-outline-secondary btn-xs" id="btnSenhaAcesso"
-                                data-url="{{ route('usuario.salvarNovaSenha', $usuario->id) }}"
-                                data-csrf="{{ csrf_token() }}" data-nome="{{ $usuario->nome }}">
-                            <i class="fa fa-key mr-1"></i>Senha
-                        </button>
-                    @endcan
-                    @can('usuario.edit')
-                        <a href="{{ route('usuario.edit', $usuario->id) }}" class="btn btn-warning btn-xs"><i class="fa fa-edit mr-1"></i>Editar</a>
-                    @endcan
+        <div class="uf-card">
+            <div class="uf-head">
+                <i class="hd-ico fa fa-user uf-ic--blue"></i>
+                <div>
+                    <div class="uf-t">Dados da conta</div>
+                    <div class="uf-s">Identificação e contato</div>
                 </div>
             </div>
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-sm-4">Tipo de conta</dt>
-                    <dd class="col-sm-8">
-                        @if($tipo === 'aluno')
-                            <span class="badge badge-primary">Aluno</span>
-                        @elseif($tipo === 'responsavel')
-                            <span class="badge badge-info">Responsável</span>
-                        @else
-                            <span class="badge badge-secondary">Colaborador</span>
-                        @endif
-                    </dd>
-                    <dt class="col-sm-4">Perfil de acesso</dt><dd class="col-sm-8">{{ $usuario->regra->name ?? '—' }}</dd>
-                    @if($usuario->aluno)
-                        <dt class="col-sm-4">Aluno vinculado</dt>
-                        <dd class="col-sm-8"><a href="{{ route('aluno.show', $usuario->aluno->id) }}">{{ $usuario->aluno->nome }}</a></dd>
-                    @elseif($usuario->responsavel)
-                        <dt class="col-sm-4">Responsável vinculado</dt>
-                        <dd class="col-sm-8"><a href="{{ route('responsavel.show', $usuario->responsavel->id) }}">{{ $usuario->responsavel->nome }}</a></dd>
-                    @endif
-                    <dt class="col-sm-4">Escolas / unidades</dt>
-                    <dd class="col-sm-8">{{ $usuario->escolas->pluck('nome')->join(', ') ?: '—' }}</dd>
-                    <dt class="col-sm-4">Status</dt>
-                    <dd class="col-sm-8">
-                        @if($usuario->ativo)
-                            <span class="badge badge-success">Ativo</span>
-                        @else
-                            <span class="badge badge-secondary">Inativo</span>
-                        @endif
-                    </dd>
-                    <dt class="col-sm-4">Troca de senha</dt>
-                    <dd class="col-sm-8">{{ $usuario->forcar_troca_senha ? 'Obrigatória no próximo login' : 'Não pendente' }}</dd>
-                </dl>
+            <div class="uf-body">
+                <div class="up-info">
+                    {!! $upItem('fa-user', 'Nome', e($usuario->nome ?? '—')) !!}
+                    {!! $upItem('fa-envelope', 'E-mail', e($usuario->email ?? '—')) !!}
+                    {!! $upItem('fa-at', 'Login alternativo', e($usuario->usuario ?? '—')) !!}
+                    {!! $upItem('fa-id-card', 'CPF / documento', e($usuario->numero_identificacao ?? '—')) !!}
+                    {!! $upItem('fa-birthday-cake', 'Nascimento', e(optional($usuario->data_nascimento)->format('d/m/Y') ?? '—')) !!}
+                    {!! $upItem('fa-phone', 'Telefone', e($usuario->telefone ?? '—')) !!}
+                    {!! $upItem('fa-mobile-alt', 'Celular', e($usuario->celular ?? '—')) !!}
+                    {!! $upItem('fa-map-marker-alt', 'Cidade', e($usuario->cidade ?? '—')) !!}
+                    {!! $upItem('fa-briefcase', 'Cargo / função', e($usuario->cargo ?? '—')) !!}
+                </div>
             </div>
         </div>
     </div>
 
     <div class="col-md-5">
-        <div class="card">
-            <div class="card-header font-weight-bold">Foto de perfil</div>
-            <div class="card-body text-center">
-                <img src="{{ $usuario->foto_perfil_url }}" alt="{{ $usuario->nome }}" class="img-circle" style="width:128px;height:128px;object-fit:cover;">
+        <div class="uf-card">
+            <div class="uf-head">
+                <i class="hd-ico fa fa-key uf-ic--violet"></i>
+                <div>
+                    <div class="uf-t">Acesso e vínculos</div>
+                    <div class="uf-s">Conta, permissões e unidades</div>
+                </div>
+            </div>
+            <div class="uf-body">
+                <div class="up-info">
+                    {!! $upItem('fa-user-tag', 'Tipo de conta', '<span class="badge badge-'.$tipoCor.'">'.$tipoLabel.'</span>') !!}
+                    {!! $upItem('fa-shield-alt', 'Perfil de acesso', e($usuario->regra->name ?? '—')) !!}
+                    @if($usuario->aluno)
+                        {!! $upItem('fa-user-graduate', 'Aluno vinculado', '<a href="'.route('aluno.show', $usuario->aluno->id).'">'.e($usuario->aluno->nome).'</a>') !!}
+                    @elseif($usuario->responsavel)
+                        {!! $upItem('fa-user-friends', 'Responsável vinculado', '<a href="'.route('responsavel.show', $usuario->responsavel->id).'">'.e($usuario->responsavel->nome).'</a>') !!}
+                    @endif
+                    {!! $upItem('fa-school', 'Escolas / unidades', e($usuario->escolas->pluck('nome')->join(', ') ?: '—')) !!}
+                    {!! $upItem('fa-toggle-on', 'Status', $usuario->ativo ? '<span class="badge badge-success">Ativo</span>' : '<span class="badge badge-secondary">Inativo</span>') !!}
+                    {!! $upItem('fa-lock', 'Troca de senha', e($usuario->forcar_troca_senha ? 'Obrigatória no próximo login' : 'Não pendente')) !!}
+                </div>
             </div>
         </div>
     </div>
