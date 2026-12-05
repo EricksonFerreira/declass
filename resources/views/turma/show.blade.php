@@ -605,7 +605,7 @@
             </div>
         @endcan
     </div>
-    <x-side-drawer id="regDrawer" title="Detalhes do registro">
+    <x-side-drawer id="regDrawer" title="Detalhes do registro" icon="fa-book-open" iconColor="blue">
         <div>
             <span id="rdBadge" class="badge mb-1"></span>
             <h5 id="rdTitulo" class="font-weight-bold mb-0"></h5>
@@ -922,7 +922,7 @@
                     </table></div>
         </div>
     </div>
-    <x-side-drawer id="matDrawer" title="Publicar material" formId="matForm" action="{{ route('turma.material.store', $turma->id) }}" enctype="multipart/form-data">
+    <x-side-drawer id="matDrawer" title="Publicar material" icon="fa-upload" iconColor="green" formId="matForm" action="{{ route('turma.material.store', $turma->id) }}" enctype="multipart/form-data">
         <div id="matErro" class="alert alert-danger py-2 small" style="display:none;"></div>
         <div class="form-group">
             <label>Título <span class="text-danger">*</span></label>
@@ -962,7 +962,7 @@
             <i class="fa fa-exclamation-triangle mr-1"></i> Anexe um arquivo <b>ou</b> informe um link.
         </div>
         <x-slot name="footer">
-            <button type="button" class="btn btn-secondary" id="cancelmatDrawer">Cancelar</button>
+            <button type="button" class="btn btn-outline-secondary" id="cancelmatDrawer">Cancelar</button>
             <button type="submit" class="btn btn-primary"><i class="fa fa-upload mr-1"></i> Publicar material</button>
         </x-slot>
     </x-side-drawer>
