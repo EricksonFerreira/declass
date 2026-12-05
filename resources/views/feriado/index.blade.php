@@ -83,7 +83,6 @@
             @else
                 <div class="cal-legend pt-3">
                     <span><i class="fa fa-square" style="color:#fecaca;"></i>Suspende aulas</span>
-                    <span><i class="fa fa-square" style="color:#bfdbfe;"></i>Aula normal</span>
                 </div>
                 <div class="cal-meses">
                     @foreach($meses as $ym)
