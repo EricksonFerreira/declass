@@ -975,11 +975,21 @@
 <script>
     $(function () {
         var hash = window.location.hash;
+        var tabAlvo = null;
         if (hash && $('#turmaTabs a[href="' + hash + '"]').length) {
-            $('#turmaTabs a[href="' + hash + '"]').tab('show');
+            tabAlvo = hash;
+        } else {
+            try {
+                var salva = localStorage.getItem('turma_show_tab');
+                if (salva && $('#turmaTabs a[href="' + salva + '"]').length) { tabAlvo = salva; }
+            } catch (e) {}
+        }
+        if (tabAlvo) {
+            $('#turmaTabs a[href="' + tabAlvo + '"]').tab('show');
         }
         $('#turmaTabs a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
             history.replaceState(null, '', e.target.hash);
+            try { localStorage.setItem('turma_show_tab', e.target.hash); } catch (e2) {}
         });
 
         $('.te-select2').each(function () {
