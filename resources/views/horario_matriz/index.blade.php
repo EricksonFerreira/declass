@@ -4,7 +4,7 @@
 
 @section('content_header')
     <x-breadcrumb :breadcrumbs="$breadcrumb" />
-    <x-page-title title="Matriz de Horários" subtitle="Grades de horário nomeadas por escola e turno — cada turma se vincula a uma" />
+    <x-page-title title="Matriz de Horários" subtitle="Grades de horário nomeadas por escola e turno — cada turma se vincula a uma" :create-url="$escolaCreateId ? route('horario_matriz.create', $escolaCreateId) : null" :create-can="'horario_matriz.create'" />
 @stop
 
 @section('content')
@@ -12,11 +12,6 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <span class="font-weight-bold"><i class="fas fa-school"></i> {{ $escola->nome }}</span>
-            @can('horario_matriz.create')
-                <a href="{{ route('horario_matriz.create', $escola->id) }}" class="btn btn-xs btn-primary">
-                    <i class="fa fa-plus"></i> Novo horário
-                </a>
-            @endcan
         </div>
         <div class="card-body p-0">
             <div class="table-responsive"><table class="table table-sm table-hover mb-0">

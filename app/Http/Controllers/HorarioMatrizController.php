@@ -39,11 +39,15 @@ class HorarioMatrizController extends BaseController
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbIndex('Matriz de Horários', 'Estrutura Acadêmica');
 
+        $escolaContextoId = (int) session('escola_contexto_id', 0);
+        $escolaCreate = $escolas->firstWhere('id', $escolaContextoId) ?? $escolas->first();
+
         return view('horario_matriz.index', [
             'escolas' => $escolas,
             'horarios' => $horarios,
             'turnos' => Turma::TURNOS,
             'breadcrumb' => $breadcrumb,
+            'escolaCreateId' => $escolaCreate->id ?? null,
         ])->with('titulo', $this->titulo);
     }
 
