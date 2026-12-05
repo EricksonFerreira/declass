@@ -87,8 +87,10 @@ class ResponsavelController extends BaseController implements FiltroInterface, R
         abort_if(! $responsavel, 404, 'Responsável não encontrado.');
 
         $breadcrumb = $this->breadcrumbService->prepararBreadcrumbShow('Responsáveis', 'responsavel.index', $responsavel->nome ?? 'Responsável');
+        $sexoLabel = \App\Models\Pessoa::SEXOS[$responsavel->pessoa->sexo ?? ''] ?? null;
+        $tiposVinculo = \App\Models\Aluno::TIPOS_RESPONSAVEL;
 
-        return view('responsavel.show', compact('responsavel', 'breadcrumb'))
+        return view('responsavel.show', compact('responsavel', 'breadcrumb', 'sexoLabel', 'tiposVinculo'))
             ->with('titulo', $responsavel->nome ?? 'Responsável');
     }
 
