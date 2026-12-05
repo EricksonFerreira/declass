@@ -73,6 +73,9 @@
     .rd-file input { display:none; }
     .rd-hint { display:flex; align-items:flex-start; gap:.45rem; background:#f8fafc; border:1.5px dashed #e2e8f0; border-radius:10px; padding:.55rem .8rem; font-size:.72rem; color:#64748b; margin-bottom:.9rem; }
     .rd-hint i { color:#8b5cf6; margin-top:.1rem; }
+    /* EntityPicker abre por cima dos drawers */
+    .modal-backdrop { z-index:1055; }
+    #modalEntityPicker { z-index:1060; }
 </style>
 @endpush
 
@@ -214,47 +217,10 @@
                 @endforelse
 
                 @can('aluno.responsavel.store')
-                    <div class="border rounded p-3 mt-3" style="background:#f8fafc;">
-                        <div class="as-sec"><i class="fa fa-user-plus mr-1"></i> Vincular responsável</div>
-                        <form method="POST" action="{{ route('aluno.responsavel.store', $aluno->id) }}">
-                            @csrf
-                            <div class="row">
-                                <div class="col-md-7">
-                                    <div class="input-group input-group-sm">
-                                        <input type="text" id="resp_display" class="form-control" placeholder="Selecionar responsável..." readonly tabindex="-1">
-                                        <div class="input-group-append">
-                                            <button type="button" class="btn btn-outline-primary" id="btnBuscarResp"><i class="fa fa-search"></i></button>
-                                        </div>
-                                    </div>
-                                    <input type="hidden" name="responsavel_id" id="responsavel_id">
-                                </div>
-                                <div class="col-md-5">
-                                    <select name="tipo" class="form-control form-control-sm">
-                                        @foreach($tiposResponsavel as $tk => $tl)
-                                            <option value="{{ $tk }}">{{ $tl }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="d-flex mt-2" style="gap:1rem;">
-                                <div class="form-check">
-                                    <input type="hidden" name="principal" value="0">
-                                    <input type="checkbox" name="principal" value="1" class="form-check-input" id="nvP">
-                                    <label class="form-check-label" for="nvP">Principal</label>
-                                </div>
-                                <div class="form-check">
-                                    <input type="hidden" name="pode_retirar" value="0">
-                                    <input type="checkbox" name="pode_retirar" value="1" class="form-check-input" id="nvR">
-                                    <label class="form-check-label" for="nvR">Pode retirar</label>
-                                </div>
-                                <div class="form-check">
-                                    <input type="hidden" name="autoriza_contato" value="0">
-                                    <input type="checkbox" name="autoriza_contato" value="1" class="form-check-input" id="nvC" checked>
-                                    <label class="form-check-label" for="nvC">Autoriza contato</label>
-                                </div>
-                                <button class="btn btn-sm btn-primary ml-auto">Vincular</button>
-                            </div>
-                        </form>
+                    <div class="text-center mt-3 pt-3 border-top">
+                        <button type="button" class="btn btn-primary btn-sm btn-abrir-drawer" data-drawer="#drawerNovoVinculo">
+                            <i class="fa fa-user-plus mr-1"></i> Adicionar responsável
+                        </button>
                     </div>
                 @endcan
             </div>
@@ -378,6 +344,79 @@
 
 {{-- Overlay compartilhado dos drawers --}}
 <div class="resp-drawer-overlay" id="drawerOverlay"></div>
+
+@can('aluno.responsavel.store')
+{{-- Drawer: vincular novo responsavel --}}
+<div class="resp-drawer" id="drawerNovoVinculo" aria-hidden="true">
+    <div class="rd-head">
+        <i class="rd-ico fa fa-user-plus" style="background:#f0fdf4;color:#22c55e;"></i>
+        <div>
+            <div class="rd-t">Adicionar responsável</div>
+            <div class="rd-s">Vincule um responsável ao aluno</div>
+        </div>
+        <button type="button" class="rd-close" data-fechar-drawer><i class="fa fa-times"></i></button>
+    </div>
+    <form method="POST" action="{{ route('aluno.responsavel.store', $aluno->id) }}">
+        @csrf
+        <div class="rd-body">
+            <div class="rd-sec"><i class="fa fa-search mr-1"></i> Responsável</div>
+            <div class="form-group">
+                <label class="rd-lbl">Buscar responsável <span class="text-danger">*</span></label>
+                <div class="input-group">
+                    <input type="text" id="resp_display" class="form-control" placeholder="Clique na lupa para buscar..." readonly tabindex="-1">
+                    <div class="input-group-append">
+                        <button type="button" class="btn btn-outline-primary" id="btnBuscarResp"><i class="fa fa-search"></i></button>
+                    </div>
+                </div>
+                <input type="hidden" name="responsavel_id" id="responsavel_id">
+                <small class="text-muted">Cadastros existentes na sua empresa — busque por nome, CPF ou telefone.</small>
+            </div>
+            <div class="form-group">
+                <label class="rd-lbl">Tipo de vínculo</label>
+                <select name="tipo" class="form-control">
+                    @foreach($tiposResponsavel as $tk => $tl)
+                        <option value="{{ $tk }}">{{ $tl }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="rd-sec"><i class="fa fa-toggle-on mr-1"></i> Permissões</div>
+            <label class="rd-switch rs-green">
+                <span><span class="rs-label">Responsável principal</span><span class="rs-desc">Contato prioritário da escola</span></span>
+                <input type="hidden" name="principal" value="0">
+                <input type="checkbox" name="principal" value="1" id="nvP">
+                <span class="rs-track"></span>
+            </label>
+            <label class="rd-switch">
+                <span><span class="rs-label">Pode retirar o aluno</span><span class="rs-desc">Autorizado a buscar na saída</span></span>
+                <input type="hidden" name="pode_retirar" value="0">
+                <input type="checkbox" name="pode_retirar" value="1" id="nvR">
+                <span class="rs-track"></span>
+            </label>
+            <label class="rd-switch rs-violet">
+                <span><span class="rs-label">Autoriza contato</span><span class="rs-desc">Aceita comunicações da escola</span></span>
+                <input type="hidden" name="autoriza_contato" value="0">
+                <input type="checkbox" name="autoriza_contato" value="1" id="nvC" checked>
+                <span class="rs-track"></span>
+            </label>
+
+            <div class="rd-sec"><i class="fa fa-ban mr-1"></i> Restrições e observações</div>
+            <div class="form-group">
+                <label class="rd-lbl">Restrições</label>
+                <input name="restricoes" class="form-control" placeholder="Ex.: não autorizado a retirar o aluno" maxlength="2000">
+            </div>
+            <div class="form-group mb-0">
+                <label class="rd-lbl">Observações</label>
+                <textarea name="observacoes" class="form-control" rows="2" maxlength="2000" placeholder="Anotações internas sobre este vínculo..."></textarea>
+            </div>
+        </div>
+        <div class="rd-foot">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-fechar-drawer>Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa fa-link mr-1"></i> Vincular</button>
+        </div>
+    </form>
+</div>
+@endcan
 
 @can('aluno.responsavel.update')
 {{-- Drawer: editar vinculo do responsavel --}}
