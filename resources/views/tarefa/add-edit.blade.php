@@ -8,100 +8,8 @@
 @stop
 
 @push('css')
+<link rel="stylesheet" href="{{ asset('css/wizard-steps.css') }}">
 <style>
-    .tarefa-steps {
-        display: flex;
-        justify-content: space-between;
-        position: relative;
-        margin: 0 4px 1.4rem;
-    }
-    .tarefa-steps::before {
-        content: '';
-        position: absolute;
-        top: 15px;
-        left: 12%;
-        right: 12%;
-        height: 2px;
-        background: #e5e7eb;
-        z-index: 0;
-    }
-    .tarefa-step-ind {
-        position: relative;
-        z-index: 1;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 4px;
-        cursor: pointer;
-        min-width: 90px;
-    }
-    .tarefa-step-num {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: .8rem;
-        background: #fff;
-        border: 2px solid #d1d5db;
-        color: #9ca3af;
-        transition: all .15s ease;
-    }
-    .tarefa-step-label {
-        font-size: .7rem;
-        font-weight: 700;
-        color: #9ca3af;
-        text-transform: uppercase;
-        letter-spacing: .04em;
-        text-align: center;
-    }
-    .tarefa-step-ind.done .tarefa-step-num {
-        background: #10b981;
-        border-color: #10b981;
-        color: #fff;
-    }
-    .tarefa-step-ind.done .tarefa-step-label { color: #059669; }
-    .tarefa-step-ind.active .tarefa-step-num {
-        background: linear-gradient(135deg, #4f46e5, #7c3aed);
-        border-color: #4f46e5;
-        color: #fff;
-        box-shadow: 0 0 0 4px rgba(79, 70, 229, .15);
-    }
-    .tarefa-step-ind.active .tarefa-step-label { color: #4f46e5; }
-    .tarefa-step-pane { display: none; }
-    .tarefa-step-pane.active { display: block; }
-    .tarefa-step-pane__titulo {
-        font-size: .95rem;
-        font-weight: 700;
-        color: #0f172a;
-        margin-bottom: .9rem;
-        display: flex;
-        align-items: center;
-        gap: .5rem;
-    }
-    .tarefa-step-pane__titulo .badge { font-weight: 600; }
-    .tarefa-step-pane__sub {
-        font-size: .8rem;
-        color: #64748b;
-        margin: -.4rem 0 .9rem;
-    }
-    .tarefa-wizard-foot {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 1.1rem;
-        padding-top: 1rem;
-        border-top: 1px solid #f0f3f8;
-    }
-    .tarefa-wizard-foot__nav { display: flex; gap: .5rem; }
-    @media (max-width: 575.98px) {
-        .tarefa-step-label { font-size: .6rem; }
-        .tarefa-step-ind { min-width: 60px; }
-        .tarefa-steps::before { left: 15%; right: 15%; }
-    }
-
     /* Cards de secao (padrao uf-*) */
     .uf-card { background: #fff; border: 1px solid #e8edf5; border-radius: 16px; box-shadow: 0 1px 3px rgba(15,23,42,.05); margin-bottom: 1rem; overflow: hidden; }
     .uf-head { display: flex; align-items: center; gap: .6rem; padding: .85rem 1.15rem; border-bottom: 1px solid #f1f5f9; background: #fbfcfe; }
@@ -130,24 +38,28 @@
     .uf-hint i { color: #8b5cf6; margin-top: .1rem; }
     .uf-dlist { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: .45rem .7rem; min-height: 40px; max-height: 150px; overflow-y: auto; background: #fbfcfe; }
     .uf-dlist .form-check { padding: .15rem 0 .15rem 1.4rem; font-size: .82rem; }
-    .tarefa-wizard-foot .btn { border-radius: 999px; font-weight: 700; }
+    /* Questoes no padrao uf */
+    .questao-item { border: 1.5px solid #e2e8f0; border-radius: 12px; box-shadow: none; }
+    .questao-item .questao-head { border-radius: 12px 12px 0 0; background: #fbfcfe; }
+    .questao-item input[type="radio"] { accent-color: #4f46e5; }
 </style>
 @endpush
 
 @section('content')
+<div data-wizard>
         <div class="uf-card" style="padding: 1.1rem 1.15rem .2rem;">
-        <div class="tarefa-steps" id="tarefaSteps">
-            <div class="tarefa-step-ind" data-goto="0">
-                <span class="tarefa-step-num">1</span>
-                <span class="tarefa-step-label">Geral</span>
+        <div class="wz-steps" id="tarefaSteps">
+            <div class="wz-step" data-goto="0">
+                <span class="wz-num">1</span>
+                <span class="wz-label">Geral</span>
             </div>
-            <div class="tarefa-step-ind" data-goto="1">
-                <span class="tarefa-step-num">2</span>
-                <span class="tarefa-step-label">Conteúdo e entrega</span>
+            <div class="wz-step" data-goto="1">
+                <span class="wz-num">2</span>
+                <span class="wz-label">Conteúdo e entrega</span>
             </div>
-            <div class="tarefa-step-ind" data-goto="2">
-                <span class="tarefa-step-num">3</span>
-                <span class="tarefa-step-label">Questões <span class="badge badge-light border font-weight-normal text-lowercase">opcional</span></span>
+            <div class="wz-step" data-goto="2">
+                <span class="wz-num">3</span>
+                <span class="wz-label">Questões <span class="badge badge-light border font-weight-normal text-lowercase">opcional</span></span>
             </div>
         </div>
         </div>
@@ -159,7 +71,7 @@
             @endif
 
             {{-- Etapa 1: dados gerais --}}
-            <div class="tarefa-step-pane active" data-step="0">
+            <div class="wz-pane active" data-step="0">
                 <div class="uf-card">
                     <div class="uf-head">
                         <i class="uf-ic--blue fas fa-info-circle"></i>
@@ -245,7 +157,7 @@
             </div>
 
             {{-- Etapa 2: conteudo e entrega --}}
-            <div class="tarefa-step-pane" data-step="1">
+            <div class="wz-pane" data-step="1">
                 <div class="uf-card">
                     <div class="uf-head">
                         <i class="uf-ic--green fas fa-file-alt"></i>
@@ -302,7 +214,7 @@
             </div>
 
             {{-- Etapa 3: questoes online (opcional) --}}
-            <div class="tarefa-step-pane" data-step="2">
+            <div class="wz-pane" data-step="2">
                 <div class="uf-card">
                     <div class="uf-head">
                         <i class="uf-ic--amber fas fa-question-circle"></i>
@@ -340,95 +252,25 @@
                 </div>
             </div>
 
-            <div class="tarefa-wizard-foot">
-                <a href="{{ route('tarefa.index') }}" class="btn btn-secondary">Cancelar</a>
-                <div class="tarefa-wizard-foot__nav">
-                    <button type="button" class="btn btn-outline-secondary" id="btnVoltar" style="display:none;">
+            <div class="wz-foot">
+                <div class="wz-nav ml-auto">
+                    <button type="button" class="btn btn-outline-secondary" id="btnVoltar" data-wz-prev style="display:none;">
                         <i class="fa fa-arrow-left mr-1"></i> Voltar
                     </button>
-                    <button type="button" class="btn btn-primary" id="btnProximo">
+                    <button type="button" class="btn btn-primary" id="btnProximo" data-wz-next>
                         Próximo <i class="fa fa-arrow-right ml-1"></i>
                     </button>
-                    <button type="submit" class="btn btn-success" id="btnSalvar" style="display:none;">
+                    <button type="submit" class="btn btn-success" id="btnSalvar" data-wz-submit style="display:none;">
                         <i class="fa fa-check mr-1"></i> Salvar tarefa
                     </button>
                 </div>
             </div>
         </form>
+</div>
 
+<script src="{{ asset('js/wizard-steps.js') }}"></script>
 <script>
 (function () {
-    // ---------- Stepper ----------
-    const panes = Array.from(document.querySelectorAll('.tarefa-step-pane'));
-    const inds = Array.from(document.querySelectorAll('.tarefa-step-ind'));
-    const btnVoltar = document.getElementById('btnVoltar');
-    const btnProximo = document.getElementById('btnProximo');
-    const btnSalvar = document.getElementById('btnSalvar');
-    const form = document.getElementById('tarefaForm');
-    let atual = 0;
-
-    function paintInds() {
-        inds.forEach(function (ind, i) {
-            const num = ind.querySelector('.tarefa-step-num');
-            ind.classList.toggle('active', i === atual);
-            ind.classList.toggle('done', i < atual);
-            num.textContent = i < atual ? '✓' : String(i + 1);
-        });
-    }
-
-    function mostrar(i) {
-        atual = Math.max(0, Math.min(i, panes.length - 1));
-        panes.forEach(function (p, j) { p.classList.toggle('active', j === atual); });
-        paintInds();
-        const ultimo = atual === panes.length - 1;
-        btnVoltar.style.display = atual > 0 ? '' : 'none';
-        btnProximo.style.display = ultimo ? 'none' : '';
-        btnSalvar.style.display = ultimo ? '' : 'none';
-    }
-    window.__tarefaMostrar = mostrar;
-
-    function primeiroInvalido(pane, silencioso) {
-        const els = pane.querySelectorAll('input, select, textarea');
-        for (const el of els) {
-            if (el.willValidate && !el.checkValidity()) {
-                if (!silencioso) { el.reportValidity(); }
-                return el;
-            }
-        }
-        return null;
-    }
-
-    btnProximo.addEventListener('click', function () {
-        if (primeiroInvalido(panes[atual], false)) { return; }
-        mostrar(atual + 1);
-    });
-    btnVoltar.addEventListener('click', function () { mostrar(atual - 1); });
-    inds.forEach(function (ind) {
-        ind.addEventListener('click', function () { mostrar(parseInt(ind.dataset.goto, 10)); });
-    });
-
-    // Se o servidor devolveu erros, reabre a etapa do primeiro campo invalido.
-    const paneComErro = panes.find(function (p) { return p.querySelector('.invalid-feedback'); });
-    if (paneComErro) {
-        mostrar(panes.indexOf(paneComErro));
-    } else {
-        mostrar(0);
-    }
-
-    // Validacao propria no submit: com novalidate, nenhum campo obrigatorio
-    // fica escondido sem feedback — a etapa do primeiro invalido e reaberta.
-    form.addEventListener('submit', function (e) {
-        for (let i = 0; i < panes.length; i++) {
-            const inv = primeiroInvalido(panes[i], true);
-            if (inv) {
-                e.preventDefault();
-                mostrar(i);
-                setTimeout(function () { inv.reportValidity(); }, 50);
-                return;
-            }
-        }
-    });
-
     // ---------- Disciplinas por turma ----------
     const disciplinasPorTurma = {!! $disciplinasPorTurma ?? '{}' !!};
     const selTurma = document.getElementById('turma_id');
@@ -702,7 +544,7 @@
             e.preventDefault();
             e.stopImmediatePropagation();
             display.classList.add('is-invalid');
-            window.__tarefaMostrar(0);
+            var st0 = document.querySelector('.wz-step[data-goto="0"]'); if (st0) { st0.click(); }
             setTimeout(function () { EntityPicker.abrir('turma'); }, 60);
         }
     }, true);
