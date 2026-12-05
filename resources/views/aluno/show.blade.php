@@ -29,15 +29,17 @@
     /* Drawer de edicao do vinculo */
     .resp-drawer-overlay { position:fixed; inset:0; background:rgba(15,23,42,.45); backdrop-filter:blur(2px); z-index:1040; opacity:0; visibility:hidden; transition:opacity .25s, visibility .25s; }
     .resp-drawer-overlay.open { opacity:1; visibility:visible; }
-    .resp-drawer { position:fixed; top:0; right:-440px; width:420px; max-width:92vw; height:100vh; background:#fff; z-index:1050; box-shadow:-8px 0 32px rgba(15,23,42,.14); transition:right .3s cubic-bezier(.32,.72,0,1); display:flex; flex-direction:column; }
+    .resp-drawer { position:fixed; top:0; right:-440px; width:420px; max-width:92vw; height:100vh; height:100dvh; background:#fff; z-index:1050; box-shadow:-8px 0 32px rgba(15,23,42,.14); transition:right .3s cubic-bezier(.32,.72,0,1); display:flex; flex-direction:column; }
+    .resp-drawer .rd-head, .resp-drawer .rd-foot { flex-shrink:0; }
     .resp-drawer.open { right:0; }
+    .resp-drawer > form { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
     .resp-drawer .rd-head { display:flex; align-items:center; gap:.6rem; padding:1rem 1.15rem; border-bottom:1px solid #f1f5f9; background:#fbfcfe; }
     .resp-drawer .rd-ico { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:.85rem; background:#eff6ff; color:#3b82f6; flex-shrink:0; }
     .resp-drawer .rd-t { font-size:.92rem; font-weight:800; color:#0f172a; }
     .resp-drawer .rd-s { font-size:.72rem; color:#94a3b8; }
     .resp-drawer .rd-close { margin-left:auto; width:30px; height:30px; border-radius:8px; border:1.5px solid #e2e8f0; background:#fff; color:#64748b; display:flex; align-items:center; justify-content:center; cursor:pointer; transition:all .15s; }
     .resp-drawer .rd-close:hover { background:#f1f5f9; color:#0f172a; }
-    .resp-drawer .rd-body { flex:1; overflow-y:auto; padding:1.1rem 1.15rem; }
+    .resp-drawer .rd-body { flex:1 1 auto; min-height:0; overflow-y:auto; padding:1.1rem 1.15rem; }
     .resp-drawer .rd-foot { padding:.9rem 1.15rem; border-top:1px solid #f1f5f9; background:#fbfcfe; display:flex; gap:.5rem; justify-content:flex-end; }
     .resp-drawer .rd-foot .btn { border-radius:999px; font-weight:700; }
 
